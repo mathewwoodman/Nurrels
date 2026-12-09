@@ -82,6 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nurrels.game.R
 import com.nurrels.game.data.WordBank
 import com.nurrels.game.sensors.ShakeDetector
 import com.nurrels.game.ui.components.AudioWaveformView
@@ -91,6 +92,7 @@ import com.nurrels.game.ui.components.LiveMicWaveform
 import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
 import com.nurrels.game.ui.components.ScoreboardBar
+import com.nurrels.game.ui.components.SpriteSheetAnimation
 import com.nurrels.game.ui.components.TopicTickerWheel
 import com.nurrels.game.ui.components.TumblingNeonDice
 import com.nurrels.game.ui.theme.NurrelsColors
@@ -1042,6 +1044,17 @@ fun ResultSplashScreen(
                     scaleY = pop.value
                 }
             ) {
+                SpriteSheetAnimation(
+                    drawableRes = if (state.lastRoundWon) R.drawable.sprite_correct else R.drawable.sprite_incorrect,
+                    columns = 4,
+                    rows = 4,
+                    fps = 10,
+                    loop = true,
+                    modifier = Modifier.size(188.dp)
+                )
+
+                Spacer(Modifier.height(10.dp))
+
                 Text(
                     text = when {
                         state.lastRoundWon -> "🎉 NAILED IT! +1 POINT!"
@@ -1055,7 +1068,7 @@ fun ResultSplashScreen(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(14.dp))
 
                 Text(
                     text = state.secretPhrase.ifBlank { "ROUND COMPLETE" }.uppercase(),
@@ -1157,7 +1170,7 @@ fun ComedyReplayScreen(
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // HUGE PROMINENT BOLD ANSWER HERO AT THE TOP
+                // HUGE PROMINENT BOLD ANSWER HERO AT THE TOP WITH ANIMATED MASCOT
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(26.dp),
@@ -1167,9 +1180,18 @@ fun ComedyReplayScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 20.dp),
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        SpriteSheetAnimation(
+                            drawableRes = if (state.lastRoundWon) R.drawable.sprite_correct else R.drawable.sprite_incorrect,
+                            columns = 4,
+                            rows = 4,
+                            fps = 9,
+                            loop = true,
+                            modifier = Modifier.size(96.dp)
+                        )
+
                         Text(
                             text = when {
                                 state.lastRoundWon -> "🎉 CORRECT! +1 POINT"
@@ -1183,7 +1205,7 @@ fun ComedyReplayScreen(
                         )
 
                         if (state.secretPhrase.isNotBlank()) {
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(6.dp))
                             Text(
                                 text = state.secretPhrase.uppercase(),
                                 color = Color.White,
@@ -1470,8 +1492,15 @@ fun VictoryScreen(
             Spacer(Modifier.height(10.dp))
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = "🏆", fontSize = 72.sp)
-                Spacer(Modifier.height(10.dp))
+                SpriteSheetAnimation(
+                    drawableRes = R.drawable.sprite_correct,
+                    columns = 4,
+                    rows = 4,
+                    fps = 10,
+                    loop = true,
+                    modifier = Modifier.size(164.dp)
+                )
+                Spacer(Modifier.height(6.dp))
                 Text(
                     text = if (state.mode == GameMode.ONE_ON_ONE_COOP) "CO-OP VICTORY!" else "SLUR CHAMPIONS!",
                     color = NurrelsColors.Gold,

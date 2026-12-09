@@ -1,10 +1,14 @@
-const CACHE_NAME = 'slur-v2-cache';
+const CACHE_NAME = 'slur-v2.1-cache';
 const ASSETS = [
   './',
   './index.html',
   './words.js',
   './manifest.json',
   './icons/slur-logo.png',
+  './icons/mascot-plain.png',
+  './icons/sprite_correct.png',
+  './icons/sprite_incorrect.png',
+  './icons/sprite_timer.png',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png'

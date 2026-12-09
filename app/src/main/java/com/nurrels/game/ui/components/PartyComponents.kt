@@ -54,16 +54,21 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nurrels.game.R
 import com.nurrels.game.data.GameCategory
 import com.nurrels.game.ui.theme.NurrelsColors
 import com.nurrels.game.viewmodel.GameMode
@@ -330,6 +335,53 @@ fun ScoreboardBar(
 }
 
 @Composable
+fun SpriteSheetAnimation(
+    drawableRes: Int,
+    modifier: Modifier = Modifier,
+    columns: Int = 4,
+    rows: Int = 4,
+    frameIndex: Int? = null,
+    fps: Int = 10,
+    loop: Boolean = true
+) {
+    val sheet: ImageBitmap = ImageBitmap.imageResource(id = drawableRes)
+    val totalFrames = columns * rows
+    var autoFrame by remember(drawableRes) { mutableIntStateOf(0) }
+
+    LaunchedEffect(drawableRes, frameIndex, fps, loop) {
+        if (frameIndex != null) return@LaunchedEffect
+        val frameDelayMs = (1000L / fps.coerceAtLeast(1))
+        autoFrame = 0
+        while (true) {
+            delay(frameDelayMs)
+            if (autoFrame + 1 < totalFrames) {
+                autoFrame += 1
+            } else if (loop) {
+                autoFrame = 0
+            } else {
+                break
+            }
+        }
+    }
+
+    val currentFrame = (frameIndex ?: autoFrame).coerceIn(0, totalFrames - 1)
+    val col = currentFrame % columns
+    val row = currentFrame / columns
+
+    Canvas(modifier = modifier) {
+        val cellW = sheet.width / columns
+        val cellH = sheet.height / rows
+        drawImage(
+            image = sheet,
+            srcOffset = IntOffset(col * cellW, row * cellH),
+            srcSize = IntSize(cellW, cellH),
+            dstOffset = IntOffset.Zero,
+            dstSize = IntSize(size.width.roundToInt().coerceAtLeast(1), size.height.roundToInt().coerceAtLeast(1))
+        )
+    }
+}
+
+@Composable
 fun CountdownTimerBadge(
     secondsLeft: Int,
     isRunning: Boolean
@@ -338,7 +390,7 @@ fun CountdownTimerBadge(
     val pulse = rememberInfiniteTransition(label = "timerPulse")
     val urgentScale by pulse.animateFloat(
         initialValue = 1.0f,
-        targetValue = if (isUrgent) 1.14f else 1.0f,
+        targetValue = if (isUrgent) 1.12f else 1.0f,
         animationSpec = infiniteRepeatable(tween(260), RepeatMode.Reverse),
         label = "urgentScale"
     )
@@ -350,6 +402,9 @@ fun CountdownTimerBadge(
         else -> NurrelsColors.Cyan
     }
 
+    // Cassette spool winds down from full (frame 0 at 30s) to empty (frame 15 at 0s)
+    val spoolFrame = (((30 - secondsLeft.coerceIn(0, 30)) * 15) / 30).coerceIn(0, 15)
+
     Surface(
         modifier = Modifier.graphicsLayer {
             scaleX = urgentScale
@@ -359,14 +414,26 @@ fun CountdownTimerBadge(
         color = badgeColor.copy(alpha = if (isUrgent) 0.28f else 0.16f),
         border = BorderStroke(if (isUrgent) 2.dp else 1.5.dp, badgeColor)
     ) {
-        Text(
-            text = String.format("0:%02d", secondsLeft.coerceAtLeast(0)),
-            color = if (isUrgent) Color(0xFFFF4D6D) else badgeColor,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 0.5.sp,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-        )
+        Row(
+            modifier = Modifier.padding(start = 7.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SpriteSheetAnimation(
+                drawableRes = R.drawable.sprite_timer,
+                columns = 4,
+                rows = 4,
+                frameIndex = spoolFrame,
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = String.format("0:%02d", secondsLeft.coerceAtLeast(0)),
+                color = if (isUrgent) Color(0xFFFF4D6D) else badgeColor,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.5.sp
+            )
+        }
     }
 }
 

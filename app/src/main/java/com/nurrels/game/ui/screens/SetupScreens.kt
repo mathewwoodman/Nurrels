@@ -75,7 +75,7 @@ import com.nurrels.game.viewmodel.GameViewModel
 fun SplashScreen() {
     val pulse = rememberInfiniteTransition(label = "splashPulse")
     val scale by pulse.animateFloat(
-        initialValue = 0.94f,
+        initialValue = 0.96f,
         targetValue = 1.04f,
         animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
         label = "splashScale"
@@ -84,23 +84,22 @@ fun SplashScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0D0C1C)),
+            .background(Color(0xFF170E21)),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 28.dp)
+            modifier = Modifier.padding(horizontal = 24.dp)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.slur_logo),
                 contentDescription = "SLUR Logo",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .fillMaxWidth(0.86f)
-                    .height(180.dp)
+                    .size(280.dp)
                     .scale(scale)
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 text = "SAY IT BACKWARDS. LAUGH FORWARDS.",
                 color = NurrelsColors.Cyan,
@@ -120,6 +119,13 @@ fun HomeScreen(
     onPlayFreeForAll: () -> Unit
 ) {
     var showRules by remember { mutableStateOf(false) }
+    val bob = rememberInfiniteTransition(label = "mascotBob")
+    val bobScale by bob.animateFloat(
+        initialValue = 0.97f,
+        targetValue = 1.03f,
+        animationSpec = infiniteRepeatable(tween(1300), RepeatMode.Reverse),
+        label = "bobScale"
+    )
 
     NeonBackground(
         accentColor = NurrelsColors.Cyan,
@@ -166,12 +172,21 @@ fun HomeScreen(
             }
 
             Image(
-                painter = painterResource(id = R.drawable.slur_logo),
-                contentDescription = "SLUR",
+                painter = painterResource(id = R.drawable.mascot_plain),
+                contentDescription = "SLUR Cassette Mascot",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .fillMaxWidth(0.76f)
-                    .height(126.dp)
+                    .fillMaxWidth(0.56f)
+                    .height(108.dp)
+                    .scale(bobScale)
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "SLUR",
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 4.sp,
+                color = Color.White
             )
 
             Text(
