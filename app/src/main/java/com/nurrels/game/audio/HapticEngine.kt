@@ -47,9 +47,34 @@ class HapticEngine(context: Context) {
         waveform(longArrayOf(0, 75, 40, 95, 45, 140), intArrayOf(0, 240, 0, 255, 0, 255))
     }
 
-    /** Short tactile confirmation tap. */
+    /** Short tactile confirmation tap on every interactive button/control. */
     fun tap() {
-        oneShot(18L, 175)
+        oneShot(18L, 185)
+    }
+
+    /** Crisp subtle pulse whenever a screen changes (manual or automatic). */
+    fun pageTransition() {
+        oneShot(22L, 170)
+    }
+
+    /** Strong single confirmation pulse fired right BEFORE mic opens so zero hum leaks into audio. */
+    fun recordStart() {
+        oneShot(42L, 255)
+    }
+
+    /** Crisp release confirmation fired right AFTER mic closes. */
+    fun recordStop() {
+        oneShot(26L, 220)
+    }
+
+    /** Joyous ascending celebratory pulse when the right answer pops up! */
+    fun winCelebration() {
+        waveform(longArrayOf(0, 28, 45, 38, 45, 70), intArrayOf(0, 175, 0, 225, 0, 255))
+    }
+
+    /** Sharp double-thud on wrong guess, miss, or time's up. */
+    fun wrongBuzz() {
+        waveform(longArrayOf(0, 48, 45, 65), intArrayOf(0, 220, 0, 240))
     }
 
     /** Faint countdown pulse for the last 5 seconds. */
@@ -57,27 +82,7 @@ class HapticEngine(context: Context) {
         oneShot(if (urgent) 24L else 12L, if (urgent) 190 else 110)
     }
 
-    /**
-     * Continuous gentle cassette-motor haptic buzz while holding the record button,
-     * giving tactile confidence that recording is live.
-     */
-    fun startRecordingBuzz() {
-        val v = vibrator ?: return
-        if (!v.hasVibrator()) return
-        try {
-            // Repeats from index 0: 32ms soft hum, 68ms pause
-            v.vibrate(
-                VibrationEffect.createWaveform(
-                    longArrayOf(0, 32, 68),
-                    intArrayOf(0, 74, 0),
-                    0
-                )
-            )
-        } catch (_: Throwable) {
-        }
-    }
-
-    fun stopRecordingBuzz() {
+    fun cancelAll() {
         try {
             vibrator?.cancel()
         } catch (_: Throwable) {

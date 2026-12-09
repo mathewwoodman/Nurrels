@@ -167,11 +167,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private var timerJob: Job? = null
     private var autoAdvanceJob: Job? = null
+    private var recordStartJob: Job? = null
 
     init {
         viewModelScope.launch {
             delay(1350)
             if (_uiState.value.screen == GameScreen.SPLASH) {
+                haptics.pageTransition()
                 _uiState.update { it.copy(screen = GameScreen.HOME) }
             }
         }
@@ -206,6 +208,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun goHome() {
         stopAllAudioAndTimers()
+        haptics.pageTransition()
         _uiState.update {
             GameUiState(
                 screen = GameScreen.HOME,
@@ -220,6 +223,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openOneOnOneSetup() {
         stopAllAudioAndTimers()
+        haptics.pageTransition()
         _uiState.update {
             it.copy(
                 screen = GameScreen.ONE_ON_ONE_SETUP,
@@ -230,6 +234,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openCompetitiveSetup() {
         stopAllAudioAndTimers()
+        haptics.pageTransition()
         _uiState.update {
             it.copy(
                 screen = GameScreen.COMPETITIVE_SETUP,
@@ -243,6 +248,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun openFreeForAllSetup() {
         stopAllAudioAndTimers()
         clearTurnAudioState()
+        haptics.pageTransition()
         _uiState.update {
             it.copy(
                 screen = GameScreen.FREE_FOR_ALL_SETUP,
@@ -260,6 +266,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     // --- 1-on-1 Setup ---
 
     fun setOneOnOneCoop(coop: Boolean) {
+        haptics.tap()
         _uiState.update { it.copy(oneOnOneCoopSelected = coop) }
     }
 
@@ -274,6 +281,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun startOneOnOneMatch() {
         stopAllAudioAndTimers()
         clearTurnAudioState()
+        haptics.pageTransition()
         _uiState.update { state ->
             val p1 = state.playerOneName.trim().ifEmpty { "Player 1" }
             val p2 = state.playerTwoName.trim().ifEmpty { "Player 2" }
@@ -312,6 +320,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun addTeam() {
+        haptics.tap()
         _uiState.update { state ->
             if (state.teams.size >= 4) return@update state
             val nextId = (state.teams.maxOfOrNull { it.id } ?: 0) + 1
@@ -323,6 +332,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun removeTeam(teamId: Int) {
+        haptics.tap()
         _uiState.update { state ->
             if (state.teams.size <= 2) return@update state
             state.copy(teams = state.teams.filterNot { it.id == teamId })
@@ -330,12 +340,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setTargetScore(target: Int?) {
+        haptics.tap()
         _uiState.update { it.copy(targetScore = target) }
     }
 
     fun startCompetitiveMatch() {
         stopAllAudioAndTimers()
         clearTurnAudioState()
+        haptics.pageTransition()
         _uiState.update { state ->
             val cleanTeams = state.teams.mapIndexed { idx, team ->
                 team.copy(
@@ -370,6 +382,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         autoAdvanceJob = viewModelScope.launch {
             delay(1050)
             if (_uiState.value.screen == GameScreen.TOPIC_WHEEL) {
+                haptics.pageTransition()
                 _uiState.update {
                     it.copy(
                         rolledWordCount = null,
@@ -421,6 +434,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun proceedToPromptAndRecord() {
         stopAllAudioAndTimers()
+        haptics.pageTransition()
         _uiState.update {
             it.copy(
                 recordedAudio = null,
@@ -464,6 +478,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun retrySynthesis() {
+        haptics.tap()
         val phrase = _uiState.value.secretPhrase
         if (phrase.isNotBlank()) synthesizePhrase(phrase)
     }
@@ -472,6 +487,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setFreeForAllInputMode(useVoice: Boolean) {
         stopAllAudioAndTimers()
+        haptics.tap()
         _uiState.update {
             it.copy(
                 ffaUseVoiceInput = useVoice,
@@ -486,6 +502,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (clean.isEmpty()) return
         stopAllAudioAndTimers()
         clearTurnAudioState()
+        haptics.tap()
 
         _uiState.update {
             it.copy(
@@ -500,6 +517,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             val result = ttsManager.synthesizePhrase(clean, audioDir)
             result.fold(
                 onSuccess = { audio ->
+                    haptics.pageTransition()
                     _uiState.update { state ->
                         state.copy(
                             isSynthesizing = false,
@@ -514,6 +532,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 },
                 onFailure = { err ->
+                    haptics.wrongBuzz()
                     _uiState.update {
                         it.copy(
                             isSynthesizing = false,
@@ -526,19 +545,30 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startFfaVoiceRecording() {
-        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording || recordStartJob?.isActive == true) return
         stopAllAudioAndTimers()
         _uiState.update { it.copy(recordError = null) }
-        if (voiceRecorder.startRecording()) {
-            haptics.startRecordingBuzz()
-        } else {
-            _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
+        // Fire ONE strong crisp pulse BEFORE opening the mic, then let motor settle 75ms so ZERO buzz enters audio!
+        haptics.recordStart()
+        recordStartJob = viewModelScope.launch {
+            delay(75L)
+            if (!voiceRecorder.startRecording()) {
+                _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
+            }
         }
     }
 
     fun stopFfaVoiceRecording(optionalLabel: String) {
-        if (!_uiState.value.isRecording) return
-        haptics.stopRecordingBuzz()
+        val wasWaitingToStart = recordStartJob?.isActive == true
+        recordStartJob?.cancel()
+        recordStartJob = null
+        if (!_uiState.value.isRecording) {
+            if (wasWaitingToStart) {
+                haptics.wrongBuzz()
+                _uiState.update { it.copy(recordError = "Hold while speaking!") }
+            }
+            return
+        }
         _uiState.update { it.copy(isProcessingRecording = true) }
         viewModelScope.launch {
             val res = voiceRecorder.stopAndProcess(
@@ -546,11 +576,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 rawFileName = "ffa_source_forward.wav",
                 flippedFileName = "ffa_source_reverse.wav"
             )
+            haptics.recordStop()
             res.fold(
                 onSuccess = { rec ->
                     val label = optionalLabel.trim()
                     soundEffects.playPop()
-                    haptics.tap()
+                    haptics.pageTransition()
                     _uiState.update { state ->
                         state.copy(
                             isProcessingRecording = false,
@@ -568,6 +599,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 },
                 onFailure = { err ->
+                    haptics.wrongBuzz()
                     _uiState.update {
                         it.copy(
                             isProcessingRecording = false,
@@ -582,19 +614,30 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     // --- Hold-to-Record on Merged Prompt + Record Screen ---
 
     fun startHoldRecordBackwards() {
-        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording || recordStartJob?.isActive == true) return
         audioPlayer.stop()
         _uiState.update { it.copy(recordError = null) }
-        if (voiceRecorder.startRecording()) {
-            haptics.startRecordingBuzz()
-        } else {
-            _uiState.update { it.copy(recordError = "Microphone could not start. Check audio permission.") }
+        // Fire ONE strong crisp pulse BEFORE opening the mic, then let motor settle 75ms so ZERO buzz enters audio!
+        haptics.recordStart()
+        recordStartJob = viewModelScope.launch {
+            delay(75L)
+            if (!voiceRecorder.startRecording()) {
+                _uiState.update { it.copy(recordError = "Microphone could not start. Check audio permission.") }
+            }
         }
     }
 
     fun releaseHoldRecordBackwards() {
-        if (!_uiState.value.isRecording) return
-        haptics.stopRecordingBuzz()
+        val wasWaitingToStart = recordStartJob?.isActive == true
+        recordStartJob?.cancel()
+        recordStartJob = null
+        if (!_uiState.value.isRecording) {
+            if (wasWaitingToStart) {
+                haptics.wrongBuzz()
+                _uiState.update { it.copy(recordError = "Hold while speaking!") }
+            }
+            return
+        }
         _uiState.update { it.copy(isProcessingRecording = true) }
         viewModelScope.launch {
             val res = voiceRecorder.stopAndProcess(
@@ -602,10 +645,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 rawFileName = "player_slur_raw.wav",
                 flippedFileName = "player_flipped_forward.wav"
             )
+            haptics.recordStop()
             res.fold(
                 onSuccess = { rec ->
                     soundEffects.playPop()
-                    haptics.tap()
+                    haptics.pageTransition()
                     _uiState.update {
                         it.copy(
                             isProcessingRecording = false,
@@ -624,6 +668,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 },
                 onFailure = { err ->
+                    haptics.wrongBuzz()
                     _uiState.update {
                         it.copy(
                             isProcessingRecording = false,
@@ -638,10 +683,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     // --- Playback Controls ---
 
     fun setPlaybackSpeed(speed: Float) {
+        haptics.tap()
         _uiState.update { it.copy(playbackSpeed = speed) }
     }
 
     fun togglePlayPromptReverse() {
+        haptics.tap()
         val state = _uiState.value
         if (state.playingTag == "prompt_rev") {
             audioPlayer.stop()
@@ -653,6 +700,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePlayHowItShouldHaveSounded() {
+        haptics.tap()
         val state = _uiState.value
         if (state.playingTag == "should_sound") {
             audioPlayer.stop()
@@ -669,6 +717,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePlayFlippedForTeam() {
+        haptics.tap()
         val state = _uiState.value
         if (state.playingTag == "team_flipped") {
             audioPlayer.stop()
@@ -684,6 +733,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePlayRawSlur() {
+        haptics.tap()
         val state = _uiState.value
         if (state.playingTag == "comedy_raw") {
             audioPlayer.stop()
@@ -729,6 +779,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val state = _uiState.value
 
         if (!state.hasKnownPhraseText || state.secretPhrase.isBlank()) {
+            haptics.tap()
             _uiState.update {
                 it.copy(lastGuessFeedback = "Guessed \"$clean\" — use Got It or Nope below!")
             }
@@ -740,6 +791,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             resolveRound(won = true, timedOut = false)
         } else {
             soundEffects.playFailBuzzer()
+            haptics.wrongBuzz()
             _uiState.update {
                 it.copy(
                     lastGuessFeedback = "Not \"$clean\" — keep guessing!",
@@ -764,7 +816,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         } else null
 
         stopAllAudioAndTimers()
-        if (won) soundEffects.playSuccessFanfare() else soundEffects.playFailBuzzer()
+        if (won) {
+            soundEffects.playSuccessFanfare()
+            haptics.winCelebration()
+        } else {
+            soundEffects.playFailBuzzer()
+            haptics.wrongBuzz()
+        }
 
         _uiState.update { state ->
             val nextStreak = if (won) state.streakCount + 1 else 0
@@ -811,6 +869,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         autoAdvanceJob = viewModelScope.launch {
             delay(1650L)
             if (_uiState.value.screen == GameScreen.RESULT_SPLASH) {
+                haptics.pageTransition()
                 _uiState.update { it.copy(screen = GameScreen.COMEDY_REPLAY) }
             }
         }
@@ -819,6 +878,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun skipResultSplashNow() {
         autoAdvanceJob?.cancel()
         if (_uiState.value.screen == GameScreen.RESULT_SPLASH) {
+            haptics.pageTransition()
             _uiState.update { it.copy(screen = GameScreen.COMEDY_REPLAY) }
         }
     }
@@ -826,6 +886,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     // --- Comedy Replay & Next Turn ---
 
     fun buildShareSlurIntent(): Intent? {
+        haptics.tap()
         val file = _uiState.value.recordedAudio?.rawFile ?: return null
         if (!file.exists()) return null
         val app = getApplication<Application>()
@@ -849,10 +910,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
         if (state.winnerTeam != null) {
             soundEffects.playSuccessFanfare()
+            haptics.winCelebration()
             _uiState.update { it.copy(screen = GameScreen.VICTORY) }
             return
         }
 
+        haptics.pageTransition()
         clearTurnAudioState()
         val nextIdx = (state.currentTeamIndex + 1) % state.teams.size
         val nextRound = if (state.mode == GameMode.ONE_ON_ONE_COOP) {
@@ -876,6 +939,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun rematch() {
+        haptics.tap()
         when (_uiState.value.mode) {
             GameMode.ONE_ON_ONE_COOP, GameMode.ONE_ON_ONE_VS -> startOneOnOneMatch()
             GameMode.COMPETITIVE -> startCompetitiveMatch()
@@ -888,7 +952,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         timerJob = null
         autoAdvanceJob?.cancel()
         autoAdvanceJob = null
-        haptics.stopRecordingBuzz()
+        recordStartJob?.cancel()
+        recordStartJob = null
+        haptics.cancelAll()
         audioPlayer.stop()
         if (voiceRecorder.isRecording.value) {
             voiceRecorder.cancelRecording()

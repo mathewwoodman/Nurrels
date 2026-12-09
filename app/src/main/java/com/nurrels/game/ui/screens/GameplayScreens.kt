@@ -40,6 +40,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FastRewind
@@ -51,7 +52,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -90,9 +90,11 @@ import com.nurrels.game.data.WordBank
 import com.nurrels.game.sensors.ShakeDetector
 import com.nurrels.game.ui.components.AudioWaveformView
 import com.nurrels.game.ui.components.ConfettiOverlay
+import com.nurrels.game.ui.components.FastSpinningCassetteBackdrop
 import com.nurrels.game.ui.components.LiveMicWaveform
 import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
+import com.nurrels.game.ui.components.NeonSlurTimerText
 import com.nurrels.game.ui.components.ScoreboardBar
 import com.nurrels.game.ui.components.SpriteSheetAnimation
 import com.nurrels.game.ui.components.TopicTickerWheel
@@ -194,11 +196,8 @@ fun TopicWheelScreen(
             )
 
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = "Swipe Up for a Topic",
@@ -206,7 +205,7 @@ fun TopicWheelScreen(
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 6.dp)
+                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp, start = 20.dp, end = 20.dp)
                 )
 
                 TopicTickerWheel(
@@ -216,14 +215,17 @@ fun TopicWheelScreen(
                         viewModel.haptics.wheelTick(pitch)
                     },
                     onLanded = { cat -> viewModel.onTopicLanded(cat) },
-                    spinTriggerCount = spinTrigger
+                    spinTriggerCount = spinTrigger,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
                 )
 
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(74.dp)
-                        .padding(bottom = 16.dp),
+                        .height(78.dp)
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     val landed = state.selectedCategory
@@ -246,7 +248,10 @@ fun TopicWheelScreen(
                     } else {
                         NeonActionButton(
                             text = "SPIN",
-                            onClick = { spinTrigger++ },
+                            onClick = {
+                                viewModel.haptics.tap()
+                                spinTrigger++
+                            },
                             gradient = listOf(NurrelsColors.Cyan, NurrelsColors.Magenta),
                             textColor = Color.White
                         )
@@ -445,7 +450,17 @@ fun PromptAndRecordScreen(
 ) {
     val accent = state.selectedCategory?.accentColor ?: NurrelsColors.Magenta
 
-    NeonBackground(accentColor = accent, secondaryAccent = NurrelsColors.Coral) {
+    NeonBackground(
+        accentColor = if (state.isRecording) Color(0xFFFF1E4D) else accent,
+        secondaryAccent = NurrelsColors.Coral
+    ) {
+        if (state.isRecording) {
+            FastSpinningCassetteBackdrop(
+                isActive = true,
+                reverse = true
+            )
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -605,12 +620,10 @@ fun PromptAndRecordScreen(
                                     var startedHere = false
                                     onEnsureMicPermission {
                                         startedHere = true
-                                        viewModel.haptics.tap()
                                         viewModel.startHoldRecordBackwards()
                                     }
                                     waitForUpOrCancellation()
                                     if (startedHere) {
-                                        viewModel.haptics.tap()
                                         viewModel.releaseHoldRecordBackwards()
                                     }
                                 }
@@ -682,53 +695,20 @@ fun TeamGuessScreen(
 
     val isPlayingTeamClip = state.playingTag == "team_flipped"
     val isUrgent = state.timerRunning && state.timerSecondsLeft <= 5
-    val spoolFrame = (((30 - state.timerSecondsLeft.coerceIn(0, 30)) * 15) / 30).coerceIn(0, 15)
-    val timerColor = when {
-        !state.timerRunning -> Color.White.copy(alpha = 0.65f)
-        state.timerSecondsLeft <= 5 -> Color(0xFFFF2A54)
-        state.timerSecondsLeft <= 10 -> NurrelsColors.Gold
-        else -> NurrelsColors.Cyan
-    }
-
-    val pulse = rememberInfiniteTransition(label = "guessSpoolPulse")
-    val urgentScale by pulse.animateFloat(
-        initialValue = 1.0f,
-        targetValue = if (isUrgent) 1.08f else 1.0f,
-        animationSpec = infiniteRepeatable(tween(260), RepeatMode.Reverse),
-        label = "urgentSpoolScale"
-    )
+    val unwindProgress = (30 - state.timerSecondsLeft.coerceIn(0, 30)) / 30f
 
     NeonBackground(
         accentColor = if (isUrgent) Color(0xFFFF2A54) else NurrelsColors.Cyan,
         secondaryAccent = NurrelsColors.Gold
     ) {
-        // GIANT FADED UNWINDING CASSETTE SPOOL BEHIND THE GUESS SCREEN
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .navigationBarsPadding(),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            Box(
-                modifier = Modifier
-                    .padding(bottom = 26.dp)
-                    .size(356.dp)
-                    .graphicsLayer {
-                        alpha = if (isUrgent) 0.42f else if (state.timerRunning) 0.28f else 0.18f
-                        scaleX = urgentScale
-                        scaleY = urgentScale
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                SpriteSheetAnimation(
-                    drawableRes = R.drawable.sprite_timer,
-                    columns = 4,
-                    rows = 4,
-                    frameIndex = spoolFrame,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
+        // GIANT FAST-SPINNING UNWINDING CASSETTE SPOOL BEHIND THE GUESS SCREEN
+        FastSpinningCassetteBackdrop(
+            isActive = state.timerRunning,
+            reverse = false,
+            progress = unwindProgress,
+            isUrgent = isUrgent,
+            modifier = Modifier.navigationBarsPadding()
+        )
 
         Column(
             modifier = Modifier
@@ -918,23 +898,16 @@ fun TeamGuessScreen(
                 Spacer(Modifier.height(16.dp))
             }
 
-            // BOLD FLOATING COUNTDOWN TIMER AT THE BOTTOM OVER THE GIANT CASSETTE SPOOL
+            // NEON SLUR-STYLED COUNTDOWN TIMER AT THE BOTTOM OVER THE FAST-SPINNING CASSETTE SPOOL
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 14.dp, top = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = String.format("0:%02d", state.timerSecondsLeft.coerceAtLeast(0)),
-                    color = timerColor,
-                    fontSize = 38.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 2.sp,
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = urgentScale
-                        scaleY = urgentScale
-                    }
+                NeonSlurTimerText(
+                    secondsLeft = state.timerSecondsLeft,
+                    isRunning = state.timerRunning
                 )
             }
         }
@@ -1241,7 +1214,7 @@ fun ComedyReplayScreen(
                             modifier = Modifier.padding(horizontal = 18.dp)
                         ) {
                             Icon(
-                                imageVector = if (isPlayingShouldSound) Icons.Rounded.Stop else Icons.Rounded.VolumeUp,
+                                imageVector = if (isPlayingShouldSound) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
                                 contentDescription = "Reveal Answer",
                                 tint = Color(0xFF0A0918),
                                 modifier = Modifier.size(28.dp)

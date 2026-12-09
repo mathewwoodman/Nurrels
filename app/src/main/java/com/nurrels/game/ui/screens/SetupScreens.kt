@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -67,6 +68,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nurrels.game.R
+import com.nurrels.game.ui.components.FastSpinningCassetteBackdrop
 import com.nurrels.game.ui.components.LiveMicWaveform
 import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
@@ -105,7 +107,8 @@ fun SplashScreen() {
 fun HomeScreen(
     onPlayOneOnOne: () -> Unit,
     onPlayCompetitive: () -> Unit,
-    onPlayFreeForAll: () -> Unit
+    onPlayFreeForAll: () -> Unit,
+    onHapticTap: () -> Unit = {}
 ) {
     var showRules by remember { mutableStateOf(false) }
     val bob = rememberInfiniteTransition(label = "mascotBob")
@@ -120,84 +123,100 @@ fun HomeScreen(
         accentColor = NurrelsColors.Cyan,
         secondaryAccent = NurrelsColors.Magenta
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 12.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                IconButton(
-                    onClick = { showRules = true },
+                // TOP HALF HERO (~48-50% of screen): HUGE Cassette Mascot + Provided Neon SLUR PNG!
+                Column(
                     modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.75f))
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(top = 12.dp, bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.HelpOutline,
-                        contentDescription = "How to Play",
-                        tint = NurrelsColors.Cyan,
-                        modifier = Modifier.size(20.dp)
+                    Image(
+                        painter = painterResource(id = R.drawable.mascot_plain),
+                        contentDescription = "SLUR Mascot",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth(0.68f)
+                            .aspectRatio(418f / 282f)
+                            .scale(bobScale)
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Image(
+                        painter = painterResource(id = R.drawable.slur_wordmark),
+                        contentDescription = "SLUR",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth(0.84f)
+                            .aspectRatio(880f / 304f)
+                    )
+                }
+
+                // BOTTOM HALF: 3 Full-Bleed Visual Mode Art Banners
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    VisualModeBanner(
+                        title = "1-on-1",
+                        subtitle = "Two players, one phone",
+                        artworkRes = R.drawable.mode_1v1,
+                        accentColor = NurrelsColors.Gold,
+                        onClick = onPlayOneOnOne
+                    )
+
+                    VisualModeBanner(
+                        title = "Team Match",
+                        subtitle = "2–4 teams head-to-head",
+                        artworkRes = R.drawable.mode_teams,
+                        accentColor = NurrelsColors.Cyan,
+                        onClick = onPlayCompetitive
+                    )
+
+                    VisualModeBanner(
+                        title = "Free Play",
+                        subtitle = "Say or type anything",
+                        artworkRes = R.drawable.mode_freeplay,
+                        accentColor = NurrelsColors.Magenta,
+                        onClick = onPlayFreeForAll
                     )
                 }
             }
 
-            Image(
-                painter = painterResource(id = R.drawable.mascot_plain),
-                contentDescription = "SLUR Mascot",
-                contentScale = ContentScale.Fit,
+            // Floating top-right ? help button so hero assets fill the entire top half cleanly
+            IconButton(
+                onClick = {
+                    onHapticTap()
+                    showRules = true
+                },
                 modifier = Modifier
-                    .fillMaxWidth(0.54f)
-                    .height(104.dp)
-                    .scale(bobScale)
-            )
-            Text(
-                text = "SLUR",
-                fontSize = 40.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 5.sp,
-                color = Color.White
-            )
-
-            Spacer(Modifier.height(22.dp))
-
-            // Visual Full-Bleed Mode Art Banners (No generic pillboxes!)
-            VisualModeBanner(
-                title = "1-on-1",
-                subtitle = "Two players, one phone",
-                artworkRes = R.drawable.mode_1v1,
-                accentColor = NurrelsColors.Gold,
-                onClick = onPlayOneOnOne
-            )
-
-            Spacer(Modifier.height(14.dp))
-
-            VisualModeBanner(
-                title = "Team Match",
-                subtitle = "2–4 teams head-to-head",
-                artworkRes = R.drawable.mode_teams,
-                accentColor = NurrelsColors.Cyan,
-                onClick = onPlayCompetitive
-            )
-
-            Spacer(Modifier.height(14.dp))
-
-            VisualModeBanner(
-                title = "Free Play",
-                subtitle = "Say or type anything",
-                artworkRes = R.drawable.mode_freeplay,
-                accentColor = NurrelsColors.Magenta,
-                onClick = onPlayFreeForAll
-            )
-
-            Spacer(Modifier.height(20.dp))
+                    .align(Alignment.TopEnd)
+                    .padding(top = 8.dp, end = 14.dp)
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.78f))
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.HelpOutline,
+                    contentDescription = "How to Play",
+                    tint = NurrelsColors.Cyan,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 
@@ -217,7 +236,10 @@ fun HomeScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showRules = false }) {
+                TextButton(onClick = {
+                    onHapticTap()
+                    showRules = false
+                }) {
                     Text("GOT IT", color = NurrelsColors.Cyan, fontWeight = FontWeight.Black)
                 }
             }
@@ -236,9 +258,9 @@ private fun VisualModeBanner(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(124.dp)
-            .shadow(14.dp, RoundedCornerShape(26.dp), ambientColor = accentColor, spotColor = accentColor)
-            .clip(RoundedCornerShape(26.dp))
+            .height(108.dp)
+            .shadow(14.dp, RoundedCornerShape(24.dp), ambientColor = accentColor, spotColor = accentColor)
+            .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick)
     ) {
         Image(
@@ -623,7 +645,17 @@ fun FreeForAllSetupScreen(
     var typedPhrase by remember { mutableStateOf("") }
     var optionalVoiceAnswer by remember { mutableStateOf("") }
 
-    NeonBackground(accentColor = NurrelsColors.Magenta, secondaryAccent = NurrelsColors.Purple) {
+    NeonBackground(
+        accentColor = if (state.isRecording) Color(0xFFFF1E4D) else NurrelsColors.Magenta,
+        secondaryAccent = NurrelsColors.Purple
+    ) {
+        if (state.isRecording) {
+            FastSpinningCassetteBackdrop(
+                isActive = true,
+                reverse = true
+            )
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()

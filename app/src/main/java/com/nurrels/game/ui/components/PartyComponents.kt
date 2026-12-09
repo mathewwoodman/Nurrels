@@ -47,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -56,11 +57,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -381,59 +388,190 @@ fun SpriteSheetAnimation(
     }
 }
 
-@Composable
-fun CountdownTimerBadge(
-    secondsLeft: Int,
-    isRunning: Boolean
-) {
-    val isUrgent = isRunning && secondsLeft <= 5
-    val pulse = rememberInfiniteTransition(label = "timerPulse")
-    val urgentScale by pulse.animateFloat(
-        initialValue = 1.0f,
-        targetValue = if (isUrgent) 1.12f else 1.0f,
-        animationSpec = infiniteRepeatable(tween(260), RepeatMode.Reverse),
-        label = "urgentScale"
-    )
+val SlurDisplayFontFamily = FontFamily(
+    Font(R.font.slur_display_italic, FontWeight.Bold, FontStyle.Italic)
+)
 
-    val badgeColor = when {
-        !isRunning -> NurrelsColors.TextSecondary
-        secondsLeft <= 5 -> Color(0xFFFF2A54)
-        secondsLeft <= 10 -> NurrelsColors.Gold
-        else -> NurrelsColors.Cyan
+/**
+ * Giant ambient cassette spool backdrop using the 4x4 sprite sheet (16 frames).
+ * Every 8 consecutive frames [base..base+7] complete a seamless 360° clockwise revolution
+ * while `base` slides from 0 (thick full tape) -> 8 (bare empty hub).
+ * - Forward countdown (reverse = false): rapidly spins clockwise (14..20 fps) while unwinding!
+ * - Hold-to-record (reverse = true): rapidly spins COUNTERCLOCKWISE (16 fps) with pulsing crimson aura!
+ */
+@Composable
+fun FastSpinningCassetteBackdrop(
+    isActive: Boolean,
+    reverse: Boolean = false,
+    progress: Float = 0f,
+    isUrgent: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    var spinPhase by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(isActive, reverse, isUrgent) {
+        if (!isActive) return@LaunchedEffect
+        val delayMs = when {
+            reverse -> 58L      // ~17 fps crisp reverse tape wind while recording!
+            isUrgent -> 48L     // ~21 fps frantic tape spin in final 5 seconds!
+            else -> 68L         // ~15 fps fast authentic cassette spin!
+        }
+        while (true) {
+            delay(delayMs)
+            spinPhase = if (reverse) (spinPhase + 7) % 8 else (spinPhase + 1) % 8
+        }
     }
 
-    // Cassette spool winds down from full (frame 0 at 30s) to empty (frame 15 at 0s)
-    val spoolFrame = (((30 - secondsLeft.coerceIn(0, 30)) * 15) / 30).coerceIn(0, 15)
+    val baseFrame = if (reverse) 0 else (progress.coerceIn(0f, 1f) * 8f).roundToInt().coerceIn(0, 8)
+    val frameIndex = if (isActive) (baseFrame + spinPhase).coerceIn(0, 15) else baseFrame
 
-    Surface(
-        modifier = Modifier.graphicsLayer {
-            scaleX = urgentScale
-            scaleY = urgentScale
-        },
-        shape = RoundedCornerShape(14.dp),
-        color = badgeColor.copy(alpha = if (isUrgent) 0.28f else 0.16f),
-        border = BorderStroke(if (isUrgent) 2.dp else 1.5.dp, badgeColor)
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 7.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
+    val pulse = rememberInfiniteTransition(label = "cassetteBackdropPulse")
+    val pulseScale by pulse.animateFloat(
+        initialValue = 1.0f,
+        targetValue = if (reverse) 1.06f else if (isUrgent) 1.08f else 1.0f,
+        animationSpec = infiniteRepeatable(tween(if (reverse) 420 else 260), RepeatMode.Reverse),
+        label = "cassetteScale"
+    )
+    val auraAlpha by pulse.animateFloat(
+        initialValue = if (reverse) 0.16f else 0f,
+        targetValue = if (reverse) 0.34f else 0f,
+        animationSpec = infiniteRepeatable(tween(460), RepeatMode.Reverse),
+        label = "recordAuraAlpha"
+    )
+
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        if (reverse && isActive) {
+            // Pulsing screen-wide recording aura (zero vibration hum in mic!)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFFFF1E4D).copy(alpha = auraAlpha),
+                                NurrelsColors.Magenta.copy(alpha = auraAlpha * 0.55f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .align(if (reverse) Alignment.Center else Alignment.BottomCenter)
+                .padding(bottom = if (reverse) 0.dp else 26.dp)
+                .size(if (reverse) 340.dp else 360.dp)
+                .graphicsLayer {
+                    alpha = when {
+                        reverse && isActive -> 0.32f
+                        isUrgent -> 0.44f
+                        isActive -> 0.30f
+                        else -> 0.18f
+                    }
+                    scaleX = pulseScale
+                    scaleY = pulseScale
+                },
+            contentAlignment = Alignment.Center
         ) {
             SpriteSheetAnimation(
                 drawableRes = R.drawable.sprite_timer,
                 columns = 4,
                 rows = 4,
-                frameIndex = spoolFrame,
-                modifier = Modifier.size(28.dp)
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = String.format("0:%02d", secondsLeft.coerceAtLeast(0)),
-                color = if (isUrgent) Color(0xFFFF4D6D) else badgeColor,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 0.5.sp
+                frameIndex = frameIndex,
+                modifier = Modifier.fillMaxSize()
             )
         }
+    }
+}
+
+/**
+ * Glossy neon-gradient italic geometric timer matching the SLUR wordmark PNG aesthetic.
+ */
+@Composable
+fun NeonSlurTimerText(
+    secondsLeft: Int,
+    isRunning: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val isUrgent = isRunning && secondsLeft <= 5
+    val isWarn = isRunning && secondsLeft in 6..10
+    val pulse = rememberInfiniteTransition(label = "neonTimerPulse")
+    val urgentScale by pulse.animateFloat(
+        initialValue = 1.0f,
+        targetValue = if (isUrgent) 1.12f else 1.0f,
+        animationSpec = infiniteRepeatable(tween(260), RepeatMode.Reverse),
+        label = "neonTimerScale"
+    )
+
+    val text = String.format("0:%02d", secondsLeft.coerceAtLeast(0))
+    val gradientColors = when {
+        isUrgent -> listOf(Color(0xFFFF2A54), Color(0xFFFF3CAC), Color(0xFFFF8FA3))
+        isWarn -> listOf(Color(0xFFFFE066), Color(0xFFFF9F1C), Color(0xFFFF5D73))
+        else -> listOf(Color(0xFFFF3CAC), Color(0xFF9B5DE5), Color(0xFF00F5D4))
+    }
+    val glowColor = when {
+        isUrgent -> Color(0xFFFF2A54)
+        isWarn -> Color(0xFFFFD166)
+        else -> Color(0xFF00F5D4)
+    }
+
+    Box(
+        modifier = modifier.graphicsLayer {
+            scaleX = urgentScale
+            scaleY = urgentScale
+            alpha = if (isRunning) 1f else 0.72f
+        },
+        contentAlignment = Alignment.Center
+    ) {
+        // 3D deep purple extrusion shadow behind the neon letters
+        Text(
+            text = text,
+            style = TextStyle(
+                fontFamily = SlurDisplayFontFamily,
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold,
+                fontStyle = FontStyle.Italic,
+                letterSpacing = 3.sp,
+                color = Color(0xFF28124D),
+                shadow = Shadow(
+                    color = glowColor.copy(alpha = 0.75f),
+                    offset = Offset(0f, 0f),
+                    blurRadius = 26f
+                )
+            ),
+            modifier = Modifier.graphicsLayer {
+                translationX = 3f
+                translationY = 5f
+            }
+        )
+        // Bright outer neon outline stroke
+        Text(
+            text = text,
+            style = TextStyle(
+                fontFamily = SlurDisplayFontFamily,
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold,
+                fontStyle = FontStyle.Italic,
+                letterSpacing = 3.sp,
+                brush = Brush.horizontalGradient(
+                    gradientColors.map { it.copy(alpha = 0.95f) }
+                ),
+                drawStyle = Stroke(width = 6f)
+            )
+        )
+        // Glossy magenta -> purple -> cyan main fill matching the SLUR wordmark PNG
+        Text(
+            text = text,
+            style = TextStyle(
+                fontFamily = SlurDisplayFontFamily,
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold,
+                fontStyle = FontStyle.Italic,
+                letterSpacing = 3.sp,
+                brush = Brush.horizontalGradient(gradientColors)
+            )
+        )
     }
 }
 
@@ -577,10 +715,6 @@ fun TopicTickerWheel(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(310.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(NurrelsColors.Surface.copy(alpha = 0.85f))
-            .border(1.5.dp, NurrelsColors.CardBorder, RoundedCornerShape(28.dp))
             .pointerInput(isSpinning, hasLanded) {
                 detectVerticalDragGestures(
                     onDragStart = { dragVelocityAccum = 0f },
@@ -609,62 +743,99 @@ fun TopicTickerWheel(
             },
         contentAlignment = Alignment.Center
     ) {
-        for (offset in -2..2) {
+        // Unconfined 7-row 3D drum wheel spanning the full page with gentle top/bottom depth blur
+        for (offset in -3..3) {
             val tileIndex = centerTile + offset
             val catIdx = ((tileIndex % categories.size) + categories.size) % categories.size
             val cat = categories[catIdx]
             val distFromCenter = tileIndex - currentPos
             val absDist = abs(distFromCenter)
-            val scale = (1f - absDist * 0.14f).coerceIn(0.68f, 1.04f)
-            val alpha = (1f - absDist * 0.36f).coerceIn(0.18f, 1f)
-            val yOffsetDp = distFromCenter * 74f
+            val isCenter = absDist < 0.46f
+            val scale = (1.03f - absDist * 0.13f).coerceIn(0.64f, 1.04f)
+            val alpha = (1f - absDist * 0.28f).coerceIn(0.12f, 1f)
+            val yOffsetDp = distFromCenter * 82f
+            val blurRadius = if (absDist <= 0.55f) 0.dp else ((absDist - 0.5f) * 2.1f).coerceIn(0f, 5f).dp
 
-            Surface(
+            val tileShape = RoundedCornerShape(22.dp)
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.84f)
-                    .height(66.dp)
+                    .fillMaxWidth(0.90f)
+                    .height(74.dp)
                     .graphicsLayer {
                         translationY = yOffsetDp * density
                         scaleX = scale
                         scaleY = scale
                         this.alpha = alpha
-                        rotationX = (distFromCenter * -16f).coerceIn(-40f, 40f)
-                    },
-                shape = RoundedCornerShape(18.dp),
-                color = if (absDist < 0.45f) cat.accentColor.copy(alpha = 0.22f) else NurrelsColors.SurfaceElevated,
-                border = BorderStroke(
-                    width = if (absDist < 0.45f) 2.dp else 1.dp,
-                    color = if (absDist < 0.45f) cat.accentColor else NurrelsColors.CardBorder
-                )
+                        rotationX = (distFromCenter * -19f).coerceIn(-52f, 52f)
+                        cameraDistance = 14f * density
+                    }
+                    .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier)
+                    .clip(tileShape)
+                    .background(
+                        if (isCenter) {
+                            Brush.horizontalGradient(
+                                listOf(cat.accentColor.copy(alpha = 0.28f), cat.secondaryColor.copy(alpha = 0.18f))
+                            )
+                        } else {
+                            Brush.horizontalGradient(
+                                listOf(Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.03f))
+                            )
+                        }
+                    )
+                    .border(
+                        width = if (isCenter) 2.5.dp else 1.dp,
+                        brush = if (isCenter) {
+                            Brush.horizontalGradient(listOf(NurrelsColors.Cyan, NurrelsColors.Magenta))
+                        } else {
+                            Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.06f)))
+                        },
+                        shape = tileShape
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 20.dp),
+                        .padding(horizontal = 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    Text(text = cat.emoji, fontSize = 26.sp)
-                    Spacer(Modifier.width(12.dp))
+                    Text(text = cat.emoji, fontSize = if (isCenter) 30.sp else 24.sp)
+                    Spacer(Modifier.width(14.dp))
                     Text(
                         text = cat.name.uppercase(),
-                        color = if (absDist < 0.45f) Color.White else NurrelsColors.TextSecondary,
-                        fontSize = 18.sp,
+                        color = if (isCenter) Color.White else NurrelsColors.TextSecondary,
+                        fontSize = if (isCenter) 20.sp else 17.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 0.8.sp
+                        letterSpacing = 1.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
 
+        // Soft top & bottom gradient vignettes melting the receding 3D wheel smoothly into the page
         Box(
             modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .height(74.dp)
-                .border(
-                    width = 2.5.dp,
-                    brush = Brush.horizontalGradient(listOf(NurrelsColors.Cyan, NurrelsColors.Magenta)),
-                    shape = RoundedCornerShape(20.dp)
+                .fillMaxWidth()
+                .height(90.dp)
+                .align(Alignment.TopCenter)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(NurrelsColors.Background.copy(alpha = 0.92f), Color.Transparent)
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(90.dp)
+                .align(Alignment.BottomCenter)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, NurrelsColors.Background.copy(alpha = 0.92f))
+                    )
                 )
         )
     }

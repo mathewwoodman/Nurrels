@@ -110,7 +110,8 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
             GameScreen.HOME -> HomeScreen(
                 onPlayOneOnOne = { viewModel.openOneOnOneSetup() },
                 onPlayCompetitive = { viewModel.openCompetitiveSetup() },
-                onPlayFreeForAll = { viewModel.openFreeForAllSetup() }
+                onPlayFreeForAll = { viewModel.openFreeForAllSetup() },
+                onHapticTap = { viewModel.haptics.tap() }
             )
 
             GameScreen.ONE_ON_ONE_SETUP -> OneOnOneSetupScreen(
