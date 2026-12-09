@@ -301,7 +301,7 @@ fun ScoreboardBar(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "FREE-FOR-ALL",
+                            text = "FREE PLAY",
                             color = NurrelsColors.Gold,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.ExtraBold,

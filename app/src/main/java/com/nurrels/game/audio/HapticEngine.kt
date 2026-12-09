@@ -57,6 +57,33 @@ class HapticEngine(context: Context) {
         oneShot(if (urgent) 24L else 12L, if (urgent) 190 else 110)
     }
 
+    /**
+     * Continuous gentle cassette-motor haptic buzz while holding the record button,
+     * giving tactile confidence that recording is live.
+     */
+    fun startRecordingBuzz() {
+        val v = vibrator ?: return
+        if (!v.hasVibrator()) return
+        try {
+            // Repeats from index 0: 32ms soft hum, 68ms pause
+            v.vibrate(
+                VibrationEffect.createWaveform(
+                    longArrayOf(0, 32, 68),
+                    intArrayOf(0, 74, 0),
+                    0
+                )
+            )
+        } catch (_: Throwable) {
+        }
+    }
+
+    fun stopRecordingBuzz() {
+        try {
+            vibrator?.cancel()
+        } catch (_: Throwable) {
+        }
+    }
+
     private fun oneShot(durationMs: Long, amplitude: Int) {
         val v = vibrator ?: return
         if (!v.hasVibrator()) return

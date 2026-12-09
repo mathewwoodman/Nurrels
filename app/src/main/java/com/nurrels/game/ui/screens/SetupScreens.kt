@@ -10,6 +10,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,8 +38,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -53,8 +56,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +71,6 @@ import com.nurrels.game.ui.components.LiveMicWaveform
 import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
 import com.nurrels.game.ui.theme.NurrelsColors
-import com.nurrels.game.viewmodel.FreeForAllStyle
 import com.nurrels.game.viewmodel.GameUiState
 import com.nurrels.game.viewmodel.GameViewModel
 
@@ -121,7 +125,7 @@ fun HomeScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .padding(horizontal = 18.dp, vertical = 12.dp)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -134,8 +138,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(NurrelsColors.SurfaceElevated)
-                        .border(1.dp, NurrelsColors.CardBorder, CircleShape)
+                        .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.75f))
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.HelpOutline,
@@ -151,49 +154,46 @@ fun HomeScreen(
                 contentDescription = "SLUR Mascot",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .fillMaxWidth(0.58f)
-                    .height(114.dp)
+                    .fillMaxWidth(0.54f)
+                    .height(104.dp)
                     .scale(bobScale)
             )
-            Spacer(Modifier.height(4.dp))
             Text(
                 text = "SLUR",
-                fontSize = 42.sp,
+                fontSize = 40.sp,
                 fontWeight = FontWeight.Black,
-                letterSpacing = 4.sp,
+                letterSpacing = 5.sp,
                 color = Color.White
             )
 
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(22.dp))
 
-            ModeCard(
+            // Visual Full-Bleed Mode Art Banners (No generic pillboxes!)
+            VisualModeBanner(
                 title = "1-on-1",
                 subtitle = "Two players, one phone",
-                accent = NurrelsColors.Gold,
-                secondary = Color(0xFFF77F00),
-                emoji = "⚡",
+                artworkRes = R.drawable.mode_1v1,
+                accentColor = NurrelsColors.Gold,
                 onClick = onPlayOneOnOne
             )
 
             Spacer(Modifier.height(14.dp))
 
-            ModeCard(
+            VisualModeBanner(
                 title = "Team Match",
                 subtitle = "2–4 teams head-to-head",
-                accent = NurrelsColors.Cyan,
-                secondary = Color(0xFF00B4D8),
-                emoji = "🏆",
+                artworkRes = R.drawable.mode_teams,
+                accentColor = NurrelsColors.Cyan,
                 onClick = onPlayCompetitive
             )
 
             Spacer(Modifier.height(14.dp))
 
-            ModeCard(
-                title = "Free-For-All",
+            VisualModeBanner(
+                title = "Free Play",
                 subtitle = "Say or type anything",
-                accent = NurrelsColors.Magenta,
-                secondary = NurrelsColors.Purple,
-                emoji = "🎤",
+                artworkRes = R.drawable.mode_freeplay,
+                accentColor = NurrelsColors.Magenta,
                 onClick = onPlayFreeForAll
             )
 
@@ -211,9 +211,9 @@ fun HomeScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     RuleStep("1", "Spin & Shake", "Pick a topic and roll 1–6 words.")
-                    RuleStep("2", "Listen & Record", "Hear the phrase in reverse, then hold to mimic it backwards.")
-                    RuleStep("3", "Beat the Clock", "Pass the phone. Guess the flipped audio before 30 seconds runs out.")
-                    RuleStep("4", "The Slur", "Play back the raw gibberish and compare it to the AI reverse.")
+                    RuleStep("2", "Listen & Hold", "Hear it in reverse, then hold to mimic it backwards.")
+                    RuleStep("3", "Beat the Tape", "Pass the phone and crack the flipped clip before the reel runs out.")
+                    RuleStep("4", "The Slur", "Play back the raw gibberish and compare.")
                 }
             },
             confirmButton = {
@@ -222,6 +222,71 @@ fun HomeScreen(
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun VisualModeBanner(
+    title: String,
+    subtitle: String,
+    artworkRes: Int,
+    accentColor: Color,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(124.dp)
+            .shadow(14.dp, RoundedCornerShape(26.dp), ambientColor = accentColor, spotColor = accentColor)
+            .clip(RoundedCornerShape(26.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Image(
+            painter = painterResource(id = artworkRes),
+            contentDescription = title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        // Smooth left-to-right scrim so typography pops crisply over the neon art
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        0.0f to Color(0xEC0E0A22),
+                        0.48f to Color(0xC8100B26),
+                        0.82f to Color(0x28100B26),
+                        1.0f to Color.Transparent
+                    )
+                )
+        )
+        // Subtle neon accent rim
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .border(1.5.dp, accentColor.copy(alpha = 0.55f), RoundedCornerShape(26.dp))
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(horizontal = 22.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = title,
+                color = Color.White,
+                fontSize = 27.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.3).sp
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = subtitle,
+                color = accentColor,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
     }
 }
 
@@ -246,54 +311,6 @@ private fun RuleStep(num: String, title: String, desc: String) {
 }
 
 @Composable
-private fun ModeCard(
-    title: String,
-    subtitle: String,
-    accent: Color,
-    secondary: Color,
-    emoji: String,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
-        color = NurrelsColors.Surface,
-        border = BorderStroke(1.5.dp, accent.copy(alpha = 0.65f))
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        listOf(accent.copy(alpha = 0.16f), secondary.copy(alpha = 0.04f))
-                    )
-                )
-                .padding(horizontal = 22.dp, vertical = 22.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    color = Color.White,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Black
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = subtitle,
-                    color = NurrelsColors.TextSecondary,
-                    fontSize = 14.sp
-                )
-            }
-            Text(text = emoji, fontSize = 34.sp)
-        }
-    }
-}
-
-@Composable
 fun OneOnOneSetupScreen(
     state: GameUiState,
     viewModel: GameViewModel
@@ -312,7 +329,7 @@ fun OneOnOneSetupScreen(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(CircleShape)
-                        .background(NurrelsColors.SurfaceElevated)
+                        .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.75f))
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
                 }
@@ -325,7 +342,7 @@ fun OneOnOneSetupScreen(
                 )
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(22.dp))
 
             Column(
                 modifier = Modifier
@@ -393,38 +410,34 @@ private fun PlayerInputCard(
     color: Color,
     onValueChange: (String) -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = NurrelsColors.Surface,
-        border = BorderStroke(1.dp, color.copy(alpha = 0.55f))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(NurrelsColors.Surface.copy(alpha = 0.85f))
+            .padding(horizontal = 14.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(14.dp)
-                    .clip(CircleShape)
-                    .background(color)
-            )
-            Spacer(Modifier.width(10.dp))
-            OutlinedTextField(
-                value = value,
-                onValueChange = onValueChange,
-                singleLine = true,
-                placeholder = { Text(placeholder, color = NurrelsColors.TextMuted) },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent
-                ),
-                modifier = Modifier.weight(1f)
-            )
-        }
+                .size(12.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Spacer(Modifier.width(10.dp))
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            placeholder = { Text(placeholder, color = NurrelsColors.TextMuted) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White,
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent
+            ),
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -447,7 +460,7 @@ fun CompetitiveSetupScreen(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(CircleShape)
-                        .background(NurrelsColors.SurfaceElevated)
+                        .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.75f))
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
                 }
@@ -466,7 +479,7 @@ fun CompetitiveSetupScreen(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -481,66 +494,52 @@ fun CompetitiveSetupScreen(
                         letterSpacing = 1.2.sp
                     )
                     if (state.teams.size < 4) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = NurrelsColors.Cyan.copy(alpha = 0.16f),
-                            border = BorderStroke(1.dp, NurrelsColors.Cyan),
-                            modifier = Modifier.clickable { viewModel.addTeam() }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Rounded.Add, null, tint = NurrelsColors.Cyan, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Add Team", color = NurrelsColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            }
+                        TextButton(onClick = { viewModel.addTeam() }) {
+                            Icon(Icons.Rounded.Add, null, tint = NurrelsColors.Cyan, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Add Team", color = NurrelsColors.Cyan, fontWeight = FontWeight.Black)
                         }
                     }
                 }
 
                 state.teams.forEachIndexed { idx, team ->
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = NurrelsColors.Surface,
-                        border = BorderStroke(1.dp, team.color.copy(alpha = 0.55f))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(NurrelsColors.Surface.copy(alpha = 0.85f))
+                            .padding(horizontal = 14.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(14.dp)
-                                    .clip(CircleShape)
-                                    .background(team.color)
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            OutlinedTextField(
-                                value = team.name,
-                                onValueChange = { viewModel.updateTeamName(team.id, it) },
-                                singleLine = true,
-                                placeholder = { Text("Team ${idx + 1}", color = NurrelsColors.TextMuted) },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedBorderColor = Color.Transparent,
-                                    unfocusedBorderColor = Color.Transparent
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (state.teams.size > 2) {
-                                IconButton(onClick = { viewModel.removeTeam(team.id) }) {
-                                    Icon(Icons.Rounded.Close, "Remove", tint = NurrelsColors.TextMuted)
-                                }
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(team.color)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        OutlinedTextField(
+                            value = team.name,
+                            onValueChange = { viewModel.updateTeamName(team.id, it) },
+                            singleLine = true,
+                            placeholder = { Text("Team ${idx + 1}", color = NurrelsColors.TextMuted) },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                focusedBorderColor = Color.Transparent,
+                                unfocusedBorderColor = Color.Transparent
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (state.teams.size > 2) {
+                            IconButton(onClick = { viewModel.removeTeam(team.id) }) {
+                                Icon(Icons.Rounded.Close, "Remove", tint = NurrelsColors.TextMuted)
                             }
                         }
                     }
                 }
 
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
 
                 WinConditionSelector(
                     targetScore = state.targetScore,
@@ -585,11 +584,8 @@ private fun WinConditionSelector(
                         .weight(1f)
                         .clickable { onSelect(target) },
                     shape = RoundedCornerShape(16.dp),
-                    color = if (selected) NurrelsColors.Gold.copy(alpha = 0.2f) else NurrelsColors.Surface,
-                    border = BorderStroke(
-                        width = if (selected) 2.dp else 1.dp,
-                        color = if (selected) NurrelsColors.Gold else NurrelsColors.CardBorder
-                    )
+                    color = if (selected) NurrelsColors.Gold.copy(alpha = 0.22f) else NurrelsColors.Surface.copy(alpha = 0.7f),
+                    border = if (selected) BorderStroke(2.dp, NurrelsColors.Gold) else null
                 ) {
                     Column(
                         modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
@@ -615,6 +611,9 @@ private fun WinConditionSelector(
     }
 }
 
+// -----------------------------------------------------------------------------
+// FREE PLAY SETUP (UNIFIED HOLD-TO-RECORD WITH BUZZ HAPTIC, NO INSTANT REVERSE!)
+// -----------------------------------------------------------------------------
 @Composable
 fun FreeForAllSetupScreen(
     state: GameUiState,
@@ -638,13 +637,13 @@ fun FreeForAllSetupScreen(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(CircleShape)
-                        .background(NurrelsColors.SurfaceElevated)
+                        .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.75f))
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "Free-For-All",
+                    "Free Play",
                     color = Color.White,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black
@@ -653,176 +652,177 @@ fun FreeForAllSetupScreen(
 
             Spacer(Modifier.height(18.dp))
 
-            Column(
+            // Clean Speak / Type switch
+            Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(NurrelsColors.Surface.copy(alpha = 0.8f))
+                    .padding(4.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    StyleChip(
-                        title = "Mimic & Flip",
-                        desc = "Backwards then forwards",
-                        selected = state.ffaStyle == FreeForAllStyle.MIMIC_AND_FLIP,
-                        accent = NurrelsColors.Cyan,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setFreeForAllStyle(FreeForAllStyle.MIMIC_AND_FLIP) }
-                    )
-                    StyleChip(
-                        title = "Instant Reverse",
-                        desc = "Guess straight from reverse",
-                        selected = state.ffaStyle == FreeForAllStyle.DIRECT_REVERSE,
-                        accent = NurrelsColors.Magenta,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setFreeForAllStyle(FreeForAllStyle.DIRECT_REVERSE) }
-                    )
-                }
+                InputTab(
+                    label = "Speak",
+                    icon = Icons.Rounded.Mic,
+                    selected = state.ffaUseVoiceInput,
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.setFreeForAllInputMode(true) }
+                )
+                InputTab(
+                    label = "Type",
+                    icon = Icons.Rounded.Keyboard,
+                    selected = !state.ffaUseVoiceInput,
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.setFreeForAllInputMode(false) }
+                )
+            }
 
-                Row(
+            Spacer(Modifier.height(22.dp))
+
+            if (state.ffaUseVoiceInput) {
+                // Open, un-boxed canvas with the exact same giant Hold-to-Record mic + continuous buzz!
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(NurrelsColors.Surface)
-                        .border(1.dp, NurrelsColors.CardBorder, RoundedCornerShape(16.dp))
-                        .padding(4.dp)
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    InputTab(
-                        label = "Speak",
-                        icon = Icons.Rounded.Mic,
-                        selected = state.ffaUseVoiceInput,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setFreeForAllInputMode(true) }
+                    OutlinedTextField(
+                        value = optionalVoiceAnswer,
+                        onValueChange = { optionalVoiceAnswer = it },
+                        placeholder = { Text("Secret answer (optional)", color = NurrelsColors.TextMuted) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = NurrelsColors.Cyan,
+                            unfocusedBorderColor = Color.Transparent,
+                            focusedContainerColor = NurrelsColors.Surface.copy(alpha = 0.85f),
+                            unfocusedContainerColor = NurrelsColors.Surface.copy(alpha = 0.75f),
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White
+                        )
                     )
-                    InputTab(
-                        label = "Type",
-                        icon = Icons.Rounded.Keyboard,
-                        selected = !state.ffaUseVoiceInput,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setFreeForAllInputMode(false) }
-                    )
-                }
 
-                if (state.ffaUseVoiceInput) {
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = NurrelsColors.Surface,
-                        border = BorderStroke(1.5.dp, NurrelsColors.Magenta.copy(alpha = 0.55f))
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(
+                        LiveMicWaveform(
+                            bars = state.liveWaveBars,
+                            color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.Magenta.copy(alpha = 0.4f),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            LiveMicWaveform(
-                                bars = state.liveWaveBars,
-                                color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.Magenta
-                            )
+                                .height(64.dp)
+                        )
 
-                            Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(26.dp))
 
-                            Box(
-                                modifier = Modifier
-                                    .size(88.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (state.isRecording) NurrelsColors.Coral else NurrelsColors.Magenta
+                        Box(
+                            modifier = Modifier
+                                .size(134.dp)
+                                .shadow(
+                                    elevation = if (state.isRecording) 34.dp else 16.dp,
+                                    shape = CircleShape,
+                                    ambientColor = NurrelsColors.Magenta,
+                                    spotColor = NurrelsColors.Magenta
+                                )
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.radialGradient(
+                                        if (state.isRecording) listOf(Color(0xFFFF1E4D), Color(0xFFB50026))
+                                        else listOf(NurrelsColors.Coral, NurrelsColors.Magenta)
                                     )
-                                    .clickable {
-                                        if (state.isRecording) {
-                                            viewModel.stopFfaVoiceRecording(optionalVoiceAnswer)
-                                        } else {
-                                            onEnsureMicPermission { viewModel.startFfaVoiceRecording() }
+                                )
+                                .border(
+                                    width = if (state.isRecording) 5.dp else 3.dp,
+                                    color = Color.White.copy(alpha = if (state.isRecording) 0.8f else 0.25f),
+                                    shape = CircleShape
+                                )
+                                .pointerInput(state.isProcessingRecording) {
+                                    if (state.isProcessingRecording) return@pointerInput
+                                    awaitEachGesture {
+                                        awaitFirstDown(requireUnconsumed = false)
+                                        var startedHere = false
+                                        onEnsureMicPermission {
+                                            startedHere = true
+                                            viewModel.startFfaVoiceRecording()
                                         }
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
+                                        waitForUpOrCancellation()
+                                        if (startedHere) {
+                                            viewModel.stopFfaVoiceRecording(optionalVoiceAnswer)
+                                        }
+                                    }
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (state.isProcessingRecording) {
+                                CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(36.dp))
+                            } else {
                                 Icon(
-                                    imageVector = if (state.isRecording) Icons.Rounded.Stop else Icons.Rounded.Mic,
-                                    contentDescription = "Record",
+                                    imageVector = Icons.Rounded.Mic,
+                                    contentDescription = "Hold to Record",
                                     tint = Color.White,
-                                    modifier = Modifier.size(38.dp)
+                                    modifier = Modifier.size(54.dp)
                                 )
                             }
+                        }
 
-                            Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(14.dp))
 
-                            Text(
-                                text = if (state.isRecording) {
-                                    "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)}"
-                                } else {
-                                    "TAP TO RECORD"
-                                },
-                                color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.TextSecondary,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 1.sp
-                            )
+                        Text(
+                            text = when {
+                                state.isProcessingRecording -> "REVERSING..."
+                                state.isRecording -> "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
+                                else -> "HOLD TO RECORD"
+                            },
+                            color = if (state.isRecording) NurrelsColors.Coral else Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.4.sp
+                        )
 
-                            Spacer(Modifier.height(16.dp))
-
-                            OutlinedTextField(
-                                value = optionalVoiceAnswer,
-                                onValueChange = { optionalVoiceAnswer = it },
-                                placeholder = { Text("Answer (optional)", color = NurrelsColors.TextMuted) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = NurrelsColors.Cyan,
-                                    unfocusedBorderColor = NurrelsColors.CardBorder,
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White
-                                )
-                            )
+                        state.recordError?.let { err ->
+                            Spacer(Modifier.height(8.dp))
+                            Text(err, color = NurrelsColors.Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                } else {
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = NurrelsColors.Surface,
-                        border = BorderStroke(1.5.dp, NurrelsColors.Cyan.copy(alpha = 0.55f))
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            OutlinedTextField(
-                                value = typedPhrase,
-                                onValueChange = { typedPhrase = it },
-                                placeholder = { Text("Enter any phrase...", color = NurrelsColors.TextMuted) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = NurrelsColors.Cyan,
-                                    unfocusedBorderColor = NurrelsColors.CardBorder,
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White
-                                )
-                            )
 
-                            NeonActionButton(
-                                text = if (state.isSynthesizing) "LOADING..." else "GO",
-                                enabled = typedPhrase.isNotBlank() && !state.isSynthesizing,
-                                onClick = { viewModel.startFfaTypedPhrase(typedPhrase) },
-                                gradient = listOf(NurrelsColors.Magenta, NurrelsColors.Purple),
-                                textColor = Color.White
-                            )
-                        }
+                    Spacer(Modifier.height(24.dp))
+                }
+            } else {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    OutlinedTextField(
+                        value = typedPhrase,
+                        onValueChange = { typedPhrase = it },
+                        placeholder = { Text("Enter any phrase...", color = NurrelsColors.TextMuted) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = NurrelsColors.Cyan,
+                            unfocusedBorderColor = Color.Transparent,
+                            focusedContainerColor = NurrelsColors.Surface.copy(alpha = 0.85f),
+                            unfocusedContainerColor = NurrelsColors.Surface.copy(alpha = 0.75f),
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White
+                        )
+                    )
+
+                    NeonActionButton(
+                        text = if (state.isSynthesizing) "LOADING..." else "GO",
+                        enabled = typedPhrase.isNotBlank() && !state.isSynthesizing,
+                        onClick = { viewModel.startFfaTypedPhrase(typedPhrase) },
+                        gradient = listOf(NurrelsColors.Magenta, NurrelsColors.Purple),
+                        textColor = Color.White
+                    )
+
+                    state.synthError?.let { err ->
+                        Text(err, color = NurrelsColors.Coral, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
-                }
-
-                state.recordError?.let { err ->
-                    Text(err, color = NurrelsColors.Coral, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                }
-                state.synthError?.let { err ->
-                    Text(err, color = NurrelsColors.Coral, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -840,9 +840,9 @@ private fun StyleChip(
 ) {
     Surface(
         modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) accent.copy(alpha = 0.18f) else NurrelsColors.Surface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) accent else NurrelsColors.CardBorder)
+        shape = RoundedCornerShape(18.dp),
+        color = if (selected) accent.copy(alpha = 0.2f) else NurrelsColors.Surface.copy(alpha = 0.7f),
+        border = if (selected) BorderStroke(2.dp, accent) else null
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(
@@ -875,7 +875,7 @@ private fun InputTab(
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) NurrelsColors.SurfaceElevated else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 11.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -889,7 +889,7 @@ private fun InputTab(
         Text(
             label,
             color = if (selected) Color.White else NurrelsColors.TextMuted,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold
         )
     }

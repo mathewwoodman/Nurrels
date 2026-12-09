@@ -468,11 +468,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (phrase.isNotBlank()) synthesizePhrase(phrase)
     }
 
-    // --- Free-For-All Flow ---
-
-    fun setFreeForAllStyle(style: FreeForAllStyle) {
-        _uiState.update { it.copy(ffaStyle = style) }
-    }
+    // --- Free Play Flow (always unified backwards-mimic loop!) ---
 
     fun setFreeForAllInputMode(useVoice: Boolean) {
         stopAllAudioAndTimers()
@@ -491,7 +487,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         stopAllAudioAndTimers()
         clearTurnAudioState()
 
-        val style = _uiState.value.ffaStyle
         _uiState.update {
             it.copy(
                 secretPhrase = clean,
@@ -506,40 +501,16 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             result.fold(
                 onSuccess = { audio ->
                     _uiState.update { state ->
-                        if (style == FreeForAllStyle.DIRECT_REVERSE) {
-                            val directAudio = RecordedAudio(
-                                rawFile = audio.forwardFile,
-                                flippedFile = audio.reverseFile,
-                                rawWaveform = audio.forwardWaveform,
-                                flippedWaveform = audio.reverseWaveform,
-                                durationMs = audio.durationMs
-                            )
-                            state.copy(
-                                isSynthesizing = false,
-                                promptForwardFile = audio.forwardFile,
-                                promptReverseFile = audio.reverseFile,
-                                promptForwardWave = audio.forwardWaveform,
-                                promptReverseWave = audio.reverseWaveform,
-                                activeVoiceLabel = audio.voiceLabel,
-                                recordedAudio = directAudio,
-                                timerSecondsLeft = 30,
-                                timerRunning = false,
-                                lastGuessFeedback = null,
-                                playbackSpeed = 1.0f,
-                                screen = GameScreen.TEAM_GUESS
-                            )
-                        } else {
-                            state.copy(
-                                isSynthesizing = false,
-                                promptForwardFile = audio.forwardFile,
-                                promptReverseFile = audio.reverseFile,
-                                promptForwardWave = audio.forwardWaveform,
-                                promptReverseWave = audio.reverseWaveform,
-                                activeVoiceLabel = audio.voiceLabel,
-                                playbackSpeed = 1.0f,
-                                screen = GameScreen.PROMPT_AND_RECORD
-                            )
-                        }
+                        state.copy(
+                            isSynthesizing = false,
+                            promptForwardFile = audio.forwardFile,
+                            promptReverseFile = audio.reverseFile,
+                            promptForwardWave = audio.forwardWaveform,
+                            promptReverseWave = audio.reverseWaveform,
+                            activeVoiceLabel = audio.voiceLabel,
+                            playbackSpeed = 1.0f,
+                            screen = GameScreen.PROMPT_AND_RECORD
+                        )
                     }
                 },
                 onFailure = { err ->
@@ -555,14 +526,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startFfaVoiceRecording() {
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
         stopAllAudioAndTimers()
         _uiState.update { it.copy(recordError = null) }
-        if (!voiceRecorder.startRecording()) {
+        if (voiceRecorder.startRecording()) {
+            haptics.startRecordingBuzz()
+        } else {
             _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
         }
     }
 
     fun stopFfaVoiceRecording(optionalLabel: String) {
+        if (!_uiState.value.isRecording) return
+        haptics.stopRecordingBuzz()
+        _uiState.update { it.copy(isProcessingRecording = true) }
         viewModelScope.launch {
             val res = voiceRecorder.stopAndProcess(
                 outputDir = audioDir,
@@ -572,43 +549,31 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             res.fold(
                 onSuccess = { rec ->
                     val label = optionalLabel.trim()
-                    val style = _uiState.value.ffaStyle
                     soundEffects.playPop()
+                    haptics.tap()
                     _uiState.update { state ->
-                        if (style == FreeForAllStyle.DIRECT_REVERSE) {
-                            state.copy(
-                                secretPhrase = label,
-                                hasKnownPhraseText = label.isNotEmpty(),
-                                promptForwardFile = rec.rawFile,
-                                promptReverseFile = rec.flippedFile,
-                                promptForwardWave = rec.rawWaveform,
-                                promptReverseWave = rec.flippedWaveform,
-                                activeVoiceLabel = "Your Voice",
-                                recordedAudio = rec,
-                                timerSecondsLeft = 30,
-                                timerRunning = false,
-                                lastGuessFeedback = null,
-                                playbackSpeed = 1.0f,
-                                screen = GameScreen.TEAM_GUESS
-                            )
-                        } else {
-                            state.copy(
-                                secretPhrase = label,
-                                hasKnownPhraseText = label.isNotEmpty(),
-                                promptForwardFile = rec.rawFile,
-                                promptReverseFile = rec.flippedFile,
-                                promptForwardWave = rec.rawWaveform,
-                                promptReverseWave = rec.flippedWaveform,
-                                activeVoiceLabel = "Your Voice",
-                                recordedAudio = null,
-                                playbackSpeed = 1.0f,
-                                screen = GameScreen.PROMPT_AND_RECORD
-                            )
-                        }
+                        state.copy(
+                            isProcessingRecording = false,
+                            secretPhrase = label,
+                            hasKnownPhraseText = label.isNotEmpty(),
+                            promptForwardFile = rec.rawFile,
+                            promptReverseFile = rec.flippedFile,
+                            promptForwardWave = rec.rawWaveform,
+                            promptReverseWave = rec.flippedWaveform,
+                            activeVoiceLabel = "Your Voice",
+                            recordedAudio = null,
+                            playbackSpeed = 1.0f,
+                            screen = GameScreen.PROMPT_AND_RECORD
+                        )
                     }
                 },
                 onFailure = { err ->
-                    _uiState.update { it.copy(recordError = err.message ?: "Recording failed") }
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            recordError = err.message ?: "Hold while speaking!"
+                        )
+                    }
                 }
             )
         }
@@ -620,13 +585,16 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
         audioPlayer.stop()
         _uiState.update { it.copy(recordError = null) }
-        if (!voiceRecorder.startRecording()) {
+        if (voiceRecorder.startRecording()) {
+            haptics.startRecordingBuzz()
+        } else {
             _uiState.update { it.copy(recordError = "Microphone could not start. Check audio permission.") }
         }
     }
 
     fun releaseHoldRecordBackwards() {
         if (!_uiState.value.isRecording) return
+        haptics.stopRecordingBuzz()
         _uiState.update { it.copy(isProcessingRecording = true) }
         viewModelScope.launch {
             val res = voiceRecorder.stopAndProcess(
@@ -637,6 +605,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             res.fold(
                 onSuccess = { rec ->
                     soundEffects.playPop()
+                    haptics.tap()
                     _uiState.update {
                         it.copy(
                             isProcessingRecording = false,
@@ -658,7 +627,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.update {
                         it.copy(
                             isProcessingRecording = false,
-                            recordError = err.message ?: "Hold the button while speaking!"
+                            recordError = err.message ?: "Hold while speaking!"
                         )
                     }
                 }
@@ -689,9 +658,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             audioPlayer.stop()
             return
         }
-        state.promptReverseFile?.let { file ->
-            audioPlayer.play(file, "should_sound", speed = 1.0f)
+        // Free Play -> REVEAL ANSWER plays the original forward recording;
+        // Competitive / 1-on-1 -> HOW IT SHOULD HAVE SOUNDED plays the AI reversed clip!
+        val file = if (state.mode == GameMode.FREE_FOR_ALL) {
+            state.promptForwardFile
+        } else {
+            state.promptReverseFile
         }
+        file?.let { audioPlayer.play(it, "should_sound", speed = 1.0f) }
     }
 
     fun togglePlayFlippedForTeam() {
@@ -914,6 +888,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         timerJob = null
         autoAdvanceJob?.cancel()
         autoAdvanceJob = null
+        haptics.stopRecordingBuzz()
         audioPlayer.stop()
         if (voiceRecorder.isRecording.value) {
             voiceRecorder.cancelRecording()
