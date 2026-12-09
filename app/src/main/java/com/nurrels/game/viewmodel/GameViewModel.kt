@@ -7,6 +7,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nurrels.game.audio.AudioPlayer
+import com.nurrels.game.audio.HapticEngine
 import com.nurrels.game.audio.PhraseMatcher
 import com.nurrels.game.audio.RecordedAudio
 import com.nurrels.game.audio.SoundEffects
@@ -159,6 +160,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val voiceRecorder = VoiceRecorder()
     private val audioPlayer = AudioPlayer()
     val soundEffects = SoundEffects()
+    val haptics = HapticEngine(application)
 
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
@@ -361,11 +363,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onTopicLanded(category: GameCategory) {
         soundEffects.playLandChime()
+        haptics.landThump()
         _uiState.update { it.copy(selectedCategory = category) }
 
         autoAdvanceJob?.cancel()
         autoAdvanceJob = viewModelScope.launch {
-            delay(1150)
+            delay(1050)
             if (_uiState.value.screen == GameScreen.TOPIC_WHEEL) {
                 _uiState.update {
                     it.copy(
@@ -381,9 +384,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onDiceRolled(wordCount: Int) {
         when (wordCount) {
-            1 -> soundEffects.playHeavenlyChime()
-            6 -> soundEffects.playDevilRumble()
-            else -> soundEffects.playLandChime()
+            1 -> {
+                soundEffects.playHeavenlyChime()
+                haptics.goldenOne()
+            }
+            6 -> {
+                soundEffects.playDevilRumble()
+                haptics.devilSix()
+            }
+            else -> {
+                soundEffects.playLandChime()
+                haptics.landThump()
+            }
         }
 
         val state = _uiState.value
@@ -671,14 +683,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun togglePlayOriginalForward() {
+    fun togglePlayHowItShouldHaveSounded() {
         val state = _uiState.value
-        if (state.playingTag == "original_fwd") {
+        if (state.playingTag == "should_sound") {
             audioPlayer.stop()
             return
         }
-        state.promptForwardFile?.let { file ->
-            audioPlayer.play(file, "original_fwd", speed = 1.0f)
+        state.promptReverseFile?.let { file ->
+            audioPlayer.play(file, "should_sound", speed = 1.0f)
         }
     }
 
@@ -728,6 +740,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(timerSecondsLeft = remaining) }
                 if (remaining in 1..5) {
                     soundEffects.playCountdownTick(urgent = remaining <= 2)
+                    haptics.countdownPulse(urgent = remaining <= 2)
                 }
             }
             if (isActive && _uiState.value.screen == GameScreen.TEAM_GUESS) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slur-v2.1-cache';
+const CACHE_NAME = 'slur-v2.2-cache';
 const ASSETS = [
   './',
   './index.html',
