@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SLUR — Backwards Speech Party Game</title>
+
+  <!-- iPhone / PWA Fullscreen Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SLUR" />
+  <meta name="theme-color" content="#0B091A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #0B091A;
+      --surface: #161332;
+      --surface2: #211C4A;
+      --border: #342C6E;
+      --cyan: #00F5D4;
+      --magenta: #FF3CAC;
+      --gold: #FFD166;
+      --purple: #9B5DE5;
+      --coral: #FF5D73;
+      --lime: #4ADE80;
+      --red: #FF2A54;
+      --text: #F8F9FF;
+      --sub: #B4B1D6;
+      --muted: #7B77A3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+      overflow: hidden;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0, 245, 212, 0.16), transparent 55%),
+        radial-gradient(circle at 88% 88%, rgba(255, 60, 172, 0.15), transparent 58%),
+        var(--bg);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      animation: fadeSlide 0.24s ease-out;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Splash */
+    #screen-splash {
+      background: #0D0C1C;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+    .splash-logo {
+      width: 82%;
+      max-width: 340px;
+      animation: logoPulse 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes logoPulse {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.04); }
+    }
+
+    /* Top Scoreboard Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .scores-row {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .score-pill {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .score-pill.active {
+      border-width: 2px;
+    }
+    .score-pill .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+      color: var(--sub);
+    }
+    .score-pill.active .name { color: #fff; font-weight: 900; }
+    .score-pill .pts { font-weight: 900; font-size: 14px; }
+
+    .streak-pill {
+      background: rgba(255, 209, 102, 0.18);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .timer-badge {
+      font-size: 16px;
+      font-weight: 900;
+      padding: 7px 12px;
+      border-radius: 13px;
+      border: 1.5px solid var(--sub);
+      color: var(--sub);
+      background: rgba(180, 177, 214, 0.14);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.2s;
+    }
+    .timer-badge.running { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 245, 212, 0.14); }
+    .timer-badge.warn { border-color: var(--gold); color: var(--gold); background: rgba(255, 209, 102, 0.16); }
+    .timer-badge.urgent {
+      border-color: var(--red);
+      border-width: 2px;
+      color: #FF4D6D;
+      background: rgba(255, 42, 84, 0.26);
+      animation: urgentPulse 0.48s infinite alternate;
+    }
+    @keyframes urgentPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.13); }
+    }
+
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .space-body {
+      flex: 1;
+      padding: 6px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    /* Typography & Pills */
+    .tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin: 0; }
+    .headline {
+      font-size: 27px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: -0.4px;
+    }
+    .subtext {
+      font-size: 13.5px;
+      color: var(--sub);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      height: 56px;
+      border: none;
+      border-radius: 18px;
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; pointer-events: none; }
+    .btn-cyan { background: linear-gradient(90deg, #00F5D4, #00B4D8); color: #061A19; box-shadow: 0 8px 24px rgba(0, 245, 212, 0.28); }
+    .btn-gold { background: linear-gradient(90deg, #FFD166, #F77F00); color: #1A0E00; box-shadow: 0 8px 24px rgba(255, 209, 102, 0.25); }
+    .btn-party { background: linear-gradient(90deg, #00F5D4, #FF3CAC); color: #fff; box-shadow: 0 8px 24px rgba(255, 60, 172, 0.28); }
+    .btn-magenta { background: linear-gradient(90deg, #FF3CAC, #9B5DE5); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--muted); height: 40px; font-size: 13px; }
+
+    /* Mode Cards */
+    .mode-card {
+      width: 100%;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.12s;
+    }
+    .mode-card:active { transform: scale(0.98); }
+    .mode-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mode-title { font-size: 21px; font-weight: 900; color: #fff; }
+    .mode-desc { font-size: 13px; color: var(--sub); line-height: 1.38; }
+
+    /* Inputs & Chips */
+    .card {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 6px 12px;
+    }
+    .dot { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; }
+    input[type="text"] {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 8px 4px;
+    }
+    input[type="text"]::placeholder { color: var(--muted); font-weight: 600; }
+
+    .chip-row { display: flex; gap: 8px; width: 100%; }
+    .chip {
+      flex: 1;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--sub);
+    }
+    .chip.selected {
+      border-color: var(--gold);
+      border-width: 2px;
+      background: rgba(255, 209, 102, 0.18);
+      color: #fff;
+    }
+    .chip small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+
+    /* Topic Ticker Wheel */
+    .wheel-box {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 26px;
+      background: rgba(22, 19, 50, 0.88);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .wheel-frame {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 50%;
+      height: 70px;
+      transform: translateY(-50%);
+      border-radius: 18px;
+      border: 2.5px solid var(--cyan);
+      box-shadow: 0 0 22px rgba(0, 245, 212, 0.25);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .wheel-tile {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 50%;
+      height: 62px;
+      margin-top: -31px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      will-change: transform, opacity;
+    }
+
+    /* Dice Stage */
+    .dice-stage {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      display: grid;
+      place-items: center;
+    }
+    #dice-fx-canvas {
+      position: absolute;
+      inset: -35px;
+      width: calc(100% + 70px);
+      height: calc(100% + 70px);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .dice-body {
+      position: relative;
+      z-index: 2;
+      width: 160px;
+      height: 160px;
+      border-radius: 34px;
+      background: linear-gradient(135deg, #28225A, #151234);
+      border: 3.5px solid var(--cyan);
+      box-shadow: 0 0 28px rgba(0, 245, 212, 0.35);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .dice-body.rolling {
+      animation: diceSpin 0.24s linear infinite;
+    }
+    @keyframes diceSpin {
+      0% { transform: rotate(0deg) scale(1.12); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1.12); }
+    }
+    .dice-body.golden {
+      background: linear-gradient(135deg, #47370A, #211805);
+      border-color: #FFE066;
+      box-shadow: 0 0 42px rgba(255, 224, 102, 0.75);
+    }
+    .dice-body.devil {
+      background: linear-gradient(135deg, #4A0A14, #1F0409);
+      border-color: #FF3B00;
+      box-shadow: 0 0 42px rgba(255, 59, 0, 0.8);
+    }
+    .pips-grid {
+      width: 110px;
+      height: 110px;
+      position: relative;
+    }
+    .pip {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 12px rgba(255,255,255,0.65);
+    }
+    .dice-body.golden .pip { background: #FFF3B0; box-shadow: 0 0 18px #FFE066; }
+    .dice-body.devil .pip { background: #FFD166; box-shadow: 0 0 16px #FF4500; }
+
+    /* Big Bold Hide Screen Gate */
+    .hide-screen-btn {
+      width: 100%;
+      border-radius: 22px;
+      border: 3px solid #FF2A54;
+      background: linear-gradient(90deg, #FF2A54, #FF6B00);
+      padding: 18px 16px;
+      color: #fff;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255, 42, 84, 0.4);
+    }
+    .hide-screen-btn:active { transform: scale(0.97); }
+    .hide-screen-title { font-size: 24px; font-weight: 900; letter-spacing: 1px; }
+    .hide-screen-sub { font-size: 12px; font-weight: 800; opacity: 0.92; margin-top: 4px; letter-spacing: 0.8px; }
+
+    /* Audio Play Card & Speed Pills */
+    .speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+    .speed-pills { display: flex; gap: 6px; }
+    .speed-pill {
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .speed-pill.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 245, 212, 0.18);
+    }
+
+    .audio-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .audio-card.playing { border-width: 2px; }
+    .audio-card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .play-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #090817;
+      flex-shrink: 0;
+    }
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      height: 38px;
+      width: 100%;
+    }
+    .wave-bar {
+      flex: 1;
+      border-radius: 4px;
+      background: #39326B;
+      min-height: 5px;
+      transition: background 0.08s, height 0.08s;
+    }
+
+    /* Hold-to-Record Mic Button */
+    .hold-mic-btn {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FF5D73, #FF3CAC);
+      border: 4px solid rgba(255,255,255,0.28);
+      box-shadow: 0 12px 30px rgba(255, 60, 172, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      color: #fff;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .hold-mic-btn.recording {
+      transform: scale(1.1);
+      background: radial-gradient(circle, #FF1E4D, #B50026);
+      border-color: rgba(255,255,255,0.75);
+      box-shadow: 0 0 40px rgba(255, 30, 77, 0.75);
+    }
+
+    /* Mystery Word Slots */
+    .slots-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 6px 0;
+    }
+    .slot-pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 11px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-12px); }
+      40% { transform: translateX(12px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+    .shake { animation: wrongShake 0.32s ease; }
+
+    /* Giant 1.6s Result Splash */
+    #screen-result-splash {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+    }
+    .giant-answer {
+      font-size: clamp(36px, 11vw, 56px);
+      font-weight: 900;
+      line-height: 1.08;
+      color: #fff;
+      text-transform: uppercase;
+      margin: 16px 0;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.65); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Replay Screen: Huge Hero + 2 Identical Side-by-Side Cards */
+    .hero-reveal {
+      width: 100%;
+      border-radius: 24px;
+      padding: 18px 16px;
+      text-align: center;
+      border: 2.5px solid var(--lime);
+      background: rgba(74, 222, 128, 0.14);
+    }
+    .hero-reveal.miss {
+      border-color: #FF4D6D;
+      background: rgba(255, 77, 109, 0.14);
+    }
+    .hero-answer-text {
+      font-size: clamp(26px, 8vw, 38px);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      margin-top: 6px;
+      line-height: 1.12;
+    }
+
+    .equal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+    .equal-tile {
+      height: 170px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 2px solid var(--gold);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+    }
+    .equal-tile.cyan { border-color: var(--cyan); }
+    .equal-tile.playing { box-shadow: 0 0 24px rgba(255, 209, 102, 0.35); }
+    .equal-tile.cyan.playing { box-shadow: 0 0 24px rgba(0, 245, 212, 0.35); }
+
+    .original-bar {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .original-bar.playing {
+      border-color: var(--purple);
+      background: rgba(155, 93, 229, 0.22);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* Rules Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 14, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div id="app">
+    <!-- 0. SPLASH LOADING SCREEN -->
+    <section id="screen-splash" class="screen active">
+      <img src="icons/slur-logo.png" alt="SLUR" class="splash-logo" />
+      <p style="margin-top:16px;font-size:12px;font-weight:900;letter-spacing:2.2px;color:var(--cyan);">
+        SAY IT BACKWARDS. LAUGH FORWARDS.
+      </p>
+    </section>
+
+    <!-- 1. HOME SCREEN -->
+    <section id="screen-home" class="screen">
+      <div class="scroll-body" style="align-items:center;padding-top:12px;">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+          <span class="tag" style="background:rgba(0,245,212,0.14);color:var(--cyan);border:1px solid rgba(0,245,212,0.35);">iPhone &amp; Web v2.0</span>
+          <button class="speed-pill" style="color:#fff;" onclick="openModal(true)">❓ How to Play</button>
+        </div>
+
+        <img src="icons/slur-logo.png" alt="SLUR" style="width:74%;max-width:270px;margin:2px 0 -4px;" />
+        <p style="font-size:11px;font-weight:900;letter-spacing:2px;color:var(--cyan);">THE BACKWARDS SPEECH PARTY GAME</p>
+
+        <div class="mode-card" style="border-color:rgba(255,209,102,0.65);background:linear-gradient(135deg,rgba(255,209,102,0.14),rgba(22,19,50,0.95));" onclick="openOneOnOneSetup()">
+          <div class="mode-card-top">
+            <span class="tag" style="background:rgba(255,209,102,0.2);color:var(--gold);">2 PLAYERS • NO TEAMS</span>
+            <span style="font-size:26px;">⚡</span>
+          </div>
+          <div class="mode-title">1-on-1</div>
+          <div class="mode-desc">Play together for a Co-op Hot Streak, or go head-to-head to see who's the best backwards speaker!</div>
+          <div style="font-size:12px;font-weight:900;color:var(--gold);margin-top:2px;">PLAY NOW ▶</div>
+        </div>
+
+        <div class="mode-card" style="border-color:rgba(0,245,212,0.65);background:linear-gradient(135deg,rgba(0,245,212,0.14),rgba(22,19,50,0.95));" onclick="openTeamSetup()">
+          <div class="mode-card-top">
+            <span class="tag" style="background:rgba(0,245,212,0.2);color:var(--cyan);">PARTY SHOWDOWN</span>
+            <span style="font-size:26px;">🏆</span>
+          </div>
+          <div class="mode-title">Team Match</div>
+          <div class="mode-desc">2–4 teams! Spin the wheel, shake the 1–6 word dice (pray for 1, fear the flaming 6!), and race to win!</div>
+          <div style="font-size:12px;font-weight:900;color:var(--cyan);margin-top:2px;">PLAY NOW ▶</div>
+        </div>
+
+        <div class="mode-card" style="border-color:rgba(255,60,172,0.65);background:linear-gradient(135deg,rgba(255,60,172,0.14),rgba(22,19,50,0.95));" onclick="openFfaSetup()">
+          <div class="mode-card-top">
+            <span class="tag" style="background:rgba(255,60,172,0.2);color:var(--magenta);">SAY ANYTHING</span>
+            <span style="font-size:26px;">🎤</span>
+          </div>
+          <div class="mode-title">Free-For-All</div>
+          <div class="mode-desc">Speak or type ANY phrase you want — play it straight in reverse or run the full backwards-mimic loop!</div>
+          <div style="font-size:12px;font-weight:900;color:var(--magenta);margin-top:2px;">PLAY NOW ▶</div>
+        </div>
+
+        <p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:4px;">
+          Tip on iPhone: Tap <strong>Share → Add to Home Screen</strong> to install SLUR full-screen!
+        </p>
+      </div>
+    </section>
+
+    <!-- 2A. 1-ON-1 SETUP -->
+    <section id="screen-1v1-setup" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="goHome()">←</button>
+        <div>
+          <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:1.4px;">1-ON-1 MODE</div>
+          <div style="font-size:20px;font-weight:900;">Two Players, One Phone</div>
+        </div>
+      </div>
+      <div class="scroll-body">
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">CHOOSE YOUR 1-ON-1 STYLE</div>
+        <div class="chip-row">
+          <div id="chip-coop" class="chip selected" onclick="setOneOnOneStyle(true)">
+            🔥 Co-op Streak
+            <small>Swap roles &amp; build a shared score together</small>
+          </div>
+          <div id="chip-vs" class="chip" onclick="setOneOnOneStyle(false)">
+            ⚔️ 1v1 Challenge
+            <small>Speaker scores when partner decodes it</small>
+          </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">PLAYERS</div>
+        <div class="input-row" style="border-color:rgba(0,245,212,0.55);">
+          <div class="dot" style="background:var(--cyan);"></div>
+          <input id="p1-name" type="text" value="Player 1" placeholder="Player 1" />
+        </div>
+        <div class="input-row" style="border-color:rgba(255,60,172,0.55);">
+          <div class="dot" style="background:var(--magenta);"></div>
+          <input id="p2-name" type="text" value="Player 2" placeholder="Player 2" />
+        </div>
+
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">WIN CONDITION</div>
+        <div class="chip-row" id="target-1v1">
+          <div class="chip selected" data-val="3" onclick="setTargetScore(3)">🏆 First to 3</div>
+          <div class="chip" data-val="5" onclick="setTargetScore(5)">🏆 First to 5</div>
+          <div class="chip" data-val="0" onclick="setTargetScore(null)">♾️ Endless</div>
+        </div>
+      </div>
+      <div style="padding:12px 18px 16px;">
+        <button class="btn btn-gold" onclick="startOneOnOne()">START 1-ON-1 — SPIN THE WHEEL!</button>
+      </div>
+    </section>
+
+    <!-- 2B. TEAM SETUP -->
+    <section id="screen-team-setup" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="goHome()">←</button>
+        <div>
+          <div style="font-size:11px;font-weight:900;color:var(--cyan);letter-spacing:1.4px;">TEAM MATCH</div>
+          <div style="font-size:20px;font-weight:900;">Set Up Your Teams</div>
+        </div>
+      </div>
+      <div class="scroll-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span id="team-count-label" style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">TEAMS (2/4)</span>
+          <button id="add-team-btn" class="speed-pill active" onclick="addTeam()">+ Add Team</button>
+        </div>
+        <div id="teams-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;margin-top:6px;">WIN CONDITION</div>
+        <div class="chip-row" id="target-teams">
+          <div class="chip selected" data-val="3" onclick="setTargetScore(3)">🏆 First to 3</div>
+          <div class="chip" data-val="5" onclick="setTargetScore(5)">🏆 First to 5</div>
+          <div class="chip" data-val="0" onclick="setTargetScore(null)">♾️ Endless</div>
+        </div>
+      </div>
+      <div style="padding:12px 18px 16px;">
+        <button class="btn btn-cyan" onclick="startTeamMatch()">START MATCH — SPIN THE WHEEL!</button>
+      </div>
+    </section>
+
+    <!-- 2C. FREE-FOR-ALL SETUP -->
+    <section id="screen-ffa-setup" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="goHome()">←</button>
+        <div>
+          <div style="font-size:11px;font-weight:900;color:var(--magenta);letter-spacing:1.4px;">FREE-FOR-ALL</div>
+          <div style="font-size:20px;font-weight:900;">Say Anything You Want</div>
+        </div>
+      </div>
+      <div class="scroll-body">
+        <div class="chip-row">
+          <div id="ffa-mimic" class="chip selected" onclick="setFfaStyle('mimic')">
+            Mimic &amp; Flip
+            <small>Say it backwards, flip forwards for guesser</small>
+          </div>
+          <div id="ffa-direct" class="chip" onclick="setFfaStyle('direct')">
+            Instant Reverse
+            <small>Play straight in reverse for room to guess</small>
+          </div>
+        </div>
+
+        <div class="chip-row">
+          <div id="ffa-tab-voice" class="chip selected" onclick="setFfaInput('voice')">🎤 Speak Anything</div>
+          <div id="ffa-tab-type" class="chip" onclick="setFfaInput('type')">⌨️ Type (AI Voice)</div>
+        </div>
+
+        <div id="ffa-voice-box" class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;border-color:rgba(255,60,172,0.55);">
+          <div id="ffa-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1px;">TAP MIC &amp; SAY ANY PHRASE</div>
+          <div id="ffa-live-wave" class="wave-bars"></div>
+          <button id="ffa-mic-btn" class="hold-mic-btn" style="width:92px;height:92px;font-size:36px;" onclick="toggleFfaRecord()">🎤</button>
+          <div class="input-row" style="width:100%;">
+            <input id="ffa-voice-label" type="text" placeholder="Optional: write answer for auto-checking" />
+          </div>
+        </div>
+
+        <div id="ffa-type-box" class="card" style="display:none;flex-direction:column;gap:12px;border-color:rgba(0,245,212,0.55);">
+          <div style="font-size:12px;font-weight:900;color:var(--cyan);letter-spacing:1px;">TYPE A SECRET PHRASE</div>
+          <div class="input-row">
+            <input id="ffa-typed-phrase" type="text" placeholder="e.g. Aston Villa, Put the kettle on..." />
+          </div>
+          <button id="ffa-gen-btn" class="btn btn-magenta" onclick="startFfaTyped()">GENERATE &amp; PLAY!</button>
+        </div>
+
+        <div id="ffa-err" style="color:var(--coral);font-size:13px;font-weight:800;text-align:center;"></div>
+      </div>
+    </section>
+
+    <!-- 3. TOPIC TICKER WHEEL (AUTO-ADVANCES!) -->
+    <section id="screen-wheel" class="screen">
+      <div id="topbar-wheel" class="topbar"></div>
+      <div class="space-body">
+        <div style="text-align:center;">
+          <span id="wheel-turn-tag" class="tag" style="background:rgba(0,245,212,0.18);color:var(--cyan);border:1px solid var(--cyan);">ROUND 1</span>
+          <h2 class="headline" style="margin-top:8px;">Swipe Up for a Topic!</h2>
+          <p class="subtext">Flick upwards — moves straight to the dice roll</p>
+        </div>
+
+        <div id="wheel-box" class="wheel-box">
+          <div class="wheel-frame"></div>
+          <div id="wheel-tiles"></div>
+        </div>
+
+        <div style="width:100%;min-height:60px;display:flex;align-items:center;justify-content:center;">
+          <button id="spin-btn" class="btn btn-party" onclick="spinWheel()">SPIN THE WHEEL!</button>
+          <div id="wheel-landed-pill" style="display:none;padding:12px 20px;border-radius:16px;font-weight:900;font-size:16px;border:2px solid var(--cyan);background:rgba(0,245,212,0.18);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SHAKE TO ROLL 1-6 WORD DICE + BIG BOLD HIDE SCREEN -->
+    <section id="screen-dice" class="screen">
+      <div id="topbar-dice" class="topbar"></div>
+      <div class="space-body">
+        <div style="text-align:center;">
+          <span id="dice-cat-badge" class="tag" style="background:rgba(0,245,212,0.18);color:#fff;border:1.5px solid var(--cyan);">⚽ SPORTS TEAMS</span>
+          <h2 id="dice-headline" class="headline" style="margin-top:10px;">Shake Your Phone!</h2>
+          <p id="dice-sub" class="subtext" style="margin-top:4px;">Roll 1–6 words — pray for a 1, fear the flaming 6!</p>
+        </div>
+
+        <div class="dice-stage">
+          <canvas id="dice-fx-canvas" width="320" height="320"></canvas>
+          <div id="dice-body" class="dice-body" onclick="triggerDiceRoll()">
+            <div id="dice-pips" class="pips-grid"></div>
+          </div>
+        </div>
+
+        <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+          <button id="ios-shake-btn" class="btn btn-ghost" style="display:none;color:var(--cyan);font-weight:900;" onclick="requestIosMotionPermission()">📱 Tap here to enable iPhone Shake Sensor</button>
+          <button id="roll-dice-btn" class="btn btn-cyan" onclick="triggerDiceRoll()">TAP OR SHAKE TO ROLL!</button>
+          <div id="hide-screen-gate" class="hide-screen-btn" style="display:none;" onclick="openPromptAndRecord()">
+            <div class="hide-screen-title">🙈 HIDE SCREEN!</div>
+            <div id="hide-screen-sub" class="hide-screen-sub">SPEAKER ONLY — TAP TO REVEAL PHRASE</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MERGED PROMPT + HOLD-TO-RECORD SCREEN -->
+    <section id="screen-prompt" class="screen">
+      <div id="topbar-prompt" class="topbar"></div>
+      <div class="space-body">
+        <div style="width:100%;text-align:center;">
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span id="prompt-cat-pill" class="tag" style="background:rgba(0,245,212,0.18);color:var(--cyan);border:1px solid var(--cyan);">⚽ SPORTS</span>
+            <span id="prompt-voice-pill" class="tag" style="background:var(--surface2);color:var(--gold);border:1px solid var(--border);">🎙️ British RP</span>
+          </div>
+          <div class="card" style="border-width:2px;border-color:var(--cyan);padding:18px 16px;">
+            <div id="secret-phrase-text" style="font-size:28px;font-weight:900;line-height:1.18;color:#fff;">Aston Villa</div>
+          </div>
+        </div>
+
+        <div style="width:100%;">
+          <div class="speed-row">
+            <span style="font-size:11px;font-weight:900;color:var(--magenta);letter-spacing:1.1px;">LISTEN IN REVERSE</span>
+            <div class="speed-pills">
+              <button class="speed-pill" data-speed="0.75" onclick="setSpeed(0.75)">0.75x</button>
+              <button class="speed-pill active" data-speed="1" onclick="setSpeed(1)">1.0x</button>
+            </div>
+          </div>
+          <div id="prompt-rev-card" class="audio-card" style="border-color:rgba(255,60,172,0.55);" onclick="togglePlayPromptReverse()">
+            <div class="audio-card-head">
+              <div id="prompt-rev-icon" class="play-circle" style="background:var(--magenta);">⏪</div>
+              <div>
+                <div style="font-size:16px;font-weight:900;">PLAY IN REVERSE</div>
+                <div id="prompt-rev-sub" style="font-size:12px;color:var(--sub);">Tap to hear the backwards sound</div>
+              </div>
+            </div>
+            <div id="prompt-rev-wave" class="wave-bars"></div>
+          </div>
+        </div>
+
+        <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div id="hold-live-wave" class="wave-bars" style="height:36px;opacity:0;"></div>
+          <div id="hold-mic-btn" class="hold-mic-btn">🎤</div>
+          <div id="hold-mic-label" style="font-size:12px;font-weight:900;letter-spacing:0.8px;text-align:center;">
+            HOLD TO RECORD — RELEASE TO SEND TO GUESSER
+          </div>
+          <div id="hold-mic-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TEAM GUESS (30s TOP-RIGHT TIMER + TYPE YOUR ANSWER ONLY!) -->
+    <section id="screen-guess" class="screen">
+      <div id="topbar-guess" class="topbar"></div>
+      <div class="scroll-body" style="align-items:center;">
+        <span id="guess-banner" class="tag" style="background:rgba(255,209,102,0.18);color:var(--gold);border:1px solid var(--gold);">PASS TO GUESSER — CRACK THE SLUR!</span>
+        <div id="guess-cat-label" style="font-size:15px;font-weight:900;color:var(--cyan);"></div>
+        <div id="guess-slots" class="slots-wrap"></div>
+        <div id="guess-wordcount" style="font-size:12px;font-weight:800;color:var(--muted);margin-top:-6px;"></div>
+
+        <div style="width:100%;">
+          <div class="speed-row">
+            <span id="guess-timer-hint" style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:0.8px;">TAP PLAY TO START 30s CLOCK</span>
+            <div class="speed-pills">
+              <button class="speed-pill" data-speed="0.75" onclick="setSpeed(0.75)">0.75x</button>
+              <button class="speed-pill active" data-speed="1" onclick="setSpeed(1)">1.0x</button>
+            </div>
+          </div>
+          <div id="guess-audio-card" class="audio-card" style="border-color:rgba(0,245,212,0.6);" onclick="togglePlayFlipped()">
+            <div class="audio-card-head">
+              <div id="guess-play-icon" class="play-circle" style="background:var(--cyan);">▶</div>
+              <div>
+                <div id="guess-play-title" style="font-size:16px;font-weight:900;">PLAY AUDIO (FORWARDS!)</div>
+                <div style="font-size:12px;color:var(--sub);">Backwards recording flipped forwards!</div>
+              </div>
+            </div>
+            <div id="guess-wave" class="wave-bars"></div>
+          </div>
+        </div>
+
+        <div id="guess-type-card" class="card" style="border-color:rgba(0,245,212,0.55);display:flex;flex-direction:column;gap:10px;text-align:center;">
+          <div style="font-size:13px;font-weight:900;letter-spacing:1.1px;">TYPE YOUR ANSWER</div>
+          <div class="input-row" style="background:var(--surface2);">
+            <input id="guess-input" type="text" placeholder="Type what you heard..." autocomplete="off" autocorrect="off" />
+          </div>
+          <button class="btn btn-cyan" style="height:50px;" onclick="submitTypedGuess()">SUBMIT GUESS</button>
+          <div id="guess-feedback" style="font-size:13px;font-weight:800;color:var(--coral);min-height:18px;"></div>
+        </div>
+
+        <div id="ffa-manual-judge" class="chip-row" style="display:none;">
+          <div class="chip" style="border-color:var(--lime);color:var(--lime);background:rgba(74,222,128,0.14);" onclick="resolveRound(true, false)">✓ GOT IT!</div>
+          <div class="chip" style="border-color:var(--coral);color:var(--coral);background:rgba(255,93,115,0.14);" onclick="resolveRound(false, false)">✕ NOPE</div>
+        </div>
+
+        <button id="give-up-btn" class="btn btn-ghost" onclick="resolveRound(false, false)">Stumped? Give Up &amp; Reveal Answer</button>
+      </div>
+    </section>
+
+    <!-- 7. GIANT 1.6s ANSWER CELEBRATION SPLASH -->
+    <section id="screen-result-splash" class="screen" onclick="skipResultSplash()">
+      <div id="splash-status" style="font-size:22px;font-weight:900;letter-spacing:1.4px;">🎉 NAILED IT! +1 POINT!</div>
+      <div id="splash-giant-answer" class="giant-answer">ASTON VILLA</div>
+      <div id="splash-badges" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;"></div>
+    </section>
+
+    <!-- 8. COMEDY REPLAY (HUGE HERO + 2 IDENTICAL BOXES + HOW IT SHOULD HAVE SOUNDED) -->
+    <section id="screen-replay" class="screen">
+      <div id="topbar-replay" class="topbar"></div>
+      <div class="scroll-body" style="align-items:center;">
+        <div id="replay-hero" class="hero-reveal">
+          <div id="replay-status" style="font-size:14px;font-weight:900;letter-spacing:1.3px;color:var(--lime);">🎉 CORRECT! +1 POINT</div>
+          <div id="replay-answer" class="hero-answer-text">ASTON VILLA</div>
+          <div id="replay-meta" style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap;"></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1.4px;">THE REPLAY SHOWDOWN 😂</div>
+
+        <!-- Two Identically-Sized Side-by-Side Audio Boxes -->
+        <div class="equal-grid">
+          <div id="tile-slur" class="equal-tile" onclick="togglePlayRawSlur()">
+            <div id="tile-slur-icon" class="play-circle" style="background:var(--gold);width:48px;height:48px;">▶</div>
+            <div>
+              <div id="tile-slur-title" style="font-size:15px;font-weight:900;">THE SLUR</div>
+              <div id="tile-slur-sub" style="font-size:11px;color:var(--sub);">Raw gibberish 😂</div>
+            </div>
+            <div id="tile-slur-wave" class="wave-bars" style="height:32px;"></div>
+          </div>
+
+          <div id="tile-flipped" class="equal-tile cyan" onclick="togglePlayFlipped()">
+            <div id="tile-flipped-icon" class="play-circle" style="background:var(--cyan);width:48px;height:48px;">↻</div>
+            <div>
+              <div id="tile-flipped-title" style="font-size:15px;font-weight:900;">FLIPPED</div>
+              <div id="tile-flipped-sub" style="font-size:11px;color:var(--sub);">Played forwards</div>
+            </div>
+            <div id="tile-flipped-wave" class="wave-bars" style="height:32px;"></div>
+          </div>
+        </div>
+
+        <!-- How It Should Have Sounded -->
+        <div id="original-bar" class="original-bar" onclick="togglePlayOriginal()">
+          <div id="original-icon" class="play-circle" style="background:var(--purple);color:#fff;width:42px;height:42px;">🔊</div>
+          <div style="flex:1;">
+            <div id="original-title" style="font-size:14px;font-weight:900;">HOW IT SHOULD HAVE SOUNDED</div>
+            <div id="original-sub" style="font-size:12px;color:var(--sub);">Clean AI pronunciation</div>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" style="color:var(--magenta);font-weight:900;" onclick="shareRawSlur()">📤 Share the Raw Slur Clip</button>
+      </div>
+      <div style="padding:10px 18px 16px;">
+        <button id="next-turn-btn" class="btn btn-party" onclick="nextTurn()">NEXT TURN →</button>
+      </div>
+    </section>
+
+    <!-- 9. VICTORY PODIUM -->
+    <section id="screen-victory" class="screen">
+      <div class="space-body" style="padding-top:26px;">
+        <div style="text-align:center;">
+          <div style="font-size:70px;">🏆</div>
+          <div id="victory-kicker" style="font-size:13px;font-weight:900;color:var(--gold);letter-spacing:2.4px;margin-top:8px;">SLUR CHAMPIONS!</div>
+          <div id="victory-name" style="font-size:36px;font-weight:900;margin-top:6px;">Team Neon</div>
+          <div id="victory-sub" style="font-size:15px;color:var(--sub);margin-top:4px;">Masters of the Backwards Slur!</div>
+        </div>
+
+        <div id="victory-board" style="width:100%;display:flex;flex-direction:column;gap:10px;"></div>
+
+        <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+          <button class="btn btn-cyan" onclick="rematch()">PLAY REMATCH!</button>
+          <button class="btn btn-ghost" onclick="goHome()">Back to Home</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div id="rules-modal" class="modal-backdrop" onclick="if(event.target===this) openModal(false)">
+    <div class="modal-card">
+      <h3 style="font-size:20px;font-weight:900;">How SLUR Works</h3>
+      <p style="font-size:13px;color:var(--sub);line-height:1.5;">
+        <strong>1. Spin &amp; Shake:</strong> Flick the topic wheel (auto-advances!), then shake your phone to roll 1–6 words. Rolling a <strong>1</strong> brings golden luck; rolling a <strong>6</strong> unleashes the flaming devil die!<br><br>
+        <strong>2. Hide, Listen &amp; Hold:</strong> Hide the screen! Hear the randomized regional AI voice in reverse, then <strong>HOLD</strong> to record your backwards mimic—releasing passes straight to the guesser.<br><br>
+        <strong>3. 30-Second Crack:</strong> Pass the phone! Tap Play Audio to start the 30-second countdown and type your guess before the red 5-second ticks run out.<br><br>
+        <strong>4. The Slur Replay:</strong> Enjoy the giant reveal, then compare your raw slur, the flipped audio, and how it <em>should</em> have sounded!
+      </p>
+      <button class="btn btn-cyan" style="height:46px;" onclick="openModal(false)">LET'S GO!</button>
+    </div>
+  </div>
+
+  <!-- Client-side multi-accent eSpeak synthesizer (works offline & inside iOS Safari!) -->
+  <script src="https://cdn.jsdelivr.net/npm/mespeak@1.9.6/mespeak.js"></script>
+  <script src="words.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // ==================== STATE ====================
+    const TEAM_COLORS = ['#00F5D4', '#FF3CAC', '#FFD166', '#9B5DE5'];
+    const VOICE_PROFILES = [
+      { id: 'en/en-rp', url: 'https://cdn.jsdelivr.net/npm/mespeak@1.9.6/voices/en/en-rp.json', variant: 'f3', pitch: 58, speed: 150, label: 'British Female' },
+      { id: 'en/en-rp', url: 'https://cdn.jsdelivr.net/npm/mespeak@1.9.6/voices/en/en-rp.json', variant: 'm3', pitch: 42, speed: 152, label: 'British Male' },
+      { id: 'en/en-wm', url: 'https://cdn.jsdelivr.net/npm/mespeak@1.9.6/voices/en/en-wm.json', variant: 'm2', pitch: 44, speed: 150, label: 'Brummie Male' },
+      { id: 'en/en-sc', url: 'https://cdn.jsdelivr.net/npm/mespeak@1.9.6/voices/en/en-sc.json', variant: 'm4', pitch: 45, speed: 152, label: 'Scottish Male' },
+      { id: 'en/en-sc', url: 'https://cdn.jsdelivr.net/npm/mespeak@1.9.6/voices/en/en-sc.json', variant: 'f2', pitch: 58, speed: 150, label: 'Scottish Female' },
+      { id: 'en/en-n',  url: 'https://cdn.jsdelivr.net/npm/mespeak@1.9.6/voices/en/en-n.json',  variant: 'm1', pitch: 46, speed: 150, label: 'Northern Male' },
+      { id: 'en/en-us', url: 'https://cdn.jsdelivr.net/npm/mespeak@1.9.6/voices/en/en-us.json', variant: 'f4', pitch: 60, speed: 155, label: 'American Female' },
+      { id: 'en/en-us', url: 'https://cdn.jsdelivr.net/npm/mespeak@1.9.6/voices/en/en-us.json', variant: 'm3', pitch: 40, speed: 154, label: 'American Male' }
+    ];
+
+    const state = {
+      screen: 'splash',
+      mode: 'team', // '1v1_coop' | '1v1_vs' | 'team' | 'ffa'
+      oneOnOneCoop: true,
+      p1: 'Player 1',
+      p2: 'Player 2',
+      teams: [
+        { name: 'Team Neon', color: TEAM_COLORS[0], score: 0 },
+        { name: 'Team Chaos', color: TEAM_COLORS[1], score: 0 }
+      ],
+      targetScore: 3, // 3, 5, or null
+      currentTeamIdx: 0,
+      round: 1,
+      coopScore: 0,
+      streak: 0,
+      bestStreak: 0,
+      usedPhrases: new Set(),
+
+      category: null,
+      wordCount: null,
+      phrase: '',
+      hasKnownPhrase: true,
+      voiceLabel: '',
+      lastVoiceIdx: -1,
+
+      ffaStyle: 'mimic', // 'mimic' | 'direct'
+      ffaInput: 'voice', // 'voice' | 'type'
+
+      speed: 1.0,
+      promptFwdBuf: null,
+      promptRevBuf: null,
+      promptRevBars: [],
+      rawBuf: null,
+      rawWavBlob: null,
+      rawBars: [],
+      flippedBuf: null,
+      flippedBars: [],
+
+      timerLeft: 30,
+      timerRunning: false,
+      timerStartMs: 0,
+      timerInterval: null,
+      solveTimeSec: null,
+      lastWon: false,
+      timedOut: false,
+      winner: null
+    };
+
+    // ==================== WEB AUDIO ENGINE & SFX ====================
+    let audioCtx = null;
+    let activeSource = null;
+    let activeTag = null;
+    let playAnimRaf = null;
+    let meSpeakReady = false;
+    const loadedVoices = new Set();
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function initMeSpeak() {
+      if (typeof meSpeak === 'undefined') return;
+      meSpeak.loadConfig('https://cdn.jsdelivr.net/npm/mespeak@1.9.6/mespeak_config.json', () => {
+        meSpeakReady = true;
+      });
+    }
+    initMeSpeak();
+
+    function loadVoice(profile) {
+      return new Promise((resolve) => {
+        if (!meSpeakReady || typeof meSpeak === 'undefined') return resolve(false);
+        if (loadedVoices.has(profile.id)) return resolve(true);
+        meSpeak.loadVoice(profile.url, (ok) => {
+          if (ok) loadedVoices.add(profile.id);
+          resolve(!!ok);
+        });
+      });
+    }
+
+    function playTone(freqStart, freqEnd, durSec, gainVal = 0.25, type = 'sine') {
+      try {
+        const ctx = ensureAudioCtx();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), ctx.currentTime + durSec);
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(gainVal, ctx.currentTime + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + durSec);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + durSec + 0.02);
+      } catch (_) {}
+    }
+
+    const SFX = {
+      wheelTick: (pitch = 1) => playTone(920 * pitch, 460 * pitch, 0.028, 0.22, 'triangle'),
+      countdownTick: (urgent = false) => playTone(urgent ? 1280 : 1020, urgent ? 760 : 620, 0.025, urgent ? 0.14 : 0.09, 'sine'),
+      diceClack: () => playTone(320 + Math.random() * 240, 140, 0.04, 0.26, 'square'),
+      pop: () => playTone(440, 780, 0.05, 0.22, 'sine'),
+      landChime: () => {
+        playTone(523.25, 523.25, 0.12, 0.2);
+        setTimeout(() => playTone(659.25, 659.25, 0.12, 0.2), 75);
+        setTimeout(() => playTone(783.99, 783.99, 0.24, 0.24), 150);
+      },
+      heavenlyOne: () => {
+        [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
+          setTimeout(() => playTone(f, f * 1.01, 0.36, 0.18, 'sine'), i * 70);
+        });
+      },
+      devilSix: () => {
+        playTone(220, 155.56, 0.22, 0.28, 'sawtooth');
+        setTimeout(() => playTone(146.83, 76, 0.45, 0.32, 'sawtooth'), 140);
+      },
+      win: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, f, i === 3 ? 0.35 : 0.12, 0.24, 'triangle'), i * 80);
+        });
+      },
+      fail: () => {
+        playTone(300, 260, 0.17, 0.22, 'sawtooth');
+        setTimeout(() => playTone(220, 160, 0.32, 0.24, 'sawtooth'), 150);
+      }
+    };
+
+    // ==================== PCM PROCESSING & WAV ENCODING ====================
+    function trimAndNormalize(floatSamples, sampleRate) {
+      let peak = 0;
+      for (let i = 0; i < floatSamples.length; i++) {
+        const a = Math.abs(floatSamples[i]);
+        if (a > peak) peak = a;
+      }
+      if (peak < 0.008) return floatSamples;
+
+      const thr = Math.max(0.012, peak * 0.045);
+      let start = 0;
+      while (start < floatSamples.length && Math.abs(floatSamples[start]) < thr) start++;
+      let end = floatSamples.length - 1;
+      while (end > start && Math.abs(floatSamples[end]) < thr) end--;
+
+      const pad = Math.floor(sampleRate * 0.085);
+      start = Math.max(0, start - pad);
+      end = Math.min(floatSamples.length - 1, end + pad);
+      if (end <= start) return floatSamples;
+
+      const out = floatSamples.slice(start, end + 1);
+      const gain = Math.min(4.2, 0.88 / peak);
+      if (gain > 1.05) {
+        for (let i = 0; i < out.length; i++) out[i] = Math.max(-1, Math.min(1, out[i] * gain));
+      }
+      const fade = Math.min(Math.floor(sampleRate * 0.012), Math.floor(out.length / 4));
+      for (let i = 0; i < fade; i++) {
+        const w = i / fade;
+        out[i] *= w;
+        out[out.length - 1 - i] *= w;
+      }
+      return out;
+    }
+
+    function floatToAudioBuffer(samples, sampleRate) {
+      const ctx = ensureAudioCtx();
+      const buf = ctx.createBuffer(1, samples.length, sampleRate);
+      buf.getChannelData(0).set(samples);
+      return buf;
+    }
+
+    function reverseFloatArray(samples) {
+      const rev = new Float32Array(samples.length);
+      for (let i = 0; i < samples.length; i++) rev[i] = samples[samples.length - 1 - i];
+      return rev;
+    }
+
+    function computeBars(samples, count = 28) {
+      if (!samples || !samples.length) return Array(count).fill(0.2);
+      const step = Math.max(1, Math.floor(samples.length / count));
+      const raw = [];
+      let mx = 0.001;
+      for (let i = 0; i < count; i++) {
+        let sum = 0, n = 0;
+        const s = i * step, e = Math.min(samples.length, s + step);
+        for (let j = s; j < e; j++) { sum += samples[j] * samples[j]; n++; }
+        const rms = n ? Math.sqrt(sum / n) : 0;
+        raw.push(rms);
+        if (rms > mx) mx = rms;
+      }
+      return raw.map((v) => Math.max(0.12, Math.min(1, (v / mx) * 0.9 + 0.1)));
+    }
+
+    function encodeWavBlob(samples, sampleRate) {
+      const dataLen = samples.length * 2;
+      const buf = new ArrayBuffer(44 + dataLen);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataLen, true);
+      let off = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        off += 2;
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    function renderWave(elId, bars, progress = 0, activeColor = '#00F5D4', playing = false) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const list = (bars && bars.length) ? bars : Array.from({ length: 28 }, (_, i) => 0.25 + 0.5 * Math.abs(Math.sin(i * 0.5)));
+      if (el.children.length !== list.length) {
+        el.innerHTML = list.map(() => '<div class="wave-bar"></div>').join('');
+      }
+      for (let i = 0; i < list.length; i++) {
+        const bar = el.children[i];
+        const frac = i / list.length;
+        bar.style.height = Math.round(list[i] * 100) + '%';
+        bar.style.background = playing
+          ? (frac <= progress ? activeColor : activeColor + '44')
+          : '#39326B';
+      }
+    }
+
+    function stopPlayback() {
+      if (activeSource) {
+        try { activeSource.stop(); } catch (_) {}
+        activeSource = null;
+      }
+      cancelAnimationFrame(playAnimRaf);
+      activeTag = null;
+      syncPlayButtons();
+    }
+
+    function playBuffer(buffer, tag, speed, waveElId, bars, color) {
+      if (activeTag === tag) { stopPlayback(); return; }
+      stopPlayback();
+      if (!buffer) return;
+      const ctx = ensureAudioCtx();
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = speed;
+      src.connect(ctx.destination);
+      const startedAt = ctx.currentTime;
+      const totalDur = buffer.duration / speed;
+
+      activeSource = src;
+      activeTag = tag;
+      syncPlayButtons();
+
+      src.onended = () => {
+        if (activeSource === src) {
+          activeSource = null;
+          activeTag = null;
+          cancelAnimationFrame(playAnimRaf);
+          renderWave(waveElId, bars, 0, color, false);
+          syncPlayButtons();
+        }
+      };
+
+      src.start();
+      const tick = () => {
+        if (activeTag !== tag) return;
+        const p = Math.min(1, (ctx.currentTime - startedAt) / Math.max(0.05, totalDur));
+        renderWave(waveElId, bars, p, color, true);
+        playAnimRaf = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
+    function syncPlayButtons() {
+      const setIcon = (id, tag, idle) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = activeTag === tag ? '■' : idle;
+      };
+      setIcon('prompt-rev-icon', 'prompt_rev', '⏪');
+      setIcon('guess-play-icon', 'flipped', '▶');
+      setIcon('tile-slur-icon', 'slur', '▶');
+      setIcon('tile-flipped-icon', 'flipped', '↻');
+      setIcon('original-icon', 'original', '🔊');
+
+      const toggleCls = (id, tag) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('playing', activeTag === tag);
+      };
+      toggleCls('prompt-rev-card', 'prompt_rev');
+      toggleCls('guess-audio-card', 'flipped');
+      toggleCls('tile-slur', 'slur');
+      toggleCls('tile-flipped', 'flipped');
+      toggleCls('original-bar', 'original');
+    }
+
+    // ==================== RANDOMIZED MULTI-ACCENT AI VOICE ====================
+    async function synthesizePhrase(phrase) {
+      const sub = document.getElementById('prompt-rev-sub');
+      if (sub) sub.textContent = 'Generating AI voice & reversing...';
+      state.promptFwdBuf = null;
+      state.promptRevBuf = null;
+
+      // Pick a randomized voice different from last round
+      let idx = Math.floor(Math.random() * VOICE_PROFILES.length);
+      if (idx === state.lastVoiceIdx) idx = (idx + 1) % VOICE_PROFILES.length;
+      state.lastVoiceIdx = idx;
+      const profile = VOICE_PROFILES[idx];
+      state.voiceLabel = profile.label;
+
+      const voicePill = document.getElementById('prompt-voice-pill');
+      if (voicePill) voicePill.textContent = '🎙️ ' + profile.label;
+
+      // Wait briefly if meSpeak config is still loading
+      for (let w = 0; w < 20 && !meSpeakReady; w++) {
+        await new Promise((r) => setTimeout(r, 120));
+      }
+
+      const ok = await loadVoice(profile);
+      if (ok && typeof meSpeak !== 'undefined') {
+        try {
+          const wavArr = meSpeak.speak(phrase, {
+            rawdata: 'arraybuffer',
+            voice: profile.id,
+            variant: profile.variant,
+            pitch: profile.pitch,
+            speed: profile.speed,
+            amplitude: 125
+          });
+          const ctx = ensureAudioCtx();
+          const decoded = await ctx.decodeAudioData(wavArr.slice(0));
+          const mono = trimAndNormalize(decoded.getChannelData(0), decoded.sampleRate);
+          const rev = reverseFloatArray(mono);
+          state.promptFwdBuf = floatToAudioBuffer(mono, decoded.sampleRate);
+          state.promptRevBuf = floatToAudioBuffer(rev, decoded.sampleRate);
+          state.promptRevBars = computeBars(rev, 28);
+          renderWave('prompt-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
+          if (sub) sub.textContent = 'Tap to hear the backwards sound';
+          return true;
+        } catch (err) {
+          console.warn('meSpeak synth error:', err);
+        }
+      }
+      if (sub) sub.textContent = 'Voice synth busy — tap to retry or read backwards!';
+      return false;
+    }
+
+    // ==================== MIC RECORDER (IOS SAFARI SAFE RAW PCM!) ====================
+    let micStream = null;
+    let micSourceNode = null;
+    let micProcNode = null;
+    let micChunks = [];
+    let micSampleRate = 44100;
+    let micRecording = false;
+    let micStartedAt = 0;
+    let micLiveBars = [];
+
+    async function startMicCapture(liveWaveId) {
+      stopPlayback();
+      const ctx = ensureAudioCtx();
+      micSampleRate = ctx.sampleRate || 44100;
+      micChunks = [];
+      micLiveBars = [];
+
+      if (!micStream || !micStream.active) {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+        });
+      }
+
+      micSourceNode = ctx.createMediaStreamSource(micStream);
+      micProcNode = ctx.createScriptProcessor(2048, 1, 1);
+      micProcNode.onaudioprocess = (ev) => {
+        if (!micRecording) return;
+        const data = ev.inputBuffer.getChannelData(0);
+        micChunks.push(new Float32Array(data));
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+        const rms = Math.min(1, Math.max(0.08, Math.sqrt(sum / data.length) * 4.5));
+        micLiveBars.push(rms);
+        if (micLiveBars.length > 28) micLiveBars.shift();
+        renderWave(liveWaveId, micLiveBars, 1, '#FF5D73', true);
+      };
+      micSourceNode.connect(micProcNode);
+      micProcNode.connect(ctx.destination);
+      micRecording = true;
+      micStartedAt = Date.now();
+    }
+
+    function stopMicCapture() {
+      if (!micRecording) return null;
+      micRecording = false;
+      const elapsedMs = Date.now() - micStartedAt;
+      try { micProcNode?.disconnect(); micSourceNode?.disconnect(); } catch (_) {}
+      micProcNode = null;
+      micSourceNode = null;
+
+      let totalLen = 0;
+      for (const c of micChunks) totalLen += c.length;
+      if (elapsedMs < 350 || totalLen < micSampleRate * 0.3) {
+        return { error: 'Hold the button while you speak!' };
+      }
+
+      const merged = new Float32Array(totalLen);
+      let offset = 0;
+      for (const c of micChunks) { merged.set(c, offset); offset += c.length; }
+
+      const cleaned = trimAndNormalize(merged, micSampleRate);
+      const flipped = reverseFloatArray(cleaned);
+      return {
+        rawBuf: floatToAudioBuffer(cleaned, micSampleRate),
+        rawWavBlob: encodeWavBlob(cleaned, micSampleRate),
+        rawBars: computeBars(cleaned, 28),
+        flippedBuf: floatToAudioBuffer(flipped, micSampleRate),
+        flippedBars: computeBars(flipped, 28)
+      };
+    }
+
+    // ==================== FUZZY PHRASE MATCHER ====================
+    function normalizePhrase(s) {
+      return s.toLowerCase().replace(/&/g, ' and ').replace(/'/g, '').replace(/-/g, ' ')
+        .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      let prev = Array.from({ length: n + 1 }, (_, i) => i);
+      let curr = new Array(n + 1);
+      for (let i = 1; i <= m; i++) {
+        curr[0] = i;
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+        }
+        [prev, curr] = [curr, prev];
+      }
+      return prev[n];
+    }
+    function sim(a, b) {
+      if (a === b) return 1;
+      const mx = Math.max(a.length, b.length);
+      return mx === 0 ? 1 : Math.max(0, 1 - levenshtein(a, b) / mx);
+    }
+    function phonetic(s) {
+      return s.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/[cq]/g, 'k')
+        .replace(/z/g, 's').replace(/v/g, 'f').replace(/([a-z])\1+/g, '$1').replace(/ /g, '');
+    }
+    function isPhraseMatch(target, guess) {
+      const t = normalizePhrase(target), g = normalizePhrase(guess);
+      if (!t || !g) return false;
+      if (t === g) return true;
+      if (g.includes(t) && g.length <= t.length + 10) return true;
+      const best = Math.max(
+        sim(t, g),
+        sim(t.replace(/ /g, ''), g.replace(/ /g, '')) * 0.98,
+        sim(phonetic(t), phonetic(g)) * 0.91
+      );
+      const thr = t.length <= 5 ? 0.80 : (t.length <= 10 ? 0.76 : 0.74);
+      return best >= thr;
+    }
+
+    // ==================== NAVIGATION & TOPBAR ====================
+    let autoTimer = null;
+    let confettiActive = false;
+
+    function showScreen(id) {
+      clearTimeout(autoTimer);
+      stopPlayback();
+      stopGuessTimer();
+      stopDiceFxLoop();
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      const target = document.getElementById('screen-' + id);
+      if (target) target.classList.add('active');
+      state.screen = id;
+      if (id !== 'result-splash' && id !== 'replay' && id !== 'victory') {
+        confettiActive = false;
+      }
+      renderTopbars();
+    }
+
+    function speakerName() {
+      if (state.mode === '1v1_coop') return state.round % 2 === 1 ? state.p1 : state.p2;
+      if (state.mode === '1v1_vs' || state.mode === 'team') return state.teams[state.currentTeamIdx].name;
+      return 'Speaker';
+    }
+    function guesserName() {
+      if (state.mode === '1v1_coop') return state.round % 2 === 1 ? state.p2 : state.p1;
+      if (state.mode === '1v1_vs') return state.teams[(state.currentTeamIdx + 1) % state.teams.length].name;
+      if (state.mode === 'team') return state.teams[state.currentTeamIdx].name;
+      return 'Everyone';
+    }
+
+    function buildTopbarHtml(showTimer = false) {
+      let mid = '';
+      if (state.mode === 'team' || state.mode === '1v1_vs') {
+        mid = '<div class="scores-row">' + state.teams.map((t, i) => `
+          <div class="score-pill ${i === state.currentTeamIdx ? 'active' : ''}" style="${i === state.currentTeamIdx ? `border-color:${t.color};background:${t.color}22;` : ''}">
+            <span class="name">${escapeHtml(t.name)}</span>
+            <span class="pts" style="color:${t.color};">${state.targetScore ? `${t.score}/${state.targetScore}` : t.score}</span>
+          </div>
+        `).join('') + '</div>';
+      } else if (state.mode === '1v1_coop') {
+        mid = `<div class="score-pill active" style="border-color:var(--cyan);">
+          <span class="name" style="color:var(--cyan);">CO-OP ${state.targetScore ? `${state.coopScore}/${state.targetScore}` : `${state.coopScore} PTS`}</span>
+          ${state.streak >= 2 ? `<span class="pts" style="color:var(--gold);">🔥 ${state.streak}</span>` : ''}
+        </div>`;
+      } else {
+        mid = `<div class="score-pill" style="justify-content:center;"><span class="pts" style="color:var(--gold);font-size:12px;letter-spacing:1px;">FREE-FOR-ALL</span></div>`;
+      }
+
+      let right = '';
+      if (showTimer) {
+        const cls = !state.timerRunning ? '' : (state.timerLeft <= 5 ? 'urgent' : (state.timerLeft <= 10 ? 'warn' : 'running'));
+        right = `<div id="guess-timer-badge" class="timer-badge ${cls}">0:${String(Math.max(0, state.timerLeft)).padStart(2, '0')}</div>`;
+      } else if (state.streak >= 2 && state.mode !== '1v1_coop') {
+        right = `<div class="streak-pill">🔥${state.streak}</div>`;
+      }
+
+      return `<button class="icon-btn" onclick="goHome()">🏠</button>${mid}${right}`;
+    }
+
+    function renderTopbars() {
+      ['wheel', 'dice', 'prompt', 'replay'].forEach((k) => {
+        const el = document.getElementById('topbar-' + k);
+        if (el) el.innerHTML = buildTopbarHtml(false);
+      });
+      const g = document.getElementById('topbar-guess');
+      if (g) g.innerHTML = buildTopbarHtml(true);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function openModal(open) {
+      document.getElementById('rules-modal').classList.toggle('open', open);
+    }
+
+    function goHome() {
+      ensureAudioCtx();
+      stopMicCapture();
+      showScreen('home');
+    }
+
+    // ==================== SETUPS ====================
+    function openOneOnOneSetup() {
+      ensureAudioCtx();
+      setOneOnOneStyle(state.oneOnOneCoop);
+      syncTargetChips();
+      showScreen('1v1-setup');
+    }
+    function setOneOnOneStyle(coop) {
+      state.oneOnOneCoop = coop;
+      document.getElementById('chip-coop').classList.toggle('selected', coop);
+      document.getElementById('chip-vs').classList.toggle('selected', !coop);
+    }
+    function setTargetScore(val) {
+      state.targetScore = val;
+      syncTargetChips();
+    }
+    function syncTargetChips() {
+      const v = state.targetScore === null ? '0' : String(state.targetScore);
+      document.querySelectorAll('#target-1v1 .chip, #target-teams .chip').forEach((el) => {
+        el.classList.toggle('selected', el.dataset.val === v);
+      });
+    }
+    function startOneOnOne() {
+      ensureAudioCtx();
+      state.p1 = (document.getElementById('p1-name').value || 'Player 1').trim();
+      state.p2 = (document.getElementById('p2-name').value || 'Player 2').trim();
+      state.mode = state.oneOnOneCoop ? '1v1_coop' : '1v1_vs';
+      state.teams = [
+        { name: state.p1, color: TEAM_COLORS[0], score: 0 },
+        { name: state.p2, color: TEAM_COLORS[1], score: 0 }
+      ];
+      state.coopScore = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.currentTeamIdx = 0;
+      state.round = 1;
+      state.usedPhrases.clear();
+      state.winner = null;
+      openTopicWheel();
+    }
+
+    function openTeamSetup() {
+      ensureAudioCtx();
+      if (state.teams.length < 2) {
+        state.teams = [
+          { name: 'Team Neon', color: TEAM_COLORS[0], score: 0 },
+          { name: 'Team Chaos', color: TEAM_COLORS[1], score: 0 }
+        ];
+      }
+      renderTeamInputs();
+      syncTargetChips();
+      showScreen('team-setup');
+    }
+    function renderTeamInputs() {
+      document.getElementById('team-count-label').textContent = `TEAMS (${state.teams.length}/4)`;
+      document.getElementById('add-team-btn').style.display = state.teams.length < 4 ? '' : 'none';
+      document.getElementById('teams-list').innerHTML = state.teams.map((t, i) => `
+        <div class="input-row" style="border-color:${t.color}88;">
+          <div class="dot" style="background:${t.color};"></div>
+          <input type="text" value="${escapeHtml(t.name)}" oninput="state.teams[${i}].name=this.value" placeholder="Team ${i + 1}" />
+          ${state.teams.length > 2 ? `<button class="icon-btn" style="width:32px;height:32px;font-size:14px;" onclick="removeTeam(${i})">✕</button>` : ''}
+        </div>
+      `).join('');
+    }
+    function addTeam() {
+      if (state.teams.length >= 4) return;
+      const names = ['Team Neon', 'Team Chaos', 'Team Turbo', 'Team Slur'];
+      state.teams.push({ name: names[state.teams.length] || `Team ${state.teams.length + 1}`, color: TEAM_COLORS[state.teams.length % 4], score: 0 });
+      renderTeamInputs();
+    }
+    function removeTeam(idx) {
+      if (state.teams.length <= 2) return;
+      state.teams.splice(idx, 1);
+      renderTeamInputs();
+    }
+    function startTeamMatch() {
+      ensureAudioCtx();
+      state.mode = 'team';
+      state.teams = state.teams.map((t, i) => ({ ...t, name: (t.name || `Team ${i + 1}`).trim(), score: 0 }));
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.currentTeamIdx = 0;
+      state.round = 1;
+      state.usedPhrases.clear();
+      state.winner = null;
+      openTopicWheel();
+    }
+
+    // Free-For-All Setup
+    function openFfaSetup() {
+      ensureAudioCtx();
+      state.mode = 'ffa';
+      state.category = null;
+      document.getElementById('ffa-err').textContent = '';
+      renderWave('ffa-live-wave', [], 0, '#FF3CAC', false);
+      showScreen('ffa-setup');
+    }
+    function setFfaStyle(s) {
+      state.ffaStyle = s;
+      document.getElementById('ffa-mimic').classList.toggle('selected', s === 'mimic');
+      document.getElementById('ffa-direct').classList.toggle('selected', s === 'direct');
+    }
+    function setFfaInput(mode) {
+      state.ffaInput = mode;
+      document.getElementById('ffa-tab-voice').classList.toggle('selected', mode === 'voice');
+      document.getElementById('ffa-tab-type').classList.toggle('selected', mode === 'type');
+      document.getElementById('ffa-voice-box').style.display = mode === 'voice' ? 'flex' : 'none';
+      document.getElementById('ffa-type-box').style.display = mode === 'type' ? 'flex' : 'none';
+    }
+    async function toggleFfaRecord() {
+      ensureAudioCtx();
+      const errEl = document.getElementById('ffa-err');
+      errEl.textContent = '';
+      const btn = document.getElementById('ffa-mic-btn');
+      const status = document.getElementById('ffa-rec-status');
+      if (!micRecording) {
+        try {
+          await startMicCapture('ffa-live-wave');
+          btn.classList.add('recording');
+          btn.textContent = '■';
+          status.textContent = '● RECORDING... TAP STOP WHEN DONE';
+        } catch (e) {
+          errEl.textContent = 'Microphone permission denied — allow mic access in Safari settings.';
+        }
+      } else {
+        btn.classList.remove('recording');
+        btn.textContent = '🎤';
+        status.textContent = 'TAP MIC & SAY ANY PHRASE';
+        const res = stopMicCapture();
+        if (!res || res.error) { errEl.textContent = res?.error || 'Recording too short!'; return; }
+        SFX.pop();
+        const label = document.getElementById('ffa-voice-label').value.trim();
+        state.phrase = label;
+        state.hasKnownPhrase = label.length > 0;
+        state.voiceLabel = 'Your Voice';
+        state.promptFwdBuf = res.rawBuf;
+        state.promptRevBuf = res.flippedBuf;
+        state.promptRevBars = res.flippedBars;
+
+        if (state.ffaStyle === 'direct') {
+          state.rawBuf = res.rawBuf;
+          state.rawWavBlob = res.rawWavBlob;
+          state.rawBars = res.rawBars;
+          state.flippedBuf = res.flippedBuf;
+          state.flippedBars = res.flippedBars;
+          openGuessScreen();
+        } else {
+          openPromptAndRecord();
+        }
+      }
+    }
+    async function startFfaTyped() {
+      ensureAudioCtx();
+      const txt = document.getElementById('ffa-typed-phrase').value.trim();
+      if (!txt) return;
+      const btn = document.getElementById('ffa-gen-btn');
+      btn.disabled = true;
+      btn.textContent = 'GENERATING AI VOICE...';
+      state.phrase = txt;
+      state.hasKnownPhrase = true;
+      await synthesizePhrase(txt);
+      btn.disabled = false;
+      btn.textContent = 'GENERATE & PLAY!';
+
+      if (state.ffaStyle === 'direct' && state.promptRevBuf) {
+        state.rawBuf = state.promptFwdBuf;
+        state.rawWavBlob = encodeWavBlob(state.promptFwdBuf.getChannelData(0), state.promptFwdBuf.sampleRate);
+        state.rawBars = computeBars(state.promptFwdBuf.getChannelData(0), 28);
+        state.flippedBuf = state.promptRevBuf;
+        state.flippedBars = state.promptRevBars;
+        openGuessScreen();
+      } else {
+        openPromptAndRecord();
+      }
+    }
+
+    // ==================== SCREEN 3: TOPIC TICKER WHEEL (AUTO-ADVANCES!) ====================
+    let wheelPos = 0;
+    let wheelSpinning = false;
+    let wheelLanded = false;
+    let wheelLastTick = 0;
+
+    function openTopicWheel() {
+      state.category = null;
+      wheelSpinning = false;
+      wheelLanded = false;
+      document.getElementById('spin-btn').style.display = '';
+      document.getElementById('wheel-landed-pill').style.display = 'none';
+      const banner = state.mode === '1v1_coop'
+        ? `${speakerName().toUpperCase()} SPEAKS • ${guesserName().toUpperCase()} GUESSES`
+        : `${speakerName().toUpperCase()}'S TURN • ROUND ${state.round}`;
+      document.getElementById('wheel-turn-tag').textContent = banner;
+      showScreen('wheel');
+      renderWheelTiles();
+    }
+
+    function renderWheelTiles() {
+      const cats = window.SLUR_CATEGORIES;
+      const center = Math.round(wheelPos);
+      const wrap = document.getElementById('wheel-tiles');
+      let html = '';
+      for (let off = -2; off <= 2; off++) {
+        const idx = center + off;
+        const cat = cats[((idx % cats.length) + cats.length) % cats.length];
+        const dist = idx - wheelPos;
+        const ad = Math.abs(dist);
+        const scale = Math.max(0.68, 1 - ad * 0.14);
+        const opacity = Math.max(0.18, 1 - ad * 0.36);
+        const y = dist * 70;
+        const active = ad < 0.45;
+        html += `<div class="wheel-tile" style="transform:translateY(${y}px) scale(${scale});opacity:${opacity};${active ? `border-color:${cat.accent};background:${cat.accent}33;color:#fff;` : 'color:var(--sub);'}">
+          <span style="font-size:24px;">${cat.emoji}</span><span>${cat.name}</span>
+        </div>`;
+      }
+      wrap.innerHTML = html;
+    }
+
+    function spinWheel(extraPower = 20) {
+      ensureAudioCtx();
+      if (wheelSpinning || wheelLanded) return;
+      wheelSpinning = true;
+      const cats = window.SLUR_CATEGORIES;
+      const startPos = wheelPos;
+      const targetPos = Math.floor(startPos) + extraPower + Math.floor(Math.random() * cats.length);
+      const startTime = performance.now();
+      const dur = 2250;
+
+      const animate = (now) => {
+        const t = Math.min(1, (now - startTime) / dur);
+        const ease = 1 - Math.pow(1 - t, 3.6);
+        wheelPos = startPos + (targetPos - startPos) * ease;
+        const stepped = Math.round(wheelPos);
+        if (stepped !== wheelLastTick) {
+          wheelLastTick = stepped;
+          SFX.wheelTick(1.18 - t * 0.35);
+        }
+        renderWheelTiles();
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          wheelSpinning = false;
+          wheelLanded = true;
+          const cat = cats[((Math.round(wheelPos) % cats.length) + cats.length) % cats.length];
+          state.category = cat;
+          SFX.landChime();
+          document.getElementById('spin-btn').style.display = 'none';
+          const pill = document.getElementById('wheel-landed-pill');
+          pill.style.display = 'block';
+          pill.style.borderColor = cat.accent;
+          pill.style.background = cat.accent + '28';
+          pill.textContent = `${cat.emoji} ${cat.name.toUpperCase()}! Rolling dice...`;
+          autoTimer = setTimeout(() => openDiceRoll(), 1100);
+        }
+      };
+      requestAnimationFrame(animate);
+    }
+
+    // Touch swipe-up gesture on wheel
+    (function setupWheelTouch() {
+      const box = document.getElementById('wheel-box');
+      let startY = 0, lastY = 0, dragDelta = 0, dragging = false;
+      box.addEventListener('pointerdown', (e) => {
+        if (wheelSpinning || wheelLanded) return;
+        ensureAudioCtx();
+        dragging = true;
+        startY = lastY = e.clientY;
+        dragDelta = 0;
+        box.setPointerCapture(e.pointerId);
+      });
+      box.addEventListener('pointermove', (e) => {
+        if (!dragging || wheelSpinning || wheelLanded) return;
+        const dy = lastY - e.clientY;
+        lastY = e.clientY;
+        dragDelta += dy;
+        wheelPos += dy / 95;
+        const stepped = Math.round(wheelPos);
+        if (stepped !== wheelLastTick) { wheelLastTick = stepped; SFX.wheelTick(1.05); }
+        renderWheelTiles();
+      });
+      const finish = () => {
+        if (!dragging) return;
+        dragging = false;
+        const power = Math.max(14, Math.min(28, Math.round(Math.abs(dragDelta) / 24) + 14));
+        spinWheel(power);
+      };
+      box.addEventListener('pointerup', finish);
+      box.addEventListener('pointercancel', finish);
+    })();
+
+    // ==================== SCREEN 4: 1-6 DICE + GOLDEN 1 & FLAMING DEVIL 6 ====================
+    let diceRolling = false;
+    let diceFxRaf = null;
+    let shakeActive = false;
+    let lastShakeTime = 0;
+
+    function drawPips(face) {
+      const coords = {
+        1: [[50,50]],
+        2: [[22,22],[78,78]],
+        3: [[22,22],[50,50],[78,78]],
+        4: [[22,22],[78,22],[22,78],[78,78]],
+        5: [[22,22],[78,22],[50,50],[22,78],[78,78]],
+        6: [[22,22],[78,22],[22,50],[78,50],[22,78],[78,78]]
+      }[face] || [[50,50]];
+      document.getElementById('dice-pips').innerHTML = coords
+        .map(([x, y]) => `<div class="pip" style="left:${x}%;top:${y}%;"></div>`).join('');
+    }
+
+    function stopDiceFxLoop() {
+      cancelAnimationFrame(diceFxRaf);
+      const c = document.getElementById('dice-fx-canvas');
+      if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    }
+
+    function startDiceSpecialFx(kind) {
+      stopDiceFxLoop();
+      const canvas = document.getElementById('dice-fx-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2;
+      let t = 0;
+
+      const loop = () => {
+        t += 0.06;
+        ctx.clearRect(0, 0, W, H);
+        if (kind === 'golden') {
+          const sh = 0.78 + 0.22 * Math.sin(t);
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, `rgba(255,243,176,${0.62 * sh})`);
+          grad.addColorStop(0.65, `rgba(255,209,102,${0.32 * sh})`);
+          grad.addColorStop(1, 'rgba(255,209,102,0)');
+          ctx.beginPath();
+          ctx.moveTo(W * 0.28, 0);
+          ctx.lineTo(W * 0.72, 0);
+          ctx.lineTo(W * 0.98, H);
+          ctx.lineTo(W * 0.02, H);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          for (let i = 0; i < 10; i++) {
+            const ang = t * 0.55 + i * 0.628;
+            const rad = W * (0.34 + 0.05 * Math.sin(t + i));
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad - (i % 3) * 10, 3 + (i % 3) * 2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,248,214,0.9)';
+            ctx.fill();
+          }
+        } else if (kind === 'devil') {
+          // Layered roaring flames around die
+          for (let i = 0; i < 9; i++) {
+            const frac = (i - 4) / 4;
+            const bx = cx + frac * W * 0.26;
+            const fh = H * (0.36 + 0.1 * Math.abs(Math.sin(t * 2.2 + i * 1.1)) - Math.abs(frac) * 0.08);
+            const sway = Math.sin(t * 3 + i) * 14;
+            const fg = ctx.createLinearGradient(0, cy - fh, 0, cy + 70);
+            fg.addColorStop(0, '#FFE066');
+            fg.addColorStop(0.5, '#FF6B00');
+            fg.addColorStop(1, 'rgba(217,4,41,0.5)');
+            ctx.beginPath();
+            ctx.moveTo(bx - 22, cy + 62);
+            ctx.quadraticCurveTo(bx - 18 + sway * 0.5, cy - fh * 0.3, bx + sway, cy - fh);
+            ctx.quadraticCurveTo(bx + 18 + sway * 0.5, cy - fh * 0.3, bx + 22, cy + 62);
+            ctx.closePath();
+            ctx.fillStyle = fg;
+            ctx.fill();
+          }
+          // Sharp crimson Devil Horns at top of die!
+          const drawHorn = (sign) => {
+            const hg = ctx.createLinearGradient(0, 35, 0, 96);
+            hg.addColorStop(0, '#FF2A54');
+            hg.addColorStop(1, '#9E0022');
+            ctx.beginPath();
+            ctx.moveTo(cx + sign * 48, cy - 66);
+            ctx.quadraticCurveTo(cx + sign * 86, cy - 102, cx + sign * 64, cy - 126);
+            ctx.quadraticCurveTo(cx + sign * 44, cy - 96, cx + sign * 22, cy - 74);
+            ctx.closePath();
+            ctx.fillStyle = hg;
+            ctx.fill();
+          };
+          drawHorn(-1);
+          drawHorn(1);
+
+          // Embers
+          for (let e = 0; e < 12; e++) {
+            const p = ((t * 0.15) + e * 0.17) % 1;
+            const ex = cx + Math.sin(e * 2.3 + p * 5) * W * 0.34;
+            const ey = cy + 65 - p * H * 0.85;
+            ctx.beginPath();
+            ctx.arc(ex, ey, 3 + (1 - p) * 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,209,102,${(1 - p) * 0.95})`;
+            ctx.fill();
+          }
+        }
+        diceFxRaf = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    function openDiceRoll() {
+      state.wordCount = null;
+      diceRolling = false;
+      const cat = state.category || window.SLUR_CATEGORIES[0];
+      const badge = document.getElementById('dice-cat-badge');
+      badge.textContent = `${cat.emoji} ${cat.name.toUpperCase()}`;
+      badge.style.borderColor = cat.accent;
+      badge.style.background = cat.accent + '28';
+      document.getElementById('dice-headline').textContent = 'Shake Your Phone!';
+      document.getElementById('dice-headline').style.color = '#fff';
+      document.getElementById('dice-sub').textContent = 'Roll 1–6 words — pray for a 1, fear the flaming 6!';
+
+      const body = document.getElementById('dice-body');
+      body.className = 'dice-body';
+      body.style.borderColor = cat.accent;
+      drawPips(3);
+
+      document.getElementById('roll-dice-btn').style.display = '';
+      document.getElementById('hide-screen-gate').style.display = 'none';
+
+      // Show iOS motion permission prompt button if iOS Safari requires gesture permission
+      const needsIosPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function' && !shakeActive;
+      document.getElementById('ios-shake-btn').style.display = needsIosPerm ? '' : 'none';
+
+      showScreen('dice');
+    }
+
+    async function requestIosMotionPermission() {
+      try {
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res === 'granted') {
+          shakeActive = true;
+          document.getElementById('ios-shake-btn').style.display = 'none';
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener('devicemotion', (ev) => {
+      if (state.screen !== 'dice' || diceRolling || state.wordCount !== null) return;
+      const acc = ev.accelerationIncludingGravity || ev.acceleration;
+      if (!acc) return;
+      const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+      if (mag > 22 && Date.now() - lastShakeTime > 900) {
+        lastShakeTime = Date.now();
+        triggerDiceRoll();
+      }
+    });
+
+    function triggerDiceRoll() {
+      ensureAudioCtx();
+      if (diceRolling || state.wordCount !== null) return;
+      diceRolling = true;
+      const body = document.getElementById('dice-body');
+      body.classList.add('rolling');
+      document.getElementById('roll-dice-btn').disabled = true;
+
+      let step = 0;
+      const totalSteps = 14;
+      const rollNext = () => {
+        drawPips(1 + Math.floor(Math.random() * 6));
+        SFX.diceClack();
+        step++;
+        if (step < totalSteps) {
+          setTimeout(rollNext, 55 + step * 10);
+        } else {
+          const finalWords = 1 + Math.floor(Math.random() * 6);
+          state.wordCount = finalWords;
+          diceRolling = false;
+          body.classList.remove('rolling');
+          drawPips(finalWords);
+
+          const headline = document.getElementById('dice-headline');
+          const sub = document.getElementById('dice-sub');
+          if (finalWords === 1) {
+            body.classList.add('golden');
+            startDiceSpecialFx('golden');
+            SFX.heavenlyOne();
+            headline.textContent = '😇 BLESSED ROLL: 1 WORD!';
+            headline.style.color = '#FFE066';
+            sub.textContent = 'Golden luck from above! Just one word to slur.';
+          } else if (finalWords === 6) {
+            body.classList.add('devil');
+            startDiceSpecialFx('devil');
+            SFX.devilSix();
+            headline.textContent = '😈 CURSED ROLL: 6 WORDS!';
+            headline.style.color = '#FF4D6D';
+            sub.textContent = 'Maximum chaos! Good luck speaking 6 words backwards!';
+          } else {
+            SFX.landChime();
+            headline.textContent = `${finalWords} WORDS!`;
+            headline.style.color = '#fff';
+            sub.textContent = `${speakerName()}, grab the phone!`;
+          }
+
+          // Pick fresh phrase & synthesize AI voice immediately while they hide the screen!
+          const cat = state.category || window.SLUR_CATEGORIES[0];
+          const pool = cat.phrases[finalWords] || Object.values(cat.phrases).flat();
+          const unused = pool.filter((p) => !state.usedPhrases.has(p.toLowerCase()));
+          const pickPool = unused.length ? unused : pool;
+          const phrase = pickPool[Math.floor(Math.random() * pickPool.length)];
+          state.phrase = phrase;
+          state.hasKnownPhrase = true;
+          state.usedPhrases.add(phrase.toLowerCase());
+          synthesizePhrase(phrase);
+
+          document.getElementById('roll-dice-btn').style.display = 'none';
+          document.getElementById('roll-dice-btn').disabled = false;
+          document.getElementById('ios-shake-btn').style.display = 'none';
+          document.getElementById('hide-screen-sub').textContent = `${speakerName().toUpperCase()} ONLY — TAP TO REVEAL PHRASE`;
+          document.getElementById('hide-screen-gate').style.display = 'block';
+        }
+      };
+      rollNext();
+    }
+
+    // ==================== SCREEN 5: MERGED PROMPT + HOLD-TO-RECORD ====================
+    function openPromptAndRecord() {
+      ensureAudioCtx();
+      state.speed = 1.0;
+      syncSpeedPills();
+      const catPill = document.getElementById('prompt-cat-pill');
+      if (state.category) {
+        catPill.style.display = '';
+        catPill.textContent = `${state.category.emoji} ${state.category.name.toUpperCase()}`;
+        catPill.style.color = state.category.accent;
+        catPill.style.borderColor = state.category.accent;
+      } else {
+        catPill.style.display = 'none';
+      }
+      document.getElementById('prompt-voice-pill').textContent = '🎙️ ' + (state.voiceLabel || 'AI Voice');
+      const phraseEl = document.getElementById('secret-phrase-text');
+      phraseEl.textContent = state.phrase || 'Your Secret Recording';
+      phraseEl.style.fontSize = (state.phrase.length > 26) ? '22px' : '28px';
+
+      renderWave('prompt-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
+      document.getElementById('hold-mic-err').textContent = '';
+      document.getElementById('hold-live-wave').style.opacity = '0';
+      document.getElementById('hold-mic-label').textContent = 'HOLD TO RECORD — RELEASE TO SEND TO GUESSER';
+      document.getElementById('hold-mic-label').style.color = '#fff';
+      showScreen('prompt');
+    }
+
+    function setSpeed(s) {
+      state.speed = s;
+      syncSpeedPills();
+    }
+    function syncSpeedPills() {
+      document.querySelectorAll('.speed-pill[data-speed]').forEach((b) => {
+        b.classList.toggle('active', parseFloat(b.dataset.speed) === state.speed);
+      });
+    }
+    function togglePlayPromptReverse() {
+      ensureAudioCtx();
+      if (!state.promptRevBuf) {
+        if (state.phrase) synthesizePhrase(state.phrase);
+        return;
+      }
+      playBuffer(state.promptRevBuf, 'prompt_rev', state.speed, 'prompt-rev-wave', state.promptRevBars, '#FF3CAC');
+    }
+
+    // Hold-to-record gesture on merged screen (releasing auto-advances to Guess!)
+    (function setupHoldMic() {
+      const btn = document.getElementById('hold-mic-btn');
+      let holding = false;
+      let timerInt = null;
+
+      btn.addEventListener('pointerdown', async (e) => {
+        e.preventDefault();
+        ensureAudioCtx();
+        if (holding) return;
+        holding = true;
+        document.getElementById('hold-mic-err').textContent = '';
+        btn.classList.add('recording');
+        document.getElementById('hold-live-wave').style.opacity = '1';
+        const label = document.getElementById('hold-mic-label');
+        label.style.color = 'var(--coral)';
+        label.textContent = '● RECORDING (0.0s) — RELEASE WHEN DONE!';
+
+        try {
+          await startMicCapture('hold-live-wave');
+          if (!holding) { stopMicCapture(); return; }
+          timerInt = setInterval(() => {
+            if (!holding) return;
+            const secs = ((Date.now() - micStartedAt) / 1000).toFixed(1);
+            label.textContent = `● RECORDING (${secs}s) — RELEASE WHEN DONE!`;
+          }, 100);
+        } catch (err) {
+          holding = false;
+          btn.classList.remove('recording');
+          document.getElementById('hold-live-wave').style.opacity = '0';
+          label.style.color = '#fff';
+          label.textContent = 'HOLD TO RECORD — RELEASE TO SEND TO GUESSER';
+          document.getElementById('hold-mic-err').textContent = 'Allow microphone access in Safari to record!';
+        }
+      });
+
+      const release = () => {
+        if (!holding) return;
+        holding = false;
+        clearInterval(timerInt);
+        btn.classList.remove('recording');
+        document.getElementById('hold-live-wave').style.opacity = '0';
+        const label = document.getElementById('hold-mic-label');
+        label.style.color = '#fff';
+        label.textContent = 'HOLD TO RECORD — RELEASE TO SEND TO GUESSER';
+
+        const res = stopMicCapture();
+        if (!res || res.error) {
+          document.getElementById('hold-mic-err').textContent = res?.error || 'Hold the button while speaking!';
+          return;
+        }
+        SFX.pop();
+        state.rawBuf = res.rawBuf;
+        state.rawWavBlob = res.rawWavBlob;
+        state.rawBars = res.rawBars;
+        state.flippedBuf = res.flippedBuf;
+        state.flippedBars = res.flippedBars;
+        openGuessScreen();
+      };
+
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    })();
+
+    // ==================== SCREEN 6: TEAM GUESS (30s TIMER + TYPE ANSWER) ====================
+    function openGuessScreen() {
+      state.timerLeft = 30;
+      state.timerRunning = false;
+      state.timerStartMs = 0;
+      state.speed = 1.0;
+      syncSpeedPills();
+
+      document.getElementById('guess-banner').textContent = `PASS TO ${guesserName().toUpperCase()} — CRACK THE SLUR!`;
+      const catEl = document.getElementById('guess-cat-label');
+      catEl.textContent = state.category ? `${state.category.emoji} ${state.category.name.toUpperCase()}` : '';
+      if (state.category) catEl.style.color = state.category.accent;
+
+      const slotsEl = document.getElementById('guess-slots');
+      const wcEl = document.getElementById('guess-wordcount');
+      if (state.hasKnownPhrase && state.phrase) {
+        const words = state.phrase.trim().split(/\s+/);
+        slotsEl.innerHTML = words.map((w) => `<div class="slot-pill">${'●'.repeat(Math.max(3, Math.min(9, w.length)))}</div>`).join('');
+        wcEl.textContent = `${words.length} ${words.length === 1 ? 'word' : 'words'}`;
+      } else {
+        slotsEl.innerHTML = '';
+        wcEl.textContent = '';
+      }
+
+      const isDirect = state.mode === 'ffa' && state.ffaStyle === 'direct';
+      document.getElementById('guess-play-title').textContent = isDirect ? 'PLAY REVERSED AUDIO' : 'PLAY AUDIO (FORWARDS!)';
+      document.getElementById('guess-timer-hint').textContent = 'TAP PLAY TO START 30s CLOCK';
+      document.getElementById('guess-timer-hint').style.color = 'var(--gold)';
+
+      document.getElementById('guess-input').value = '';
+      document.getElementById('guess-feedback').textContent = '';
+      document.getElementById('ffa-manual-judge').style.display = state.hasKnownPhrase ? 'none' : 'flex';
+      document.getElementById('give-up-btn').style.display = state.hasKnownPhrase ? '' : 'none';
+
+      renderWave('guess-wave', state.flippedBars, 0, '#00F5D4', false);
+      showScreen('guess');
+    }
+
+    function startGuessTimer() {
+      if (state.timerRunning) return;
+      state.timerRunning = true;
+      state.timerStartMs = Date.now();
+      state.timerLeft = 30;
+      document.getElementById('guess-timer-hint').textContent = 'REPLAY AS MUCH AS YOU NEED';
+      document.getElementById('guess-timer-hint').style.color = 'var(--sub)';
+      renderTopbars();
+
+      state.timerInterval = setInterval(() => {
+        state.timerLeft -= 1;
+        renderTopbars();
+        if (state.timerLeft >= 1 && state.timerLeft <= 5) {
+          SFX.countdownTick(state.timerLeft <= 2);
+        }
+        if (state.timerLeft <= 0) {
+          resolveRound(false, true);
+        }
+      }, 1000);
+    }
+
+    function stopGuessTimer() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerRunning = false;
+    }
+
+    function togglePlayFlipped() {
+      ensureAudioCtx();
+      if (state.screen === 'guess' && !state.timerRunning) {
+        startGuessTimer();
+      }
+      const waveId = state.screen === 'guess' ? 'guess-wave' : 'tile-flipped-wave';
+      playBuffer(state.flippedBuf, 'flipped', state.screen === 'guess' ? state.speed : 1.0, waveId, state.flippedBars, '#00F5D4');
+    }
+
+    function submitTypedGuess() {
+      ensureAudioCtx();
+      const inp = document.getElementById('guess-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+
+      if (!state.hasKnownPhrase || !state.phrase) {
+        document.getElementById('guess-feedback').textContent = `Guessed "${val}" — tap Got It or Nope below!`;
+        return;
+      }
+
+      if (isPhraseMatch(state.phrase, val)) {
+        resolveRound(true, false);
+      } else {
+        SFX.fail();
+        document.getElementById('guess-feedback').textContent = `Not "${val}" — keep guessing!`;
+        const card = document.getElementById('guess-type-card');
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+      }
+    }
+
+    document.getElementById('guess-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitTypedGuess(); }
+    });
+
+    // ==================== SCREEN 7 & 8: GIANT SPLASH -> COMEDY REPLAY ====================
+    function resolveRound(won, timedOut) {
+      const elapsed = (won && state.timerStartMs)
+        ? Math.max(0.4, Math.min(30, (Date.now() - state.timerStartMs) / 1000))
+        : null;
+      stopGuessTimer();
+      stopPlayback();
+
+      state.lastWon = won;
+      state.timedOut = timedOut;
+      state.solveTimeSec = elapsed;
+      state.streak = won ? state.streak + 1 : 0;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+
+      if (won) {
+        SFX.win();
+        if (state.mode === '1v1_coop') state.coopScore += 1;
+        else if (state.mode === 'team' || state.mode === '1v1_vs') state.teams[state.currentTeamIdx].score += 1;
+      } else {
+        SFX.fail();
+      }
+
+      // Check win target
+      state.winner = null;
+      if (state.targetScore) {
+        if (state.mode === '1v1_coop' && state.coopScore >= state.targetScore) {
+          state.winner = { name: `${state.p1} & ${state.p2}`, score: state.coopScore };
+        } else if (state.mode === 'team' || state.mode === '1v1_vs') {
+          state.winner = state.teams.find((t) => t.score >= state.targetScore) || null;
+        }
+      }
+
+      // 1.6s Giant Full-Screen Answer Celebration Splash!
+      const stEl = document.getElementById('splash-status');
+      stEl.textContent = won ? '🎉 NAILED IT! +1 POINT!' : (timedOut ? '⏰ TIME\'S UP!' : '💀 NO POINT!');
+      stEl.style.color = won ? 'var(--lime)' : '#FF4D6D';
+      document.getElementById('splash-giant-answer').textContent = (state.phrase || 'ROUND COMPLETE').toUpperCase();
+
+      let badges = '';
+      if (elapsed) badges += `<span class="tag" style="background:rgba(0,245,212,0.22);color:var(--cyan);border:1.5px solid var(--cyan);font-size:14px;">⚡ Cracked in ${elapsed.toFixed(1)}s</span>`;
+      if (state.streak >= 2) badges += `<span class="tag" style="background:rgba(255,209,102,0.22);color:var(--gold);border:1.5px solid var(--gold);font-size:14px;">🔥 ${state.streak} STREAK!</span>`;
+      document.getElementById('splash-badges').innerHTML = badges;
+
+      showScreen('result-splash');
+      if (won) launchConfetti();
+
+      autoTimer = setTimeout(() => openReplayScreen(), 1650);
+    }
+
+    function skipResultSplash() {
+      if (state.screen === 'result-splash') openReplayScreen();
+    }
+
+    function openReplayScreen() {
+      const hero = document.getElementById('replay-hero');
+      hero.classList.toggle('miss', !state.lastWon);
+      const st = document.getElementById('replay-status');
+      st.textContent = state.lastWon ? '🎉 CORRECT! +1 POINT' : (state.timedOut ? '⏰ TIME\'S UP • 0 POINTS' : '💀 MISSED • 0 POINTS');
+      st.style.color = state.lastWon ? 'var(--lime)' : '#FF4D6D';
+      document.getElementById('replay-answer').textContent = (state.phrase || 'ROUND COMPLETE').toUpperCase();
+
+      let meta = '';
+      if (state.solveTimeSec) meta += `<span class="tag" style="background:rgba(22,19,50,0.75);color:var(--cyan);">⚡ ${state.solveTimeSec.toFixed(1)}s</span>`;
+      if (state.streak >= 2) meta += `<span class="tag" style="background:rgba(22,19,50,0.75);color:var(--gold);">🔥 ${state.streak} IN A ROW</span>`;
+      document.getElementById('replay-meta').innerHTML = meta;
+
+      const isDirect = state.mode === 'ffa' && state.ffaStyle === 'direct';
+      document.getElementById('tile-slur-title').textContent = isDirect ? 'ORIGINAL' : 'THE SLUR';
+      document.getElementById('tile-slur-sub').textContent = isDirect ? 'Un-reversed clip' : 'Raw gibberish 😂';
+      document.getElementById('tile-flipped-title').textContent = isDirect ? 'REVERSED' : 'FLIPPED';
+      document.getElementById('tile-flipped-sub').textContent = isDirect ? 'What you heard' : 'Played forwards';
+
+      document.getElementById('original-bar').style.display = state.promptFwdBuf ? 'flex' : 'none';
+      document.getElementById('original-sub').textContent = `Clean AI pronunciation${state.voiceLabel ? ` (${state.voiceLabel})` : ''}`;
+
+      renderWave('tile-slur-wave', state.rawBars, 0, '#FFD166', false);
+      renderWave('tile-flipped-wave', state.flippedBars, 0, '#00F5D4', false);
+
+      const nextBtn = document.getElementById('next-turn-btn');
+      nextBtn.textContent = state.mode === 'ffa'
+        ? 'PLAY ANOTHER ROUND →'
+        : (state.winner ? 'SEE THE WINNER! 🏆' : (state.mode === '1v1_coop' ? 'SWAP ROLES — NEXT ROUND →' : 'NEXT TURN →'));
+
+      showScreen('replay');
+      if (state.lastWon) launchConfetti();
+    }
+
+    function togglePlayRawSlur() {
+      ensureAudioCtx();
+      playBuffer(state.rawBuf, 'slur', 1.0, 'tile-slur-wave', state.rawBars, '#FFD166');
+    }
+    function togglePlayOriginal() {
+      ensureAudioCtx();
+      if (!state.promptFwdBuf) return;
+      playBuffer(state.promptFwdBuf, 'original', 1.0, '', [], '#9B5DE5');
+    }
+
+    async function shareRawSlur() {
+      if (!state.rawWavBlob) return;
+      const file = new File([state.rawWavBlob], 'slur-attempt.wav', { type: 'audio/wav' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'My SLUR Backwards Attempt 😂', text: 'Listen to how ridiculous I sounded in SLUR!' });
+          return;
+        } catch (_) {}
+      }
+      const url = URL.createObjectURL(state.rawWavBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'slur-attempt.wav';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function nextTurn() {
+      if (state.mode === 'ffa') { openFfaSetup(); return; }
+      if (state.winner) { openVictory(); return; }
+      state.currentTeamIdx = (state.currentTeamIdx + 1) % state.teams.length;
+      if (state.mode === '1v1_coop' || state.currentTeamIdx === 0) state.round += 1;
+      openTopicWheel();
+    }
+
+    // ==================== SCREEN 9: VICTORY ====================
+    function openVictory() {
+      SFX.win();
+      document.getElementById('victory-kicker').textContent = state.mode === '1v1_coop' ? 'CO-OP VICTORY!' : 'SLUR CHAMPIONS!';
+      document.getElementById('victory-name').textContent = state.winner ? state.winner.name : state.teams[0].name;
+      document.getElementById('victory-sub').textContent = state.bestStreak >= 2
+        ? `Best Streak: 🔥 ${state.bestStreak} in a row!`
+        : 'Masters of the Backwards Slur!';
+
+      const board = document.getElementById('victory-board');
+      if (state.mode === '1v1_coop') {
+        board.innerHTML = `<div class="card" style="text-align:center;border-color:var(--cyan);">
+          <div style="font-size:12px;font-weight:900;color:var(--cyan);">FINAL CO-OP SCORE</div>
+          <div style="font-size:34px;font-weight:900;margin-top:6px;">${state.coopScore} POINTS</div>
+        </div>`;
+      } else {
+        const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+        board.innerHTML = sorted.map((t, r) => `
+          <div class="input-row" style="justify-content:space-between;padding:14px 18px;border-color:${r === 0 ? t.color : 'var(--border)'};background:${r === 0 ? t.color + '26' : 'var(--surface)'};">
+            <span style="font-size:18px;font-weight:900;"><span style="color:${r === 0 ? 'var(--gold)' : 'var(--muted)'};margin-right:10px;">#${r + 1}</span>${escapeHtml(t.name)}</span>
+            <span style="font-size:18px;font-weight:900;color:${t.color};">${t.score} pts</span>
+          </div>
+        `).join('');
+      }
+      showScreen('victory');
+      launchConfetti();
+    }
+
+    function rematch() {
+      if (state.mode === '1v1_coop' || state.mode === '1v1_vs') startOneOnOne();
+      else if (state.mode === 'team') startTeamMatch();
+      else openFfaSetup();
+    }
+
+    // ==================== CONFETTI CANVAS ====================
+    function launchConfetti() {
+      if (confettiActive) return;
+      confettiActive = true;
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#00F5D4', '#FF3CAC', '#FFD166', '#9B5DE5', '#4ADE80'];
+      const parts = Array.from({ length: 60 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -Math.random() * canvas.height * 0.5,
+        vy: 2.6 + Math.random() * 4.2,
+        vx: (Math.random() - 0.5) * 2.2,
+        size: 6 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        ang: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.22
+      }));
+
+      const step = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!confettiActive) return;
+        for (const p of parts) {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.ang) * 0.8;
+          p.ang += p.spin;
+          if (p.y > canvas.height + 20) { p.y = -15; p.x = Math.random() * canvas.width; }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.ang);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.4);
+          ctx.restore();
+        }
+        requestAnimationFrame(step);
+      };
+      step();
+    }
+
+    // Boot splash -> Home
+    setTimeout(() => {
+      if (state.screen === 'splash') showScreen('home');
+    }, 1350);
+  </script>
+</body>
+</html>

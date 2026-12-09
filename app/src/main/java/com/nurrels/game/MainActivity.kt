@@ -25,13 +25,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nurrels.game.ui.screens.AiPromptScreen
 import com.nurrels.game.ui.screens.ComedyReplayScreen
 import com.nurrels.game.ui.screens.CompetitiveSetupScreen
 import com.nurrels.game.ui.screens.DiceRollScreen
 import com.nurrels.game.ui.screens.FreeForAllSetupScreen
 import com.nurrels.game.ui.screens.HomeScreen
-import com.nurrels.game.ui.screens.RecordBackwardsScreen
+import com.nurrels.game.ui.screens.OneOnOneSetupScreen
+import com.nurrels.game.ui.screens.PromptAndRecordScreen
+import com.nurrels.game.ui.screens.ResultSplashScreen
+import com.nurrels.game.ui.screens.SplashScreen
 import com.nurrels.game.ui.screens.TeamGuessScreen
 import com.nurrels.game.ui.screens.TopicWheelScreen
 import com.nurrels.game.ui.screens.VictoryScreen
@@ -45,14 +47,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             NurrelsTheme {
-                NurrelsApp()
+                SlurApp()
             }
         }
     }
 }
 
 @Composable
-fun NurrelsApp(viewModel: GameViewModel = viewModel()) {
+fun SlurApp(viewModel: GameViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
@@ -66,7 +68,7 @@ fun NurrelsApp(viewModel: GameViewModel = viewModel()) {
         } else {
             Toast.makeText(
                 context,
-                "Microphone permission is needed to record and guess!",
+                "Microphone permission is needed to record your backwards attempt!",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -86,7 +88,7 @@ fun NurrelsApp(viewModel: GameViewModel = viewModel()) {
         }
     }
 
-    BackHandler(enabled = state.screen != GameScreen.HOME) {
+    BackHandler(enabled = state.screen != GameScreen.HOME && state.screen != GameScreen.SPLASH) {
         viewModel.goHome()
     }
 
@@ -99,9 +101,17 @@ fun NurrelsApp(viewModel: GameViewModel = viewModel()) {
         label = "screenTransition"
     ) { screen ->
         when (screen) {
+            GameScreen.SPLASH -> SplashScreen()
+
             GameScreen.HOME -> HomeScreen(
+                onPlayOneOnOne = { viewModel.openOneOnOneSetup() },
                 onPlayCompetitive = { viewModel.openCompetitiveSetup() },
                 onPlayFreeForAll = { viewModel.openFreeForAllSetup() }
+            )
+
+            GameScreen.ONE_ON_ONE_SETUP -> OneOnOneSetupScreen(
+                state = state,
+                viewModel = viewModel
             )
 
             GameScreen.COMPETITIVE_SETUP -> CompetitiveSetupScreen(
@@ -125,12 +135,7 @@ fun NurrelsApp(viewModel: GameViewModel = viewModel()) {
                 viewModel = viewModel
             )
 
-            GameScreen.AI_PROMPT -> AiPromptScreen(
-                state = state,
-                viewModel = viewModel
-            )
-
-            GameScreen.RECORD_BACKWARDS -> RecordBackwardsScreen(
+            GameScreen.PROMPT_AND_RECORD -> PromptAndRecordScreen(
                 state = state,
                 viewModel = viewModel,
                 onEnsureMicPermission = ::ensureMicPermission
@@ -138,8 +143,12 @@ fun NurrelsApp(viewModel: GameViewModel = viewModel()) {
 
             GameScreen.TEAM_GUESS -> TeamGuessScreen(
                 state = state,
-                viewModel = viewModel,
-                onEnsureMicPermission = ::ensureMicPermission
+                viewModel = viewModel
+            )
+
+            GameScreen.RESULT_SPLASH -> ResultSplashScreen(
+                state = state,
+                viewModel = viewModel
             )
 
             GameScreen.COMEDY_REPLAY -> ComedyReplayScreen(

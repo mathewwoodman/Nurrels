@@ -17,7 +17,6 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nurrels.game.data.GameCategory
 import com.nurrels.game.ui.theme.NurrelsColors
+import com.nurrels.game.viewmodel.GameMode
 import com.nurrels.game.viewmodel.Team
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -175,11 +176,13 @@ fun NeonActionButton(
 
 @Composable
 fun ScoreboardBar(
+    mode: GameMode,
     teams: List<Team>,
     currentTeamIndex: Int,
     targetScore: Int?,
-    isCompetitive: Boolean,
-    titleOverride: String? = null,
+    coopScore: Int,
+    streakCount: Int,
+    trailingContent: (@Composable () -> Unit)? = null,
     onHomeClick: () -> Unit
 ) {
     Row(
@@ -206,68 +209,164 @@ fun ScoreboardBar(
 
         Spacer(Modifier.width(10.dp))
 
-        if (isCompetitive && teams.isNotEmpty()) {
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                teams.forEachIndexed { index, team ->
-                    val isActive = index == currentTeamIndex
-                    Surface(
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (isActive) team.color.copy(alpha = 0.18f) else NurrelsColors.Surface,
-                        border = BorderStroke(
-                            width = if (isActive) 2.dp else 1.dp,
-                            color = if (isActive) team.color else NurrelsColors.CardBorder
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = team.name,
-                                color = if (isActive) Color.White else NurrelsColors.TextSecondary,
-                                fontSize = 12.sp,
-                                fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
+        when (mode) {
+            GameMode.COMPETITIVE, GameMode.ONE_ON_ONE_VS -> {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    teams.forEachIndexed { index, team ->
+                        val isActive = index == currentTeamIndex
+                        Surface(
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isActive) team.color.copy(alpha = 0.18f) else NurrelsColors.Surface,
+                            border = BorderStroke(
+                                width = if (isActive) 2.dp else 1.dp,
+                                color = if (isActive) team.color else NurrelsColors.CardBorder
                             )
-                            Spacer(Modifier.width(4.dp))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = team.name,
+                                    color = if (isActive) Color.White else NurrelsColors.TextSecondary,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = if (targetScore != null) "${team.score}/$targetScore" else "${team.score}",
+                                    color = team.color,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            GameMode.ONE_ON_ONE_COOP -> {
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+                    color = NurrelsColors.Surface,
+                    border = BorderStroke(1.5.dp, NurrelsColors.Cyan.copy(alpha = 0.65f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = if (targetScore != null) "CO-OP  $coopScore/$targetScore" else "CO-OP  $coopScore PTS",
+                            color = NurrelsColors.Cyan,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 0.8.sp
+                        )
+                        if (streakCount >= 2) {
                             Text(
-                                text = if (targetScore != null) "${team.score}/$targetScore" else "${team.score}",
-                                color = team.color,
-                                fontSize = 14.sp,
+                                text = "🔥 $streakCount",
+                                color = NurrelsColors.Gold,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Black
                             )
                         }
                     }
                 }
             }
-        } else {
-            Surface(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(14.dp),
-                color = NurrelsColors.Surface,
-                border = BorderStroke(1.dp, NurrelsColors.CardBorder)
-            ) {
-                Box(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    contentAlignment = Alignment.Center
+
+            GameMode.FREE_FOR_ALL -> {
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+                    color = NurrelsColors.Surface,
+                    border = BorderStroke(1.dp, NurrelsColors.CardBorder)
                 ) {
-                    Text(
-                        text = titleOverride ?: "FREE-FOR-ALL PARTY",
-                        color = NurrelsColors.Gold,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
-                    )
+                    Box(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "FREE-FOR-ALL",
+                            color = NurrelsColors.Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.sp
+                        )
+                    }
                 }
             }
         }
+
+        if (trailingContent != null) {
+            Spacer(Modifier.width(8.dp))
+            trailingContent()
+        } else if (streakCount >= 2 && mode != GameMode.ONE_ON_ONE_COOP) {
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = NurrelsColors.Gold.copy(alpha = 0.18f),
+                border = BorderStroke(1.dp, NurrelsColors.Gold)
+            ) {
+                Text(
+                    text = "🔥$streakCount",
+                    color = NurrelsColors.Gold,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CountdownTimerBadge(
+    secondsLeft: Int,
+    isRunning: Boolean
+) {
+    val isUrgent = isRunning && secondsLeft <= 5
+    val pulse = rememberInfiniteTransition(label = "timerPulse")
+    val urgentScale by pulse.animateFloat(
+        initialValue = 1.0f,
+        targetValue = if (isUrgent) 1.14f else 1.0f,
+        animationSpec = infiniteRepeatable(tween(260), RepeatMode.Reverse),
+        label = "urgentScale"
+    )
+
+    val badgeColor = when {
+        !isRunning -> NurrelsColors.TextSecondary
+        secondsLeft <= 5 -> Color(0xFFFF2A54)
+        secondsLeft <= 10 -> NurrelsColors.Gold
+        else -> NurrelsColors.Cyan
+    }
+
+    Surface(
+        modifier = Modifier.graphicsLayer {
+            scaleX = urgentScale
+            scaleY = urgentScale
+        },
+        shape = RoundedCornerShape(14.dp),
+        color = badgeColor.copy(alpha = if (isUrgent) 0.28f else 0.16f),
+        border = BorderStroke(if (isUrgent) 2.dp else 1.5.dp, badgeColor)
+    ) {
+        Text(
+            text = String.format("0:%02d", secondsLeft.coerceAtLeast(0)),
+            color = if (isUrgent) Color(0xFFFF4D6D) else badgeColor,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 0.5.sp,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+        )
     }
 }
 
@@ -280,10 +379,10 @@ fun AudioWaveformView(
     inactiveColor: Color = Color(0xFF39326B),
     modifier: Modifier = Modifier
         .fillMaxWidth()
-        .height(64.dp)
+        .height(54.dp)
 ) {
     val displayBars = remember(bars) {
-        if (bars.isEmpty()) List(32) { i ->
+        if (bars.isEmpty()) List(30) { i ->
             0.2f + 0.55f * abs(sin((i + 1) * 0.45f))
         } else bars
     }
@@ -309,10 +408,8 @@ fun AudioWaveformView(
         for (i in 0 until count) {
             val frac = i.toFloat() / count.toFloat()
             val played = isPlaying && frac <= progress
-            val wobble = if (isPlaying) {
-                1f + 0.14f * sin(pulsePhase + i * 0.45f)
-            } else 1f
-            val h = (displayBars[i] * size.height * 0.92f * wobble).coerceIn(8f, size.height)
+            val wobble = if (isPlaying) 1f + 0.14f * sin(pulsePhase + i * 0.45f) else 1f
+            val h = (displayBars[i] * size.height * 0.92f * wobble).coerceIn(6f, size.height)
             val x = i * (barWidth + gap)
             drawRoundRect(
                 color = if (played) activeColor else if (isPlaying) activeColor.copy(alpha = 0.35f) else inactiveColor,
@@ -330,10 +427,10 @@ fun LiveMicWaveform(
     color: Color = NurrelsColors.Coral,
     modifier: Modifier = Modifier
         .fillMaxWidth()
-        .height(74.dp)
+        .height(64.dp)
 ) {
     val padded = remember(bars) {
-        val target = 36
+        val target = 34
         if (bars.size >= target) bars.takeLast(target)
         else List(target - bars.size) { 0.08f } + bars
     }
@@ -343,7 +440,7 @@ fun LiveMicWaveform(
         val barWidth = (size.width - gap * (count - 1)) / count
         val centerY = size.height / 2f
         for (i in 0 until count) {
-            val h = (padded[i] * size.height * 0.95f).coerceIn(8f, size.height)
+            val h = (padded[i] * size.height * 0.95f).coerceIn(6f, size.height)
             val x = i * (barWidth + gap)
             val alpha = 0.35f + 0.65f * (i.toFloat() / count.toFloat())
             drawRoundRect(
@@ -356,11 +453,6 @@ fun LiveMicWaveform(
     }
 }
 
-/**
- * Tactile vertical Slot / Ticker Wheel:
- * Players swipe UP (or tap Spin) to launch tiles with momentum, hearing crisp clicks
- * and haptic ticks as categories fly through the neon selector frame.
- */
 @Composable
 fun TopicTickerWheel(
     categories: List<GameCategory>,
@@ -373,11 +465,12 @@ fun TopicTickerWheel(
     val haptic = LocalHapticFeedback.current
     val scrollIndex = remember { Animatable(0f) }
     var isSpinning by remember { mutableStateOf(false) }
+    var hasLanded by remember { mutableStateOf(false) }
     var lastTickIndex by remember { mutableIntStateOf(0) }
     var dragVelocityAccum by remember { mutableFloatStateOf(0f) }
 
     fun launchSpin(extraTiles: Int) {
-        if (isSpinning || categories.isEmpty()) return
+        if (isSpinning || hasLanded || categories.isEmpty()) return
         isSpinning = true
         scope.launch {
             val current = scrollIndex.value
@@ -385,7 +478,7 @@ fun TopicTickerWheel(
             scrollIndex.animateTo(
                 targetValue = target,
                 animationSpec = tween(
-                    durationMillis = 2700,
+                    durationMillis = 2300,
                     easing = CubicBezierEasing(0.12f, 0.88f, 0.18f, 1.0f)
                 )
             ) {
@@ -399,6 +492,7 @@ fun TopicTickerWheel(
             }
             val finalIdx = ((scrollIndex.value.roundToInt() % categories.size) + categories.size) % categories.size
             isSpinning = false
+            hasLanded = true
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             onLanded(categories[finalIdx])
         }
@@ -420,12 +514,11 @@ fun TopicTickerWheel(
             .clip(RoundedCornerShape(28.dp))
             .background(NurrelsColors.Surface.copy(alpha = 0.85f))
             .border(1.5.dp, NurrelsColors.CardBorder, RoundedCornerShape(28.dp))
-            .pointerInput(isSpinning) {
+            .pointerInput(isSpinning, hasLanded) {
                 detectVerticalDragGestures(
                     onDragStart = { dragVelocityAccum = 0f },
                     onVerticalDrag = { _, dragAmount ->
-                        if (!isSpinning) {
-                            // Swipe UP -> negative dragAmount -> advances wheel forward
+                        if (!isSpinning && !hasLanded) {
                             dragVelocityAccum += -dragAmount
                             scope.launch {
                                 val nextVal = scrollIndex.value + (-dragAmount / 130f)
@@ -440,7 +533,7 @@ fun TopicTickerWheel(
                         }
                     },
                     onDragEnd = {
-                        if (!isSpinning) {
+                        if (!isSpinning && !hasLanded) {
                             val power = (abs(dragVelocityAccum) / 55f).roundToInt().coerceIn(14, 28)
                             launchSpin(extraTiles = power)
                         }
@@ -449,7 +542,6 @@ fun TopicTickerWheel(
             },
         contentAlignment = Alignment.Center
     ) {
-        // Render 5 visible tiles around the current center index with 3D depth scaling
         for (offset in -2..2) {
             val tileIndex = centerTile + offset
             val catIdx = ((tileIndex % categories.size) + categories.size) % categories.size
@@ -472,11 +564,7 @@ fun TopicTickerWheel(
                         rotationX = (distFromCenter * -16f).coerceIn(-40f, 40f)
                     },
                 shape = RoundedCornerShape(18.dp),
-                color = if (absDist < 0.45f) {
-                    cat.accentColor.copy(alpha = 0.22f)
-                } else {
-                    NurrelsColors.SurfaceElevated
-                },
+                color = if (absDist < 0.45f) cat.accentColor.copy(alpha = 0.22f) else NurrelsColors.SurfaceElevated,
                 border = BorderStroke(
                     width = if (absDist < 0.45f) 2.dp else 1.dp,
                     color = if (absDist < 0.45f) cat.accentColor else NurrelsColors.CardBorder
@@ -502,7 +590,6 @@ fun TopicTickerWheel(
             }
         }
 
-        // Center glowing selector indicator arrows on left & right
         Box(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
@@ -517,86 +604,255 @@ fun TopicTickerWheel(
 }
 
 /**
- * Chunky 3D-styled Neon Die that tumbles wildly when shaken or tapped, landing on 1..4 words.
+ * 1-6 Pip Neon Die with legendary special effects:
+ * - Rolled 1: Heavenly golden spotlight beam from above + glowing halo sparkles!
+ * - Rolled 6: Animated roaring flames + rising embers + crimson devil horns!
  */
 @Composable
 fun TumblingNeonDice(
     displayFace: Int,
     isRolling: Boolean,
+    isFinalResult: Boolean,
     accentColor: Color,
     onTapRoll: () -> Unit
 ) {
     val rotZ = remember { Animatable(0f) }
     val scale = remember { Animatable(1f) }
 
+    val isGoldenOne = isFinalResult && !isRolling && displayFace == 1
+    val isDevilSix = isFinalResult && !isRolling && displayFace == 6
+
+    val fxTransition = rememberInfiniteTransition(label = "diceFx")
+    val fxPhase by fxTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 6.283f,
+        animationSpec = infiniteRepeatable(tween(950, easing = LinearEasing), RepeatMode.Restart),
+        label = "fxPhase"
+    )
+
     LaunchedEffect(isRolling) {
         if (isRolling) {
-            launch {
-                scale.animateTo(1.14f, tween(140))
-            }
+            launch { scale.animateTo(1.14f, tween(140)) }
             while (isRolling) {
-                rotZ.animateTo(rotZ.value + 95f, tween(95, easing = LinearEasing))
+                rotZ.animateTo(rotZ.value + 95f, tween(90, easing = LinearEasing))
             }
         } else {
             val snapped = (rotZ.value / 360f).roundToInt() * 360f
-            launch { rotZ.animateTo(snapped, tween(280)) }
+            launch { rotZ.animateTo(snapped, tween(260)) }
             launch {
-                scale.animateTo(1.18f, tween(110))
+                scale.animateTo(1.22f, tween(110))
                 scale.animateTo(1.0f, tween(220))
             }
         }
     }
 
+    val dieBorderColor = when {
+        isGoldenOne -> Color(0xFFFFE066)
+        isDevilSix -> Color(0xFFFF3B00)
+        else -> accentColor
+    }
+
     Box(
-        modifier = Modifier
-            .size(164.dp)
-            .graphicsLayer {
-                rotationZ = rotZ.value
-                scaleX = scale.value
-                scaleY = scale.value
-            }
-            .shadow(22.dp, RoundedCornerShape(34.dp), ambientColor = accentColor, spotColor = accentColor)
-            .clip(RoundedCornerShape(34.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF28225A), Color(0xFF151234))
-                )
-            )
-            .border(3.dp, accentColor, RoundedCornerShape(34.dp))
-            .clickable(enabled = !isRolling) { onTapRoll() },
+        modifier = Modifier.size(250.dp),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(116.dp)) {
-            val pipR = size.width * 0.11f
-            val left = size.width * 0.24f
-            val mid = size.width * 0.50f
-            val right = size.width * 0.76f
-            val top = size.height * 0.24f
-            val bottom = size.height * 0.76f
-
-            val pips: List<Offset> = when (displayFace.coerceIn(1, 4)) {
-                1 -> listOf(Offset(mid, mid))
-                2 -> listOf(Offset(left, top), Offset(right, bottom))
-                3 -> listOf(Offset(left, top), Offset(mid, mid), Offset(right, bottom))
-                else -> listOf(
-                    Offset(left, top),
-                    Offset(right, top),
-                    Offset(left, bottom),
-                    Offset(right, bottom)
+        // Golden Heavenly God-Ray Beam from above when landing on 1!
+        if (isGoldenOne) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val shimmer = 0.75f + 0.25f * sin(fxPhase)
+                val beamPath = Path().apply {
+                    moveTo(size.width * 0.28f, -size.height * 0.45f)
+                    lineTo(size.width * 0.72f, -size.height * 0.45f)
+                    lineTo(size.width * 0.98f, size.height * 0.95f)
+                    lineTo(size.width * 0.02f, size.height * 0.95f)
+                    close()
+                }
+                drawPath(
+                    path = beamPath,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFFFFF3B0).copy(alpha = 0.62f * shimmer),
+                            Color(0xFFFFD166).copy(alpha = 0.34f * shimmer),
+                            Color.Transparent
+                        )
+                    )
                 )
+                // Radiant halo ring around the die
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(
+                            Color(0xFFFFE66D).copy(alpha = 0.48f * shimmer),
+                            Color.Transparent
+                        )
+                    ),
+                    radius = size.width * 0.56f
+                )
+                // Floating angelic sparkle dots
+                for (i in 0 until 10) {
+                    val angle = fxPhase * 0.6f + i * 0.628f
+                    val rad = size.width * (0.34f + 0.08f * sin(fxPhase + i))
+                    val sx = size.width / 2f + cos(angle) * rad
+                    val sy = size.height / 2f + sin(angle) * rad - (i % 3) * 14f
+                    drawCircle(
+                        color = Color(0xFFFFF8D6).copy(alpha = 0.85f),
+                        radius = 4f + (i % 3) * 2.5f,
+                        center = Offset(sx, sy)
+                    )
+                }
             }
+        }
 
-            for (pos in pips) {
+        // Roaring Flames + Crimson Devil Horns when landing on 6!
+        if (isDevilSix) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                val flicker = sin(fxPhase * 2f)
+
+                // Fiery hellfire aura behind die
                 drawCircle(
-                    color = accentColor.copy(alpha = 0.28f),
-                    radius = pipR * 1.6f,
-                    center = pos
+                    brush = Brush.radialGradient(
+                        listOf(
+                            Color(0xFFFF4500).copy(alpha = 0.62f),
+                            Color(0xFFFF0033).copy(alpha = 0.25f),
+                            Color.Transparent
+                        )
+                    ),
+                    radius = size.width * (0.52f + 0.04f * flicker)
                 )
-                drawCircle(
-                    color = Color.White,
-                    radius = pipR,
-                    center = pos
+
+                // Animated layered flame tongues licking up behind & around the die
+                for (i in 0 until 9) {
+                    val frac = (i - 4) / 4f // -1..1
+                    val baseX = cx + frac * size.width * 0.30f
+                    val flameH = size.height * (0.38f + 0.12f * abs(sin(fxPhase * 2.1f + i * 1.1f)) - abs(frac) * 0.1f)
+                    val sway = sin(fxPhase * 3f + i) * 14f
+                    val flamePath = Path().apply {
+                        moveTo(baseX - 24f, cy + 52f)
+                        quadraticTo(baseX - 20f + sway * 0.5f, cy - flameH * 0.3f, baseX + sway, cy - flameH)
+                        quadraticTo(baseX + 20f + sway * 0.5f, cy - flameH * 0.3f, baseX + 24f, cy + 52f)
+                        close()
+                    }
+                    drawPath(
+                        path = flamePath,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xFFFFE066),
+                                Color(0xFFFF6B00),
+                                Color(0xFFD90429).copy(alpha = 0.7f)
+                            )
+                        )
+                    )
+                }
+
+                // Rising ember sparks
+                for (e in 0 until 12) {
+                    val t = ((fxPhase / 6.283f) + e * 0.17f) % 1f
+                    val ex = cx + sin(e * 2.4f + t * 5f) * size.width * 0.36f
+                    val ey = cy + 60f - t * size.height * 0.85f
+                    drawCircle(
+                        color = Color(0xFFFFD166).copy(alpha = (1f - t) * 0.95f),
+                        radius = 3.5f + (1f - t) * 3f,
+                        center = Offset(ex, ey)
+                    )
+                }
+            }
+        }
+
+        // The Die Body
+        Box(
+            modifier = Modifier
+                .size(164.dp)
+                .graphicsLayer {
+                    rotationZ = rotZ.value
+                    scaleX = scale.value
+                    scaleY = scale.value
+                }
+                .shadow(24.dp, RoundedCornerShape(34.dp), ambientColor = dieBorderColor, spotColor = dieBorderColor)
+                .clip(RoundedCornerShape(34.dp))
+                .background(
+                    Brush.linearGradient(
+                        when {
+                            isGoldenOne -> listOf(Color(0xFF47370A), Color(0xFF211805))
+                            isDevilSix -> listOf(Color(0xFF4A0A14), Color(0xFF1F0409))
+                            else -> listOf(Color(0xFF28225A), Color(0xFF151234))
+                        }
+                    )
                 )
+                .border(3.5.dp, dieBorderColor, RoundedCornerShape(34.dp))
+                .clickable(enabled = !isRolling && !isFinalResult) { onTapRoll() },
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.size(116.dp)) {
+                val pipR = size.width * 0.10f
+                val left = size.width * 0.22f
+                val mid = size.width * 0.50f
+                val right = size.width * 0.78f
+                val top = size.height * 0.22f
+                val midY = size.height * 0.50f
+                val bottom = size.height * 0.78f
+
+                val pips: List<Offset> = when (displayFace.coerceIn(1, 6)) {
+                    1 -> listOf(Offset(mid, midY))
+                    2 -> listOf(Offset(left, top), Offset(right, bottom))
+                    3 -> listOf(Offset(left, top), Offset(mid, midY), Offset(right, bottom))
+                    4 -> listOf(
+                        Offset(left, top), Offset(right, top),
+                        Offset(left, bottom), Offset(right, bottom)
+                    )
+                    5 -> listOf(
+                        Offset(left, top), Offset(right, top),
+                        Offset(mid, midY),
+                        Offset(left, bottom), Offset(right, bottom)
+                    )
+                    else -> listOf(
+                        Offset(left, top), Offset(right, top),
+                        Offset(left, midY), Offset(right, midY),
+                        Offset(left, bottom), Offset(right, bottom)
+                    )
+                }
+
+                val pipCore = when {
+                    isGoldenOne -> Color(0xFFFFF3B0)
+                    isDevilSix -> Color(0xFFFFD166)
+                    else -> Color.White
+                }
+
+                for (pos in pips) {
+                    drawCircle(
+                        color = dieBorderColor.copy(alpha = 0.35f),
+                        radius = pipR * 1.65f,
+                        center = pos
+                    )
+                    drawCircle(
+                        color = pipCore,
+                        radius = pipR,
+                        center = pos
+                    )
+                }
+            }
+        }
+
+        // Sharp Curved Devil Horns popping right on top of the die when rolled a 6!
+        if (isDevilSix) {
+            Canvas(modifier = Modifier.size(210.dp)) {
+                val leftHorn = Path().apply {
+                    moveTo(size.width * 0.22f, size.height * 0.20f)
+                    quadraticTo(size.width * 0.08f, size.height * 0.06f, size.width * 0.15f, -size.height * 0.04f)
+                    quadraticTo(size.width * 0.25f, size.height * 0.07f, size.width * 0.35f, size.height * 0.17f)
+                    close()
+                }
+                val rightHorn = Path().apply {
+                    moveTo(size.width * 0.78f, size.height * 0.20f)
+                    quadraticTo(size.width * 0.92f, size.height * 0.06f, size.width * 0.85f, -size.height * 0.04f)
+                    quadraticTo(size.width * 0.75f, size.height * 0.07f, size.width * 0.65f, size.height * 0.17f)
+                    close()
+                }
+                val hornBrush = Brush.verticalGradient(
+                    listOf(Color(0xFFFF2A54), Color(0xFF9E0022))
+                )
+                drawPath(leftHorn, brush = hornBrush)
+                drawPath(rightHorn, brush = hornBrush)
             }
         }
     }
@@ -622,7 +878,7 @@ fun ConfettiOverlay(modifier: Modifier = Modifier) {
         NurrelsColors.Lime
     )
     val particles = remember {
-        List(52) {
+        List(56) {
             ConfettiParticle(
                 xFrac = Random.nextFloat(),
                 startY = -Random.nextFloat() * 0.45f,
@@ -639,7 +895,7 @@ fun ConfettiOverlay(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         while (true) {
             anim.snapTo(0f)
-            anim.animateTo(1f, tween(3400, easing = LinearEasing))
+            anim.animateTo(1f, tween(3200, easing = LinearEasing))
             delay(50)
         }
     }

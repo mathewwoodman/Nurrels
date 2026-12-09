@@ -2,20 +2,15 @@ package com.nurrels.game.audio
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.media.PlaybackParams
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,13 +33,15 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 import kotlin.math.sqrt
+import kotlin.random.Random
 
 data class SynthesizedAudio(
     val forwardFile: File,
     val reverseFile: File,
     val forwardWaveform: List<Float>,
     val reverseWaveform: List<Float>,
-    val durationMs: Long
+    val durationMs: Long,
+    val voiceLabel: String
 )
 
 data class RecordedAudio(
@@ -60,20 +57,54 @@ class TtsManager(context: Context) {
     private val initDeferred = CompletableDeferred<Boolean>()
     private val pendingUtterances = ConcurrentHashMap<String, (Result<Unit>) -> Unit>()
     private var tts: TextToSpeech? = null
+    private var englishVoices: List<Voice> = emptyList()
+    private var lastVoiceName: String? = null
+
+    private val preferredLocales = listOf(
+        Locale.UK,
+        Locale.US,
+        Locale("en", "AU"),
+        Locale("en", "IN"),
+        Locale("en", "IE"),
+        Locale("en", "ZA"),
+        Locale.CANADA
+    )
 
     init {
         tts = TextToSpeech(appContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val engine = tts
                 if (engine != null) {
+                    // Discover all offline/local English voices across dialects & genders
+                    val allVoices = try {
+                        engine.voices?.filter { v ->
+                            v.locale?.language.equals("en", ignoreCase = true) &&
+                                !v.isNetworkConnectionRequired
+                        }.orEmpty()
+                    } catch (_: Throwable) {
+                        emptyList()
+                    }
+
+                    // Fall back to any English voice if local filter empty
+                    englishVoices = if (allVoices.isNotEmpty()) {
+                        allVoices
+                    } else {
+                        try {
+                            engine.voices?.filter { v ->
+                                v.locale?.language.equals("en", ignoreCase = true)
+                            }.orEmpty()
+                        } catch (_: Throwable) {
+                            emptyList()
+                        }
+                    }
+
                     val ukResult = engine.setLanguage(Locale.UK)
                     if (ukResult == TextToSpeech.LANG_MISSING_DATA ||
                         ukResult == TextToSpeech.LANG_NOT_SUPPORTED
                     ) {
                         engine.setLanguage(Locale.US)
                     }
-                    engine.setSpeechRate(0.95f)
-                    engine.setPitch(1.0f)
+
                     engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) {}
                         override fun onDone(utteranceId: String?) {
@@ -105,6 +136,76 @@ class TtsManager(context: Context) {
         }
     }
 
+    /**
+     * Randomizes voice across male/female and regional English dialects each round!
+     */
+    private fun pickRandomVoice(engine: TextToSpeech): String {
+        val candidates = englishVoices.filterNot { it.name == lastVoiceName }
+            .ifEmpty { englishVoices }
+
+        if (candidates.isNotEmpty()) {
+            val chosen = candidates[Random.nextInt(candidates.size)]
+            lastVoiceName = chosen.name
+            try {
+                engine.voice = chosen
+            } catch (_: Throwable) {
+                engine.setLanguage(chosen.locale ?: Locale.UK)
+            }
+            // Add slight natural personality pitch/rate diversity when pool is small
+            val pitch = if (candidates.size <= 3) {
+                listOf(0.84f, 1.0f, 1.16f).random()
+            } else {
+                0.94f + Random.nextFloat() * 0.12f
+            }
+            engine.setPitch(pitch)
+            engine.setSpeechRate(0.92f + Random.nextFloat() * 0.08f)
+            return formatVoiceLabel(chosen.locale, chosen.name, pitch)
+        }
+
+        // Fallback: cycle available English locales + vary pitch for male/female feel
+        val availableLocales = preferredLocales.filter { loc ->
+            val avail = engine.isLanguageAvailable(loc)
+            avail >= TextToSpeech.LANG_AVAILABLE
+        }.ifEmpty { listOf(Locale.UK, Locale.US) }
+
+        val locale = availableLocales.random()
+        engine.setLanguage(locale)
+        val pitch = listOf(0.82f, 0.96f, 1.14f).random()
+        engine.setPitch(pitch)
+        engine.setSpeechRate(0.94f)
+        return formatVoiceLabel(locale, "", pitch)
+    }
+
+    private fun formatVoiceLabel(locale: Locale?, voiceName: String, pitch: Float): String {
+        val region = when (locale?.country?.uppercase()) {
+            "GB" -> "British"
+            "US" -> "American"
+            "AU" -> "Australian"
+            "IN" -> "Indian"
+            "IE" -> "Irish"
+            "ZA" -> "South African"
+            "CA" -> "Canadian"
+            "NG" -> "Nigerian"
+            "SC" -> "Scottish"
+            else -> "English"
+        }
+        val lower = voiceName.lowercase()
+        val tone = when {
+            lower.contains("male") && !lower.contains("female") -> "Male"
+            lower.contains("female") -> "Female"
+            lower.contains("-gbb-") || lower.contains("-gbd-") ||
+                lower.contains("-iom-") || lower.contains("-tpd-") ||
+                lower.contains("-aue-") || lower.contains("-iob-") -> "Male"
+            lower.contains("-gba-") || lower.contains("-gbc-") ||
+                lower.contains("-gbg-") || lower.contains("-tpf-") ||
+                lower.contains("-aua-") || lower.contains("-iog-") -> "Female"
+            pitch < 0.90f -> "Deep"
+            pitch > 1.08f -> "Bright"
+            else -> "Voice"
+        }
+        return "$region $tone"
+    }
+
     suspend fun synthesizePhrase(phrase: String, outputDir: File): Result<SynthesizedAudio> {
         val ready = initDeferred.await()
         val engine = tts
@@ -120,7 +221,9 @@ class TtsManager(context: Context) {
                 val reverseFile = File(outputDir, "tts_reverse.wav")
                 rawFile.delete()
 
-                val utteranceId = "nurrels_${UUID.randomUUID()}"
+                val voiceLabel = pickRandomVoice(engine)
+
+                val utteranceId = "slur_${UUID.randomUUID()}"
                 val synthResult = suspendCancellableCoroutine<Result<Unit>> { cont ->
                     pendingUtterances[utteranceId] = { res ->
                         if (cont.isActive) cont.resume(res)
@@ -148,7 +251,7 @@ class TtsManager(context: Context) {
                     reversedOut = reverseFile,
                     normalize = true
                 )
-                val forwardBars = WavProcessor.computeWaveformBars(wav.samples, 36)
+                val forwardBars = WavProcessor.computeWaveformBars(wav.samples, 34)
                 val reverseBars = forwardBars.reversed()
                 rawFile.delete()
 
@@ -158,7 +261,8 @@ class TtsManager(context: Context) {
                         reverseFile = reverseFile,
                         forwardWaveform = forwardBars,
                         reverseWaveform = reverseBars,
-                        durationMs = wav.durationMs
+                        durationMs = wav.durationMs,
+                        voiceLabel = voiceLabel
                     )
                 )
             } catch (t: Throwable) {
@@ -185,9 +289,6 @@ class VoiceRecorder {
 
     private val _isRecording = MutableStateFlow(false)
     val isRecording: StateFlow<Boolean> = _isRecording.asStateFlow()
-
-    private val _liveAmplitude = MutableStateFlow(0f)
-    val liveAmplitude: StateFlow<Float> = _liveAmplitude.asStateFlow()
 
     private val _elapsedMs = MutableStateFlow(0L)
     val elapsedMs: StateFlow<Long> = _elapsedMs.asStateFlow()
@@ -224,7 +325,6 @@ class VoiceRecorder {
         pcmStream.reset()
         _liveBars.value = emptyList()
         _elapsedMs.value = 0L
-        _liveAmplitude.value = 0f
 
         audioRecord = recorder
         recorder.startRecording()
@@ -250,7 +350,6 @@ class VoiceRecorder {
                     }
                     val rms = sqrt(sumSq / readCount).toFloat()
                     val boosted = (rms * 4.5f).coerceIn(0.06f, 1.0f)
-                    _liveAmplitude.value = boosted
                     _elapsedMs.value = System.currentTimeMillis() - startedAt
                     _liveBars.value = (_liveBars.value + boosted).takeLast(44)
                 }
@@ -275,14 +374,14 @@ class VoiceRecorder {
         }
         audioRecord?.release()
         audioRecord = null
-        _liveAmplitude.value = 0f
 
         return withContext(Dispatchers.IO) {
             try {
                 val rawBytes = synchronized(pcmStream) { pcmStream.toByteArray() }
-                if (rawBytes.size < sampleRate / 4) {
+                // Require at least ~0.35s of audio to guard against accidental tap slips
+                if (rawBytes.size < (sampleRate * 2 * 35) / 100) {
                     return@withContext Result.failure(
-                        IllegalStateException("Recording was too short — hold or speak a bit longer!")
+                        IllegalStateException("Hold the button while you speak!")
                     )
                 }
 
@@ -301,7 +400,7 @@ class VoiceRecorder {
                 WavProcessor.writeWav(rawFile, normalized, sampleRate, channels = 1)
                 WavProcessor.writeWav(flippedFile, reversed, sampleRate, channels = 1)
 
-                val rawBars = WavProcessor.computeWaveformBars(normalized, 36)
+                val rawBars = WavProcessor.computeWaveformBars(normalized, 34)
                 val flippedBars = rawBars.reversed()
                 val durationMs = (normalized.size.toLong() * 1000L) / sampleRate.toLong()
 
@@ -330,7 +429,6 @@ class VoiceRecorder {
         }
         audioRecord?.release()
         audioRecord = null
-        _liveAmplitude.value = 0f
     }
 }
 
@@ -399,131 +497,5 @@ class AudioPlayer {
         mediaPlayer = null
         _playingTag.value = null
         _progress.value = 0f
-    }
-}
-
-class SpeechGuessEngine(context: Context) {
-    private val appContext = context.applicationContext
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var recognizer: SpeechRecognizer? = null
-
-    private val _isListening = MutableStateFlow(false)
-    val isListening: StateFlow<Boolean> = _isListening.asStateFlow()
-
-    private val _partialText = MutableStateFlow("")
-    val partialText: StateFlow<String> = _partialText.asStateFlow()
-
-    private val _rmsLevel = MutableStateFlow(0f)
-    val rmsLevel: StateFlow<Float> = _rmsLevel.asStateFlow()
-
-    fun isAvailable(): Boolean = SpeechRecognizer.isRecognitionAvailable(appContext)
-
-    fun startListening(
-        onResults: (List<String>) -> Unit,
-        onError: (String) -> Unit
-    ) {
-        mainHandler.post {
-            stopListeningInternal()
-            if (!SpeechRecognizer.isRecognitionAvailable(appContext)) {
-                onError("Voice recognition service not available — use Type Guess or Judge buttons below.")
-                return@post
-            }
-
-            try {
-                val sr = SpeechRecognizer.createSpeechRecognizer(appContext)
-                recognizer = sr
-                _partialText.value = ""
-                _rmsLevel.value = 0f
-                _isListening.value = true
-
-                sr.setRecognitionListener(object : RecognitionListener {
-                    override fun onReadyForSpeech(params: Bundle?) {
-                        _isListening.value = true
-                    }
-
-                    override fun onBeginningOfSpeech() {}
-
-                    override fun onRmsChanged(rmsdB: Float) {
-                        _rmsLevel.value = ((rmsdB + 2f) / 12f).coerceIn(0.05f, 1f)
-                    }
-
-                    override fun onBufferReceived(buffer: ByteArray?) {}
-
-                    override fun onEndOfSpeech() {
-                        _isListening.value = false
-                        _rmsLevel.value = 0f
-                    }
-
-                    override fun onError(error: Int) {
-                        _isListening.value = false
-                        _rmsLevel.value = 0f
-                        val msg = when (error) {
-                            SpeechRecognizer.ERROR_NO_MATCH -> "Didn't catch that — try speaking louder!"
-                            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech heard — tap again and shout your guess!"
-                            SpeechRecognizer.ERROR_NETWORK,
-                            SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Offline — use Type Guess or Host Judge below."
-                            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission required."
-                            else -> "Couldn't hear clearly — try again or type your guess."
-                        }
-                        onError(msg)
-                    }
-
-                    override fun onResults(results: Bundle?) {
-                        _isListening.value = false
-                        _rmsLevel.value = 0f
-                        val matches = results
-                            ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                            ?.toList()
-                            .orEmpty()
-                        if (matches.isEmpty()) {
-                            onError("Didn't catch that — try again!")
-                        } else {
-                            _partialText.value = matches.first()
-                            onResults(matches)
-                        }
-                    }
-
-                    override fun onPartialResults(partialResults: Bundle?) {
-                        val partial = partialResults
-                            ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                            ?.firstOrNull()
-                        if (!partial.isNullOrBlank()) {
-                            _partialText.value = partial
-                        }
-                    }
-
-                    override fun onEvent(eventType: Int, params: Bundle?) {}
-                })
-
-                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                    putExtra(
-                        RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                    )
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
-                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-                }
-                sr.startListening(intent)
-            } catch (t: Throwable) {
-                _isListening.value = false
-                onError(t.message ?: "Voice recognition unavailable.")
-            }
-        }
-    }
-
-    fun stopListening() {
-        mainHandler.post { stopListeningInternal() }
-    }
-
-    private fun stopListeningInternal() {
-        _isListening.value = false
-        _rmsLevel.value = 0f
-        try {
-            recognizer?.cancel()
-            recognizer?.destroy()
-        } catch (_: Throwable) {
-        }
-        recognizer = null
     }
 }

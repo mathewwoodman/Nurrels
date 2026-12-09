@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,10 +18,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -28,11 +29,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -56,10 +56,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nurrels.game.R
 import com.nurrels.game.ui.components.LiveMicWaveform
 import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
@@ -69,19 +72,54 @@ import com.nurrels.game.viewmodel.GameUiState
 import com.nurrels.game.viewmodel.GameViewModel
 
 @Composable
+fun SplashScreen() {
+    val pulse = rememberInfiniteTransition(label = "splashPulse")
+    val scale by pulse.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "splashScale"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0D0C1C)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 28.dp)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.slur_logo),
+                contentDescription = "SLUR Logo",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth(0.86f)
+                    .height(180.dp)
+                    .scale(scale)
+            )
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = "SAY IT BACKWARDS. LAUGH FORWARDS.",
+                color = NurrelsColors.Cyan,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 2.2.sp,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
 fun HomeScreen(
+    onPlayOneOnOne: () -> Unit,
     onPlayCompetitive: () -> Unit,
     onPlayFreeForAll: () -> Unit
 ) {
     var showRules by remember { mutableStateOf(false) }
-
-    val pulse = rememberInfiniteTransition(label = "logoPulse")
-    val logoScale by pulse.animateFloat(
-        initialValue = 0.98f,
-        targetValue = 1.03f,
-        animationSpec = infiniteRepeatable(tween(1500), RepeatMode.Reverse),
-        label = "logoScale"
-    )
 
     NeonBackground(
         accentColor = NurrelsColors.Cyan,
@@ -92,7 +130,7 @@ fun HomeScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 22.dp, vertical = 18.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -111,7 +149,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            Icons.Rounded.HelpOutline,
+                            Icons.AutoMirrored.Rounded.HelpOutline,
                             contentDescription = "How to Play",
                             tint = NurrelsColors.Cyan,
                             modifier = Modifier.size(18.dp)
@@ -127,70 +165,52 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
-
-            // Hero Emblem
-            Box(
+            Image(
+                painter = painterResource(id = R.drawable.slur_logo),
+                contentDescription = "SLUR",
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .scale(logoScale)
-                    .size(86.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(
-                        Brush.linearGradient(listOf(NurrelsColors.Cyan, NurrelsColors.Magenta))
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.GraphicEq,
-                    contentDescription = null,
-                    tint = Color(0xFF0B091A),
-                    modifier = Modifier.size(48.dp)
-                )
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            Text(
-                text = "NURRELS",
-                fontSize = 46.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 3.sp,
-                color = Color.White
+                    .fillMaxWidth(0.76f)
+                    .height(126.dp)
             )
+
             Text(
                 text = "THE BACKWARDS SPEECH PARTY GAME",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 2.sp,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 2.2.sp,
                 color = NurrelsColors.Cyan
             )
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(22.dp))
 
-            Text(
-                text = "Say it backwards. Flip it forwards.\nLaugh at the absolute slur you just recorded.",
-                fontSize = 14.sp,
-                color = NurrelsColors.TextSecondary,
-                textAlign = TextAlign.Center,
-                lineHeight = 20.sp
+            // Mode 1: 1-on-1 / Play Together
+            ModeCard(
+                badge = "2 PLAYERS • NO TEAMS NEEDED",
+                title = "1-on-1",
+                subtitle = "Play together for a shared hot streak, or go head-to-head to see who's the better backwards speaker!",
+                accent = NurrelsColors.Gold,
+                secondary = Color(0xFFF77F00),
+                emoji = "⚡",
+                onClick = onPlayOneOnOne
             )
 
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(14.dp))
 
-            // Mode 1: Competitive Match
+            // Mode 2: Team Match
             ModeCard(
                 badge = "PARTY SHOWDOWN",
-                title = "Competitive Match",
-                subtitle = "Swipe the topic wheel, shake your phone to roll the word dice, speak backwards, and race to the target score!",
+                title = "Team Match",
+                subtitle = "2–4 teams! Spin the wheel, shake the 1–6 word dice (pray for 1, fear the flaming 6!), and race to win!",
                 accent = NurrelsColors.Cyan,
                 secondary = Color(0xFF00B4D8),
                 emoji = "🏆",
                 onClick = onPlayCompetitive
             )
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(14.dp))
 
-            // Mode 2: Free-For-All
+            // Mode 3: Free-For-All
             ModeCard(
                 badge = "SAY ANYTHING",
                 title = "Free-For-All",
@@ -201,7 +221,7 @@ fun HomeScreen(
                 onClick = onPlayFreeForAll
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
         }
     }
 
@@ -211,21 +231,18 @@ fun HomeScreen(
             containerColor = NurrelsColors.Surface,
             titleContentColor = Color.White,
             textContentColor = NurrelsColors.TextSecondary,
-            title = {
-                Text("How Nurrels Works", fontWeight = FontWeight.Black)
-            },
+            title = { Text("How SLUR Works", fontWeight = FontWeight.Black) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    RuleStep("1", "Spin & Shake", "Swipe up the ticker wheel for a topic, then shake your phone to roll how many words are in the phrase.")
-                    RuleStep("2", "Listen Backwards", "Hear the AI voice say the secret phrase forwards AND in reverse while hiding the screen.")
-                    RuleStep("3", "Record the Slur", "Try your best to mimic the reversed gibberish into the mic.")
-                    RuleStep("4", "Team Guesses", "Pass the phone! Your recording plays flipped FORWARDS — your team speaks the phrase to score a point.")
-                    RuleStep("5", "Comedy Replay", "Finish every round by playing your original raw backwards slur for maximum chaos.")
+                    RuleStep("1", "Spin & Shake", "Swipe up the wheel for a topic (auto-advances!), then shake your phone to roll 1–6 words. Rolling 1 brings golden luck; rolling 6 unleashes the flaming devil die!")
+                    RuleStep("2", "Hide, Listen & Hold", "Hide the screen! Listen to the randomized AI accent in reverse, then HOLD to record your backwards mimic—releasing passes straight to the guesser.")
+                    RuleStep("3", "30-Second Crack", "Pass the phone! Tap Play Audio to start the 30-second countdown and type your guess before the red 5-second ticks run out.")
+                    RuleStep("4", "The Slur Replay", "See the giant reveal, then compare your raw gibberish slur, the flipped version, and how it SHOULD have sounded!")
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showRules = false }) {
-                    Text("GOT IT!", color = NurrelsColors.Cyan, fontWeight = FontWeight.Black)
+                    Text("LET'S GO!", color = NurrelsColors.Cyan, fontWeight = FontWeight.Black)
                 }
             }
         )
@@ -266,7 +283,7 @@ private fun ModeCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(24.dp),
         color = NurrelsColors.Surface,
         border = BorderStroke(1.5.dp, accent.copy(alpha = 0.65f))
     ) {
@@ -277,7 +294,7 @@ private fun ModeCard(
                         listOf(accent.copy(alpha = 0.14f), secondary.copy(alpha = 0.04f))
                     )
                 )
-                .padding(20.dp)
+                .padding(18.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -291,40 +308,40 @@ private fun ModeCard(
                     Text(
                         text = badge,
                         color = accent,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.2.sp,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        letterSpacing = 1.1.sp,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                     )
                 }
-                Text(text = emoji, fontSize = 30.sp)
+                Text(text = emoji, fontSize = 26.sp)
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
 
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 23.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Black
             )
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
 
             Text(
                 text = subtitle,
                 color = NurrelsColors.TextSecondary,
-                fontSize = 14.sp,
-                lineHeight = 20.sp
+                fontSize = 13.sp,
+                lineHeight = 18.sp
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "TAP TO START",
+                    text = "PLAY NOW",
                     color = accent,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 1.sp
                 )
@@ -333,9 +350,169 @@ private fun ModeCard(
                     Icons.Rounded.PlayArrow,
                     contentDescription = null,
                     tint = accent,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun OneOnOneSetupScreen(
+    state: GameUiState,
+    viewModel: GameViewModel
+) {
+    NeonBackground(accentColor = NurrelsColors.Gold, secondaryAccent = NurrelsColors.Magenta) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = { viewModel.goHome() },
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(NurrelsColors.SurfaceElevated)
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(
+                        "1-ON-1 MODE",
+                        color = NurrelsColors.Gold,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.5.sp
+                    )
+                    Text(
+                        "Two Players, One Phone",
+                        color = Color.White,
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    "CHOOSE YOUR 1-ON-1 STYLE",
+                    color = NurrelsColors.TextSecondary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.2.sp
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    StyleChip(
+                        title = "🔥 Co-op Streak",
+                        desc = "Play together! Swap roles each turn & rack up a shared streak.",
+                        selected = state.oneOnOneCoopSelected,
+                        accent = NurrelsColors.Cyan,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setOneOnOneCoop(true) }
+                    )
+                    StyleChip(
+                        title = "⚔️ 1v1 Challenge",
+                        desc = "Head-to-head! Speaker scores when their partner decodes them.",
+                        selected = !state.oneOnOneCoopSelected,
+                        accent = NurrelsColors.Magenta,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setOneOnOneCoop(false) }
+                    )
+                }
+
+                Text(
+                    "PLAYERS",
+                    color = NurrelsColors.TextSecondary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.2.sp
+                )
+
+                PlayerInputCard(
+                    value = state.playerOneName,
+                    placeholder = "Player 1",
+                    color = NurrelsColors.Cyan,
+                    onValueChange = { viewModel.updatePlayerOneName(it) }
+                )
+                PlayerInputCard(
+                    value = state.playerTwoName,
+                    placeholder = "Player 2",
+                    color = NurrelsColors.Magenta,
+                    onValueChange = { viewModel.updatePlayerTwoName(it) }
+                )
+
+                WinConditionSelector(
+                    targetScore = state.targetScore,
+                    onSelect = { viewModel.setTargetScore(it) }
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            NeonActionButton(
+                text = "START 1-ON-1 — SPIN THE WHEEL!",
+                onClick = { viewModel.startOneOnOneMatch() },
+                gradient = listOf(NurrelsColors.Gold, Color(0xFFF77F00)),
+                textColor = Color(0xFF1A0E00)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlayerInputCard(
+    value: String,
+    placeholder: String,
+    color: Color,
+    onValueChange: (String) -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = NurrelsColors.Surface,
+        border = BorderStroke(1.dp, color.copy(alpha = 0.55f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(14.dp)
+                    .clip(CircleShape)
+                    .background(color)
+            )
+            Spacer(Modifier.width(10.dp))
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                placeholder = { Text(placeholder, color = NurrelsColors.TextMuted) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent
+                ),
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -366,7 +543,7 @@ fun CompetitiveSetupScreen(
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
-                        "COMPETITIVE MATCH",
+                        "TEAM MATCH",
                         color = NurrelsColors.Cyan,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
@@ -381,7 +558,7 @@ fun CompetitiveSetupScreen(
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(18.dp))
 
             Column(
                 modifier = Modifier
@@ -389,7 +566,6 @@ fun CompetitiveSetupScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Teams section
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -430,7 +606,7 @@ fun CompetitiveSetupScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                .padding(horizontal = 12.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -462,60 +638,12 @@ fun CompetitiveSetupScreen(
                     }
                 }
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(6.dp))
 
-                // Match Length / Win Target
-                Text(
-                    "WIN CONDITION",
-                    color = NurrelsColors.TextSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.2.sp
+                WinConditionSelector(
+                    targetScore = state.targetScore,
+                    onSelect = { viewModel.setTargetScore(it) }
                 )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    val options = listOf(
-                        3 to "First to 3",
-                        5 to "First to 5",
-                        null to "Endless"
-                    )
-                    options.forEach { (target, label) ->
-                        val selected = state.targetScore == target
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { viewModel.setTargetScore(target) },
-                            shape = RoundedCornerShape(16.dp),
-                            color = if (selected) NurrelsColors.Gold.copy(alpha = 0.2f) else NurrelsColors.Surface,
-                            border = BorderStroke(
-                                width = if (selected) 2.dp else 1.dp,
-                                color = if (selected) NurrelsColors.Gold else NurrelsColors.CardBorder
-                            )
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(
-                                    Icons.Rounded.EmojiEvents,
-                                    contentDescription = null,
-                                    tint = if (selected) NurrelsColors.Gold else NurrelsColors.TextMuted,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = label,
-                                    color = if (selected) Color.White else NurrelsColors.TextSecondary,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 13.sp
-                                )
-                            }
-                        }
-                    }
-                }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -525,6 +653,62 @@ fun CompetitiveSetupScreen(
                 onClick = { viewModel.startCompetitiveMatch() },
                 gradient = listOf(NurrelsColors.Cyan, Color(0xFF00B4D8))
             )
+        }
+    }
+}
+
+@Composable
+private fun WinConditionSelector(
+    targetScore: Int?,
+    onSelect: (Int?) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            "WIN CONDITION",
+            color = NurrelsColors.TextSecondary,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 1.2.sp
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            val options = listOf(3 to "First to 3", 5 to "First to 5", null to "Endless")
+            options.forEach { (target, label) ->
+                val selected = targetScore == target
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelect(target) },
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (selected) NurrelsColors.Gold.copy(alpha = 0.2f) else NurrelsColors.Surface,
+                    border = BorderStroke(
+                        width = if (selected) 2.dp else 1.dp,
+                        color = if (selected) NurrelsColors.Gold else NurrelsColors.CardBorder
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            Icons.Rounded.EmojiEvents,
+                            contentDescription = null,
+                            tint = if (selected) NurrelsColors.Gold else NurrelsColors.TextMuted,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = label,
+                            color = if (selected) Color.White else NurrelsColors.TextSecondary,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -582,7 +766,6 @@ fun FreeForAllSetupScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Style Toggle: Mimic & Flip vs Direct Reverse
                 Text(
                     "HOW DO YOU WANT TO PLAY THIS ROUND?",
                     color = NurrelsColors.TextSecondary,
@@ -612,7 +795,6 @@ fun FreeForAllSetupScreen(
                     )
                 }
 
-                // Input Source Toggle: Speak It vs Type It (AI Voice)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -671,16 +853,13 @@ fun FreeForAllSetupScreen(
                                     .size(84.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (state.isRecording) NurrelsColors.Coral
-                                        else NurrelsColors.Magenta
+                                        if (state.isRecording) NurrelsColors.Coral else NurrelsColors.Magenta
                                     )
                                     .clickable {
                                         if (state.isRecording) {
                                             viewModel.stopFfaVoiceRecording(optionalVoiceAnswer)
                                         } else {
-                                            onEnsureMicPermission {
-                                                viewModel.startFfaVoiceRecording()
-                                            }
+                                            onEnsureMicPermission { viewModel.startFfaVoiceRecording() }
                                         }
                                     },
                                 contentAlignment = Alignment.Center
@@ -711,7 +890,7 @@ fun FreeForAllSetupScreen(
                             OutlinedTextField(
                                 value = optionalVoiceAnswer,
                                 onValueChange = { optionalVoiceAnswer = it },
-                                label = { Text("Optional: write answer for auto voice-scoring") },
+                                label = { Text("Optional: write answer for auto-checking") },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(14.dp),
@@ -748,7 +927,7 @@ fun FreeForAllSetupScreen(
                             OutlinedTextField(
                                 value = typedPhrase,
                                 onValueChange = { typedPhrase = it },
-                                placeholder = { Text("e.g. Aston Villa, Pass the ketchup...") },
+                                placeholder = { Text("e.g. Aston Villa, Put the kettle on...") },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(14.dp),

@@ -22,6 +22,14 @@ class SoundEffects {
         emit(pcm)
     }
 
+    /** Faint subtle clock tick for the final 5 seconds of the 30s guess timer. */
+    fun playCountdownTick(urgent: Boolean = false) {
+        val start = if (urgent) 1280f else 1040f
+        val end = if (urgent) 780f else 620f
+        val pcm = buildSweep(22, start, end, 22f, if (urgent) 0.24f else 0.16f)
+        emit(pcm)
+    }
+
     fun playDiceClack() {
         val base = 320f + Random.nextFloat() * 260f
         val count = (sampleRate * 36) / 1000
@@ -35,6 +43,27 @@ class SoundEffects {
             out[i] = (mix * env * 14000.0).toInt().coerceIn(-32767, 32767).toShort()
         }
         emit(out)
+    }
+
+    /** Golden angelic chord for rolling a lucky 1! */
+    fun playHeavenlyChime() {
+        val parts = listOf(
+            buildSweep(160, 523.25f, 523.25f, 4.5f, 0.36f), // C5
+            buildSweep(160, 659.25f, 659.25f, 4.5f, 0.36f), // E5
+            buildSweep(180, 783.99f, 783.99f, 4.2f, 0.38f), // G5
+            buildSweep(220, 987.77f, 987.77f, 3.8f, 0.38f), // B5
+            buildSweep(440, 1174.66f, 1174.66f, 3.2f, 0.44f) // D6 shimmer
+        )
+        emit(joinWithOverlap(parts, 90))
+    }
+
+    /** Sinister fiery tritone rumble for rolling a cursed 6! */
+    fun playDevilRumble() {
+        val parts = listOf(
+            buildSweep(180, 220f, 155.56f, 3.5f, 0.48f), // A3 -> Eb3 tritone
+            buildSweep(420, 146.83f, 82.41f, 2.8f, 0.54f) // Low fiery drop
+        )
+        emit(joinWithOverlap(parts, 35))
     }
 
     fun playLandChime() {
@@ -51,7 +80,7 @@ class SoundEffects {
             buildSweep(95, 523.25f, 523.25f, 6f, 0.44f),
             buildSweep(95, 659.25f, 659.25f, 6f, 0.44f),
             buildSweep(105, 783.99f, 783.99f, 5f, 0.44f),
-            buildSweep(300, 1046.5f, 1046.5f, 4f, 0.52f)
+            buildSweep(320, 1046.5f, 1046.5f, 3.8f, 0.54f)
         )
         emit(joinWithOverlap(parts, 28))
     }
@@ -143,7 +172,6 @@ class SoundEffects {
                 track.stop()
                 track.release()
             } catch (_: Throwable) {
-                // Ignore transient audio device errors
             }
         }
     }

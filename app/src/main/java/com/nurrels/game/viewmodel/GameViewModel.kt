@@ -10,40 +10,46 @@ import com.nurrels.game.audio.AudioPlayer
 import com.nurrels.game.audio.PhraseMatcher
 import com.nurrels.game.audio.RecordedAudio
 import com.nurrels.game.audio.SoundEffects
-import com.nurrels.game.audio.SpeechGuessEngine
 import com.nurrels.game.audio.SynthesizedAudio
 import com.nurrels.game.audio.TtsManager
 import com.nurrels.game.audio.VoiceRecorder
 import com.nurrels.game.data.GameCategory
 import com.nurrels.game.data.WordBank
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 
 enum class GameScreen {
+    SPLASH,
     HOME,
+    ONE_ON_ONE_SETUP,
     COMPETITIVE_SETUP,
     FREE_FOR_ALL_SETUP,
     TOPIC_WHEEL,
     DICE_ROLL,
-    AI_PROMPT,
-    RECORD_BACKWARDS,
+    PROMPT_AND_RECORD,
     TEAM_GUESS,
+    RESULT_SPLASH,
     COMEDY_REPLAY,
     VICTORY
 }
 
 enum class GameMode {
+    ONE_ON_ONE_COOP,
+    ONE_ON_ONE_VS,
     COMPETITIVE,
     FREE_FOR_ALL
 }
 
 enum class FreeForAllStyle {
-    MIMIC_AND_FLIP,   // Hear in reverse -> mimic backwards -> team guesses flipped-forward -> comedy slur
-    DIRECT_REVERSE    // Say anything -> team guesses straight from reversed clip -> reveal original
+    MIMIC_AND_FLIP,
+    DIRECT_REVERSE
 }
 
 data class Team(
@@ -54,10 +60,18 @@ data class Team(
 )
 
 data class GameUiState(
-    val screen: GameScreen = GameScreen.HOME,
+    val screen: GameScreen = GameScreen.SPLASH,
     val mode: GameMode = GameMode.COMPETITIVE,
 
-    // Competitive setup & state
+    // 1-on-1 setup preferences
+    val oneOnOneCoopSelected: Boolean = true,
+    val playerOneName: String = "Player 1",
+    val playerTwoName: String = "Player 2",
+    val coopScore: Int = 0,
+    val streakCount: Int = 0,
+    val bestStreak: Int = 0,
+
+    // Teams & match state
     val teams: List<Team> = defaultTeams(),
     val targetScore: Int? = 3, // 3, 5, or null (Endless)
     val currentTeamIndex: Int = 0,
@@ -66,9 +80,10 @@ data class GameUiState(
 
     // Current turn data
     val selectedCategory: GameCategory? = null,
-    val rolledWordCount: Int? = null,
+    val rolledWordCount: Int? = null, // 1..6 words
     val secretPhrase: String = "",
     val hasKnownPhraseText: Boolean = true,
+    val activeVoiceLabel: String = "",
 
     // Free-For-All options
     val ffaStyle: FreeForAllStyle = FreeForAllStyle.MIMIC_AND_FLIP,
@@ -84,6 +99,7 @@ data class GameUiState(
     val playbackSpeed: Float = 1.0f,
 
     val isRecording: Boolean = false,
+    val isProcessingRecording: Boolean = false,
     val recordingElapsedMs: Long = 0L,
     val liveWaveBars: List<Float> = emptyList(),
     val recordedAudio: RecordedAudio? = null,
@@ -93,18 +109,35 @@ data class GameUiState(
     val playingTag: String? = null,
     val playbackProgress: Float = 0f,
 
-    // Team guessing state
-    val isListeningForGuess: Boolean = false,
-    val liveTranscript: String = "",
+    // 30-second Guess Timer & Typing state
+    val timerSecondsLeft: Int = 30,
+    val timerRunning: Boolean = false,
+    val timerStartedAtMs: Long = 0L,
+    val solveTimeSec: Float? = null,
     val lastGuessFeedback: String? = null,
-    val guessAttempts: Int = 0,
-    val maxGuessAttempts: Int = 3,
+    val wrongGuessShakeTrigger: Int = 0,
     val lastRoundWon: Boolean = false,
-    val winningGuessText: String = "",
+    val timedOut: Boolean = false,
     val winnerTeam: Team? = null
 ) {
     val currentTeam: Team
         get() = teams.getOrElse(currentTeamIndex) { teams.first() }
+
+    val currentSpeakerName: String
+        get() = when (mode) {
+            GameMode.ONE_ON_ONE_COOP -> if (roundNumber % 2 == 1) playerOneName else playerTwoName
+            GameMode.ONE_ON_ONE_VS -> currentTeam.name
+            GameMode.COMPETITIVE -> currentTeam.name
+            GameMode.FREE_FOR_ALL -> "Speaker"
+        }
+
+    val currentGuesserName: String
+        get() = when (mode) {
+            GameMode.ONE_ON_ONE_COOP -> if (roundNumber % 2 == 1) playerTwoName else playerOneName
+            GameMode.ONE_ON_ONE_VS -> teams.getOrElse((currentTeamIndex + 1) % teams.size) { currentTeam }.name
+            GameMode.COMPETITIVE -> currentTeam.name
+            GameMode.FREE_FOR_ALL -> "Everyone"
+        }
 }
 
 fun defaultTeams(): List<Team> = listOf(
@@ -125,13 +158,21 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val ttsManager = TtsManager(application)
     private val voiceRecorder = VoiceRecorder()
     private val audioPlayer = AudioPlayer()
-    private val speechEngine = SpeechGuessEngine(application)
     val soundEffects = SoundEffects()
 
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
+    private var timerJob: Job? = null
+    private var autoAdvanceJob: Job? = null
+
     init {
+        viewModelScope.launch {
+            delay(1350)
+            if (_uiState.value.screen == GameScreen.SPLASH) {
+                _uiState.update { it.copy(screen = GameScreen.HOME) }
+            }
+        }
         viewModelScope.launch {
             voiceRecorder.isRecording.collect { rec ->
                 _uiState.update { it.copy(isRecording = rec) }
@@ -157,35 +198,36 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(playbackProgress = p) }
             }
         }
-        viewModelScope.launch {
-            speechEngine.isListening.collect { listening ->
-                _uiState.update { it.copy(isListeningForGuess = listening) }
-            }
-        }
-        viewModelScope.launch {
-            speechEngine.partialText.collect { text ->
-                if (text.isNotBlank()) {
-                    _uiState.update { it.copy(liveTranscript = text) }
-                }
-            }
-        }
     }
 
     // --- Navigation ---
 
     fun goHome() {
-        stopAllAudio()
+        stopAllAudioAndTimers()
         _uiState.update {
             GameUiState(
                 screen = GameScreen.HOME,
                 teams = it.teams.map { t -> t.copy(score = 0) },
-                targetScore = it.targetScore
+                targetScore = it.targetScore,
+                playerOneName = it.playerOneName,
+                playerTwoName = it.playerTwoName,
+                oneOnOneCoopSelected = it.oneOnOneCoopSelected
+            )
+        }
+    }
+
+    fun openOneOnOneSetup() {
+        stopAllAudioAndTimers()
+        _uiState.update {
+            it.copy(
+                screen = GameScreen.ONE_ON_ONE_SETUP,
+                winnerTeam = null
             )
         }
     }
 
     fun openCompetitiveSetup() {
-        stopAllAudio()
+        stopAllAudioAndTimers()
         _uiState.update {
             it.copy(
                 screen = GameScreen.COMPETITIVE_SETUP,
@@ -197,7 +239,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openFreeForAllSetup() {
-        stopAllAudio()
+        stopAllAudioAndTimers()
         clearTurnAudioState()
         _uiState.update {
             it.copy(
@@ -209,6 +251,50 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 hasKnownPhraseText = false,
                 recordError = null,
                 synthError = null
+            )
+        }
+    }
+
+    // --- 1-on-1 Setup ---
+
+    fun setOneOnOneCoop(coop: Boolean) {
+        _uiState.update { it.copy(oneOnOneCoopSelected = coop) }
+    }
+
+    fun updatePlayerOneName(name: String) {
+        _uiState.update { it.copy(playerOneName = name) }
+    }
+
+    fun updatePlayerTwoName(name: String) {
+        _uiState.update { it.copy(playerTwoName = name) }
+    }
+
+    fun startOneOnOneMatch() {
+        stopAllAudioAndTimers()
+        clearTurnAudioState()
+        _uiState.update { state ->
+            val p1 = state.playerOneName.trim().ifEmpty { "Player 1" }
+            val p2 = state.playerTwoName.trim().ifEmpty { "Player 2" }
+            val chosenMode = if (state.oneOnOneCoopSelected) GameMode.ONE_ON_ONE_COOP else GameMode.ONE_ON_ONE_VS
+            val soloTeams = listOf(
+                Team(0, p1, Color(0xFF00F5D4), 0),
+                Team(1, p2, Color(0xFFFF3CAC), 0)
+            )
+            state.copy(
+                mode = chosenMode,
+                playerOneName = p1,
+                playerTwoName = p2,
+                teams = soloTeams,
+                coopScore = 0,
+                streakCount = 0,
+                bestStreak = 0,
+                currentTeamIndex = 0,
+                roundNumber = 1,
+                usedPhrases = emptySet(),
+                winnerTeam = null,
+                selectedCategory = null,
+                rolledWordCount = null,
+                screen = GameScreen.TOPIC_WHEEL
             )
         }
     }
@@ -246,7 +332,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startCompetitiveMatch() {
-        stopAllAudio()
+        stopAllAudioAndTimers()
         clearTurnAudioState()
         _uiState.update { state ->
             val cleanTeams = state.teams.mapIndexed { idx, team ->
@@ -258,6 +344,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             state.copy(
                 mode = GameMode.COMPETITIVE,
                 teams = cleanTeams,
+                streakCount = 0,
+                bestStreak = 0,
                 currentTeamIndex = 0,
                 roundNumber = 1,
                 usedPhrases = emptySet(),
@@ -269,25 +357,35 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Competitive: Topic Wheel & Dice ---
+    // --- Topic Wheel (AUTO-ADVANCES directly to Dice Roll!) ---
 
     fun onTopicLanded(category: GameCategory) {
         soundEffects.playLandChime()
         _uiState.update { it.copy(selectedCategory = category) }
-    }
 
-    fun proceedToDiceRoll() {
-        stopAllAudio()
-        _uiState.update {
-            it.copy(
-                rolledWordCount = null,
-                screen = GameScreen.DICE_ROLL
-            )
+        autoAdvanceJob?.cancel()
+        autoAdvanceJob = viewModelScope.launch {
+            delay(1150)
+            if (_uiState.value.screen == GameScreen.TOPIC_WHEEL) {
+                _uiState.update {
+                    it.copy(
+                        rolledWordCount = null,
+                        screen = GameScreen.DICE_ROLL
+                    )
+                }
+            }
         }
     }
 
+    // --- Dice Roll (1..6 words with Golden 1 & Flaming Devil 6!) ---
+
     fun onDiceRolled(wordCount: Int) {
-        soundEffects.playLandChime()
+        when (wordCount) {
+            1 -> soundEffects.playHeavenlyChime()
+            6 -> soundEffects.playDevilRumble()
+            else -> soundEffects.playLandChime()
+        }
+
         val state = _uiState.value
         val category = state.selectedCategory ?: WordBank.categories.first()
         val phrase = WordBank.pickPhrase(category, wordCount, state.usedPhrases)
@@ -301,16 +399,26 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 isSynthesizing = true,
                 synthError = null,
                 promptForwardFile = null,
-                promptReverseFile = null
+                promptReverseFile = null,
+                activeVoiceLabel = ""
             )
         }
 
         synthesizePhrase(phrase)
     }
 
-    fun proceedToAiPrompt() {
-        stopAllAudio()
-        _uiState.update { it.copy(screen = GameScreen.AI_PROMPT) }
+    fun proceedToPromptAndRecord() {
+        stopAllAudioAndTimers()
+        _uiState.update {
+            it.copy(
+                recordedAudio = null,
+                recordError = null,
+                liveWaveBars = emptyList(),
+                recordingElapsedMs = 0L,
+                playbackSpeed = 1.0f,
+                screen = GameScreen.PROMPT_AND_RECORD
+            )
+        }
     }
 
     private fun synthesizePhrase(phrase: String) {
@@ -326,7 +434,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                             promptForwardFile = audio.forwardFile,
                             promptReverseFile = audio.reverseFile,
                             promptForwardWave = audio.forwardWaveform,
-                            promptReverseWave = audio.reverseWaveform
+                            promptReverseWave = audio.reverseWaveform,
+                            activeVoiceLabel = audio.voiceLabel
                         )
                     }
                 },
@@ -344,9 +453,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun retrySynthesis() {
         val phrase = _uiState.value.secretPhrase
-        if (phrase.isNotBlank()) {
-            synthesizePhrase(phrase)
-        }
+        if (phrase.isNotBlank()) synthesizePhrase(phrase)
     }
 
     // --- Free-For-All Flow ---
@@ -356,7 +463,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setFreeForAllInputMode(useVoice: Boolean) {
-        stopAllAudio()
+        stopAllAudioAndTimers()
         _uiState.update {
             it.copy(
                 ffaUseVoiceInput = useVoice,
@@ -369,7 +476,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun startFfaTypedPhrase(phrase: String) {
         val clean = phrase.trim()
         if (clean.isEmpty()) return
-        stopAllAudio()
+        stopAllAudioAndTimers()
         clearTurnAudioState()
 
         val style = _uiState.value.ffaStyle
@@ -388,7 +495,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 onSuccess = { audio ->
                     _uiState.update { state ->
                         if (style == FreeForAllStyle.DIRECT_REVERSE) {
-                            // Play the AI's reversed audio directly for the room to guess
                             val directAudio = RecordedAudio(
                                 rawFile = audio.forwardFile,
                                 flippedFile = audio.reverseFile,
@@ -402,10 +508,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                                 promptReverseFile = audio.reverseFile,
                                 promptForwardWave = audio.forwardWaveform,
                                 promptReverseWave = audio.reverseWaveform,
+                                activeVoiceLabel = audio.voiceLabel,
                                 recordedAudio = directAudio,
-                                guessAttempts = 0,
+                                timerSecondsLeft = 30,
+                                timerRunning = false,
                                 lastGuessFeedback = null,
-                                liveTranscript = "",
+                                playbackSpeed = 1.0f,
                                 screen = GameScreen.TEAM_GUESS
                             )
                         } else {
@@ -415,7 +523,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                                 promptReverseFile = audio.reverseFile,
                                 promptForwardWave = audio.forwardWaveform,
                                 promptReverseWave = audio.reverseWaveform,
-                                screen = GameScreen.AI_PROMPT
+                                activeVoiceLabel = audio.voiceLabel,
+                                playbackSpeed = 1.0f,
+                                screen = GameScreen.PROMPT_AND_RECORD
                             )
                         }
                     }
@@ -433,10 +543,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startFfaVoiceRecording() {
-        stopAllAudio()
+        stopAllAudioAndTimers()
         _uiState.update { it.copy(recordError = null) }
-        val ok = voiceRecorder.startRecording()
-        if (!ok) {
+        if (!voiceRecorder.startRecording()) {
             _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
         }
     }
@@ -462,10 +571,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                                 promptReverseFile = rec.flippedFile,
                                 promptForwardWave = rec.rawWaveform,
                                 promptReverseWave = rec.flippedWaveform,
+                                activeVoiceLabel = "Your Voice",
                                 recordedAudio = rec,
-                                guessAttempts = 0,
+                                timerSecondsLeft = 30,
+                                timerRunning = false,
                                 lastGuessFeedback = null,
-                                liveTranscript = "",
+                                playbackSpeed = 1.0f,
                                 screen = GameScreen.TEAM_GUESS
                             )
                         } else {
@@ -476,8 +587,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                                 promptReverseFile = rec.flippedFile,
                                 promptForwardWave = rec.rawWaveform,
                                 promptReverseWave = rec.flippedWaveform,
+                                activeVoiceLabel = "Your Voice",
                                 recordedAudio = null,
-                                screen = GameScreen.AI_PROMPT
+                                playbackSpeed = 1.0f,
+                                screen = GameScreen.PROMPT_AND_RECORD
                             )
                         }
                     }
@@ -489,21 +602,62 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // --- Hold-to-Record on Merged Prompt + Record Screen ---
+
+    fun startHoldRecordBackwards() {
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
+        audioPlayer.stop()
+        _uiState.update { it.copy(recordError = null) }
+        if (!voiceRecorder.startRecording()) {
+            _uiState.update { it.copy(recordError = "Microphone could not start. Check audio permission.") }
+        }
+    }
+
+    fun releaseHoldRecordBackwards() {
+        if (!_uiState.value.isRecording) return
+        _uiState.update { it.copy(isProcessingRecording = true) }
+        viewModelScope.launch {
+            val res = voiceRecorder.stopAndProcess(
+                outputDir = audioDir,
+                rawFileName = "player_slur_raw.wav",
+                flippedFileName = "player_flipped_forward.wav"
+            )
+            res.fold(
+                onSuccess = { rec ->
+                    soundEffects.playPop()
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            recordedAudio = rec,
+                            recordError = null,
+                            timerSecondsLeft = 30,
+                            timerRunning = false,
+                            timerStartedAtMs = 0L,
+                            solveTimeSec = null,
+                            lastGuessFeedback = null,
+                            lastRoundWon = false,
+                            timedOut = false,
+                            playbackSpeed = 1.0f,
+                            screen = GameScreen.TEAM_GUESS
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            recordError = err.message ?: "Hold the button while speaking!"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
     // --- Playback Controls ---
 
     fun setPlaybackSpeed(speed: Float) {
         _uiState.update { it.copy(playbackSpeed = speed) }
-    }
-
-    fun togglePlayPromptForward() {
-        val state = _uiState.value
-        if (state.playingTag == "prompt_fwd") {
-            audioPlayer.stop()
-            return
-        }
-        state.promptForwardFile?.let { file ->
-            audioPlayer.play(file, "prompt_fwd", speed = state.playbackSpeed)
-        }
     }
 
     fun togglePlayPromptReverse() {
@@ -517,14 +671,29 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun togglePlayOriginalForward() {
+        val state = _uiState.value
+        if (state.playingTag == "original_fwd") {
+            audioPlayer.stop()
+            return
+        }
+        state.promptForwardFile?.let { file ->
+            audioPlayer.play(file, "original_fwd", speed = 1.0f)
+        }
+    }
+
     fun togglePlayFlippedForTeam() {
         val state = _uiState.value
         if (state.playingTag == "team_flipped") {
             audioPlayer.stop()
             return
         }
+        // Start the 30-second countdown the very first time they tap Play on the Guess screen!
+        if (state.screen == GameScreen.TEAM_GUESS && !state.timerRunning) {
+            startGuessTimer()
+        }
         state.recordedAudio?.flippedFile?.let { file ->
-            audioPlayer.play(file, "team_flipped", speed = 1.0f)
+            audioPlayer.play(file, "team_flipped", speed = state.playbackSpeed)
         }
     }
 
@@ -539,151 +708,87 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Recording Backwards Attempt ---
+    // --- 30-Second Guess Timer & Typed Guessing ---
 
-    fun proceedToRecordBackwards() {
-        stopAllAudio()
+    private fun startGuessTimer() {
+        timerJob?.cancel()
+        val startMs = System.currentTimeMillis()
         _uiState.update {
             it.copy(
-                recordedAudio = null,
-                recordError = null,
-                liveWaveBars = emptyList(),
-                recordingElapsedMs = 0L,
-                screen = GameScreen.RECORD_BACKWARDS
+                timerRunning = true,
+                timerStartedAtMs = startMs,
+                timerSecondsLeft = 30
             )
         }
-    }
-
-    fun toggleRecordBackwards() {
-        if (_uiState.value.isRecording) {
-            viewModelScope.launch {
-                val res = voiceRecorder.stopAndProcess(
-                    outputDir = audioDir,
-                    rawFileName = "player_slur_raw.wav",
-                    flippedFileName = "player_flipped_forward.wav"
-                )
-                res.fold(
-                    onSuccess = { rec ->
-                        soundEffects.playPop()
-                        _uiState.update {
-                            it.copy(
-                                recordedAudio = rec,
-                                recordError = null
-                            )
-                        }
-                    },
-                    onFailure = { err ->
-                        _uiState.update {
-                            it.copy(recordError = err.message ?: "Recording too short — try again!")
-                        }
-                    }
-                )
-            }
-        } else {
-            stopAllAudio()
-            _uiState.update {
-                it.copy(
-                    recordedAudio = null,
-                    recordError = null
-                )
-            }
-            val started = voiceRecorder.startRecording()
-            if (!started) {
-                _uiState.update {
-                    it.copy(recordError = "Microphone could not start. Check audio permission.")
+        timerJob = viewModelScope.launch {
+            var remaining = 30
+            while (isActive && remaining > 0) {
+                delay(1000L)
+                remaining -= 1
+                _uiState.update { it.copy(timerSecondsLeft = remaining) }
+                if (remaining in 1..5) {
+                    soundEffects.playCountdownTick(urgent = remaining <= 2)
                 }
             }
-        }
-    }
-
-    fun lockInRecordingForTeam() {
-        stopAllAudio()
-        _uiState.update {
-            it.copy(
-                guessAttempts = 0,
-                lastGuessFeedback = null,
-                liveTranscript = "",
-                lastRoundWon = false,
-                winningGuessText = "",
-                screen = GameScreen.TEAM_GUESS
-            )
-        }
-    }
-
-    // --- Team Guessing ---
-
-    fun toggleVoiceGuess() {
-        if (_uiState.value.isListeningForGuess) {
-            speechEngine.stopListening()
-            return
-        }
-        audioPlayer.stop()
-        _uiState.update { it.copy(lastGuessFeedback = null, liveTranscript = "") }
-
-        speechEngine.startListening(
-            onResults = { candidates ->
-                evaluateGuessCandidates(candidates)
-            },
-            onError = { message ->
-                _uiState.update { it.copy(lastGuessFeedback = message) }
+            if (isActive && _uiState.value.screen == GameScreen.TEAM_GUESS) {
+                resolveRound(won = false, timedOut = true)
             }
-        )
+        }
     }
 
     fun submitTypedGuess(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
-        evaluateGuessCandidates(listOf(clean))
-    }
-
-    private fun evaluateGuessCandidates(candidates: List<String>) {
         val state = _uiState.value
+
         if (!state.hasKnownPhraseText || state.secretPhrase.isBlank()) {
-            // No typed answer in Free-For-All voice mode: show what they said so host can judge!
             _uiState.update {
-                it.copy(
-                    liveTranscript = candidates.firstOrNull().orEmpty(),
-                    lastGuessFeedback = "Heard \"${candidates.firstOrNull().orEmpty()}\" — tap Got It or Missed below!"
-                )
+                it.copy(lastGuessFeedback = "Guessed \"$clean\" — use Got It or Nope below!")
             }
             return
         }
 
-        val match = PhraseMatcher.matchGuess(state.secretPhrase, candidates)
+        val match = PhraseMatcher.matchGuess(state.secretPhrase, listOf(clean))
         if (match.isMatch) {
-            resolveRound(won = true, guessText = match.bestCandidate)
+            resolveRound(won = true, timedOut = false)
         } else {
-            val nextAttempts = state.guessAttempts + 1
-            if (nextAttempts >= state.maxGuessAttempts) {
-                resolveRound(won = false, guessText = match.bestCandidate)
-            } else {
-                soundEffects.playFailBuzzer()
-                val remaining = state.maxGuessAttempts - nextAttempts
-                _uiState.update {
-                    it.copy(
-                        guessAttempts = nextAttempts,
-                        liveTranscript = match.bestCandidate,
-                        lastGuessFeedback = "Not quite! Heard \"${match.bestCandidate}\" ($remaining ${if (remaining == 1) "try" else "tries"} left)"
-                    )
-                }
+            soundEffects.playFailBuzzer()
+            _uiState.update {
+                it.copy(
+                    lastGuessFeedback = "Not \"$clean\" — keep guessing!",
+                    wrongGuessShakeTrigger = it.wrongGuessShakeTrigger + 1
+                )
             }
         }
     }
 
-    fun judgeRoundManually(won: Boolean) {
-        resolveRound(won = won, guessText = _uiState.value.liveTranscript)
+    fun giveUpRound() {
+        resolveRound(won = false, timedOut = false)
     }
 
-    private fun resolveRound(won: Boolean, guessText: String) {
-        stopAllAudio()
-        if (won) {
-            soundEffects.playSuccessFanfare()
-        } else {
-            soundEffects.playFailBuzzer()
-        }
+    fun judgeRoundManually(won: Boolean) {
+        resolveRound(won = won, timedOut = false)
+    }
+
+    private fun resolveRound(won: Boolean, timedOut: Boolean) {
+        val stateBefore = _uiState.value
+        val elapsedSec = if (won && stateBefore.timerStartedAtMs > 0L) {
+            ((System.currentTimeMillis() - stateBefore.timerStartedAtMs) / 1000f).coerceIn(0.4f, 30.0f)
+        } else null
+
+        stopAllAudioAndTimers()
+        if (won) soundEffects.playSuccessFanfare() else soundEffects.playFailBuzzer()
 
         _uiState.update { state ->
-            val updatedTeams = if (won && state.mode == GameMode.COMPETITIVE) {
+            val nextStreak = if (won) state.streakCount + 1 else 0
+            val nextBest = maxOf(state.bestStreak, nextStreak)
+            val nextCoopScore = if (won && state.mode == GameMode.ONE_ON_ONE_COOP) {
+                state.coopScore + 1
+            } else {
+                state.coopScore
+            }
+
+            val updatedTeams = if (won && (state.mode == GameMode.COMPETITIVE || state.mode == GameMode.ONE_ON_ONE_VS)) {
                 state.teams.mapIndexed { idx, team ->
                     if (idx == state.currentTeamIndex) team.copy(score = team.score + 1) else team
                 }
@@ -691,19 +796,43 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 state.teams
             }
 
-            val winner = if (state.mode == GameMode.COMPETITIVE && state.targetScore != null) {
-                updatedTeams.firstOrNull { it.score >= state.targetScore }
-            } else {
-                null
+            val winner = when {
+                state.targetScore == null -> null
+                state.mode == GameMode.ONE_ON_ONE_COOP && nextCoopScore >= state.targetScore ->
+                    Team(0, "${state.playerOneName} & ${state.playerTwoName}", Color(0xFF00F5D4), nextCoopScore)
+                (state.mode == GameMode.COMPETITIVE || state.mode == GameMode.ONE_ON_ONE_VS) ->
+                    updatedTeams.firstOrNull { it.score >= state.targetScore }
+                else -> null
             }
 
             state.copy(
                 teams = updatedTeams,
+                coopScore = nextCoopScore,
+                streakCount = nextStreak,
+                bestStreak = nextBest,
+                solveTimeSec = elapsedSec,
                 lastRoundWon = won,
-                winningGuessText = guessText,
+                timedOut = timedOut,
                 winnerTeam = winner,
-                screen = GameScreen.COMEDY_REPLAY
+                playbackSpeed = 1.0f,
+                screen = GameScreen.RESULT_SPLASH
             )
+        }
+
+        // Auto-settle from the giant 1.6s full-screen reveal splash into the Comedy Replay page
+        autoAdvanceJob?.cancel()
+        autoAdvanceJob = viewModelScope.launch {
+            delay(1650L)
+            if (_uiState.value.screen == GameScreen.RESULT_SPLASH) {
+                _uiState.update { it.copy(screen = GameScreen.COMEDY_REPLAY) }
+            }
+        }
+    }
+
+    fun skipResultSplashNow() {
+        autoAdvanceJob?.cancel()
+        if (_uiState.value.screen == GameScreen.RESULT_SPLASH) {
+            _uiState.update { it.copy(screen = GameScreen.COMEDY_REPLAY) }
         }
     }
 
@@ -717,16 +846,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         return Intent(Intent.ACTION_SEND).apply {
             type = "audio/wav"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(
-                Intent.EXTRA_TEXT,
-                "Listen to my backwards attempt in Nurrels! 😂"
-            )
+            putExtra(Intent.EXTRA_TEXT, "Listen to my backwards attempt in SLUR! 😂")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }
 
     fun nextTurn() {
-        stopAllAudio()
+        stopAllAudioAndTimers()
         val state = _uiState.value
 
         if (state.mode == GameMode.FREE_FOR_ALL) {
@@ -742,7 +868,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
         clearTurnAudioState()
         val nextIdx = (state.currentTeamIndex + 1) % state.teams.size
-        val nextRound = if (nextIdx == 0) state.roundNumber + 1 else state.roundNumber
+        val nextRound = if (state.mode == GameMode.ONE_ON_ONE_COOP) {
+            state.roundNumber + 1
+        } else if (nextIdx == 0) {
+            state.roundNumber + 1
+        } else {
+            state.roundNumber
+        }
 
         _uiState.update {
             it.copy(
@@ -757,15 +889,23 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun rematch() {
-        startCompetitiveMatch()
+        when (_uiState.value.mode) {
+            GameMode.ONE_ON_ONE_COOP, GameMode.ONE_ON_ONE_VS -> startOneOnOneMatch()
+            GameMode.COMPETITIVE -> startCompetitiveMatch()
+            GameMode.FREE_FOR_ALL -> openFreeForAllSetup()
+        }
     }
 
-    fun stopAllAudio() {
+    fun stopAllAudioAndTimers() {
+        timerJob?.cancel()
+        timerJob = null
+        autoAdvanceJob?.cancel()
+        autoAdvanceJob = null
         audioPlayer.stop()
-        speechEngine.stopListening()
         if (voiceRecorder.isRecording.value) {
             voiceRecorder.cancelRecording()
         }
+        _uiState.update { it.copy(timerRunning = false) }
     }
 
     private fun clearTurnAudioState() {
@@ -780,13 +920,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 recordingElapsedMs = 0L,
                 recordError = null,
                 synthError = null,
-                isSynthesizing = false
+                isSynthesizing = false,
+                isProcessingRecording = false,
+                activeVoiceLabel = ""
             )
         }
     }
 
     override fun onCleared() {
-        stopAllAudio()
+        stopAllAudioAndTimers()
         ttsManager.release()
         super.onCleared()
     }
