@@ -1,0 +1,156 @@
+package com.nurrels.game
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nurrels.game.ui.screens.AiPromptScreen
+import com.nurrels.game.ui.screens.ComedyReplayScreen
+import com.nurrels.game.ui.screens.CompetitiveSetupScreen
+import com.nurrels.game.ui.screens.DiceRollScreen
+import com.nurrels.game.ui.screens.FreeForAllSetupScreen
+import com.nurrels.game.ui.screens.HomeScreen
+import com.nurrels.game.ui.screens.RecordBackwardsScreen
+import com.nurrels.game.ui.screens.TeamGuessScreen
+import com.nurrels.game.ui.screens.TopicWheelScreen
+import com.nurrels.game.ui.screens.VictoryScreen
+import com.nurrels.game.ui.theme.NurrelsTheme
+import com.nurrels.game.viewmodel.GameScreen
+import com.nurrels.game.viewmodel.GameViewModel
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            NurrelsTheme {
+                NurrelsApp()
+            }
+        }
+    }
+}
+
+@Composable
+fun NurrelsApp(viewModel: GameViewModel = viewModel()) {
+    val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+
+    var pendingMicAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            pendingMicAction?.invoke()
+        } else {
+            Toast.makeText(
+                context,
+                "Microphone permission is needed to record and guess!",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        pendingMicAction = null
+    }
+
+    fun ensureMicPermission(action: () -> Unit) {
+        val granted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            action()
+        } else {
+            pendingMicAction = action
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    BackHandler(enabled = state.screen != GameScreen.HOME) {
+        viewModel.goHome()
+    }
+
+    AnimatedContent(
+        targetState = state.screen,
+        transitionSpec = {
+            (fadeIn() + slideInHorizontally { it / 6 }) togetherWith
+                (fadeOut() + slideOutHorizontally { -it / 6 })
+        },
+        label = "screenTransition"
+    ) { screen ->
+        when (screen) {
+            GameScreen.HOME -> HomeScreen(
+                onPlayCompetitive = { viewModel.openCompetitiveSetup() },
+                onPlayFreeForAll = { viewModel.openFreeForAllSetup() }
+            )
+
+            GameScreen.COMPETITIVE_SETUP -> CompetitiveSetupScreen(
+                state = state,
+                viewModel = viewModel
+            )
+
+            GameScreen.FREE_FOR_ALL_SETUP -> FreeForAllSetupScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+
+            GameScreen.TOPIC_WHEEL -> TopicWheelScreen(
+                state = state,
+                viewModel = viewModel
+            )
+
+            GameScreen.DICE_ROLL -> DiceRollScreen(
+                state = state,
+                viewModel = viewModel
+            )
+
+            GameScreen.AI_PROMPT -> AiPromptScreen(
+                state = state,
+                viewModel = viewModel
+            )
+
+            GameScreen.RECORD_BACKWARDS -> RecordBackwardsScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+
+            GameScreen.TEAM_GUESS -> TeamGuessScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+
+            GameScreen.COMEDY_REPLAY -> ComedyReplayScreen(
+                state = state,
+                viewModel = viewModel
+            )
+
+            GameScreen.VICTORY -> VictoryScreen(
+                state = state,
+                viewModel = viewModel
+            )
+        }
+    }
+}
