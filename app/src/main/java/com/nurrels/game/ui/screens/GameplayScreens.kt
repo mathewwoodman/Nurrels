@@ -1204,33 +1204,48 @@ fun ResultSplashScreen(
 
                 Spacer(Modifier.height(10.dp))
 
+                val isFreePlay = state.mode == GameMode.FREE_PLAY
+                val hasPhrase = state.secretPhrase.isNotBlank()
+                val kickerText = when {
+                    state.isPassTheBomb && state.bombWasDefused && state.bombPointsEarnedThisRound > 0 ->
+                        "🛡️ DEFUSED! (${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound})"
+                    state.isPassTheBomb && state.bombWasDefused ->
+                        "🛡️ BOMB DEFUSED! 0 PTS"
+                    state.isPassTheBomb ->
+                        "💣 BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}!"
+                    !hasPhrase && isFreePlay -> "FREE PLAY"
+                    !hasPhrase -> state.currentGuesserName.uppercase()
+                    isFreePlay && state.lastRoundWon -> "NAILED IT!"
+                    state.lastRoundWon -> "NAILED IT! +1"
+                    state.timedOut -> "TIME'S UP"
+                    else -> "MISSED"
+                }
+                val bigHeadline = when {
+                    hasPhrase -> state.secretPhrase.uppercase()
+                    state.isPassTheBomb && state.bombWasDefused -> "DEFUSED!"
+                    state.isPassTheBomb -> "BOOM!"
+                    state.lastRoundWon -> "NAILED IT!"
+                    state.timedOut -> "TIME'S UP!"
+                    else -> "MISSED!"
+                }
+
                 Text(
-                    text = when {
-                        state.isPassTheBomb && state.bombWasDefused && state.bombPointsEarnedThisRound > 0 ->
-                            "🛡️ DEFUSED! (${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound})"
-                        state.isPassTheBomb && state.bombWasDefused ->
-                            "🛡️ BOMB DEFUSED! 0 PTS"
-                        state.isPassTheBomb ->
-                            "💣 BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}!"
-                        state.lastRoundWon -> "NAILED IT! +1"
-                        state.timedOut -> "TIME'S UP"
-                        else -> "MISSED"
-                    },
+                    text = kickerText,
                     color = accent,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Black,
-                    letterSpacing = 1.5.sp,
+                    letterSpacing = 1.6.sp,
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
 
                 Text(
-                    text = state.secretPhrase.ifBlank { "DONE" }.uppercase(),
+                    text = bigHeadline,
                     color = Color.White,
                     fontSize = when {
-                        state.secretPhrase.length > 28 -> 34.sp
-                        state.secretPhrase.length > 16 -> 44.sp
+                        bigHeadline.length > 28 -> 34.sp
+                        bigHeadline.length > 16 -> 44.sp
                         else -> 54.sp
                     },
                     fontFamily = SlurDisplayFontFamily,
@@ -1357,18 +1372,33 @@ fun ComedyReplayScreen(
                             modifier = Modifier.size(124.dp)
                         )
 
+                        val hasPhrase = state.secretPhrase.isNotBlank()
+                        val replayKicker = when {
+                            state.isPassTheBomb && state.bombWasDefused && state.bombPointsEarnedThisRound > 0 ->
+                                "🛡️ DEFUSED BY ${state.bombDefuserName.uppercase()} • ${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound}"
+                            state.isPassTheBomb && state.bombWasDefused ->
+                                "🛡️ DEFUSED BY ${state.bombDefuserName.uppercase()} • 0 PTS"
+                            state.isPassTheBomb ->
+                                "💣 BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}"
+                            !hasPhrase && isFreePlay -> "FREE PLAY"
+                            !hasPhrase && state.lastRoundWon -> "${state.currentGuesserName.uppercase()} • +1"
+                            !hasPhrase -> state.currentGuesserName.uppercase()
+                            isFreePlay && state.lastRoundWon -> "CORRECT"
+                            state.lastRoundWon -> "CORRECT • +1"
+                            state.timedOut -> "TIME'S UP"
+                            else -> "MISSED"
+                        }
+                        val replayHeadline = when {
+                            hasPhrase -> state.secretPhrase.uppercase()
+                            state.isPassTheBomb && state.bombWasDefused -> "DEFUSED!"
+                            state.isPassTheBomb -> "BOOM!"
+                            state.lastRoundWon -> "NAILED IT!"
+                            state.timedOut -> "TIME'S UP!"
+                            else -> "MISSED!"
+                        }
+
                         Text(
-                            text = when {
-                                state.isPassTheBomb && state.bombWasDefused && state.bombPointsEarnedThisRound > 0 ->
-                                    "🛡️ DEFUSED BY ${state.bombDefuserName.uppercase()} • ${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound}"
-                                state.isPassTheBomb && state.bombWasDefused ->
-                                    "🛡️ DEFUSED BY ${state.bombDefuserName.uppercase()} • 0 PTS"
-                                state.isPassTheBomb ->
-                                    "💣 BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}"
-                                state.lastRoundWon -> "CORRECT • +1"
-                                state.timedOut -> "TIME'S UP"
-                                else -> "MISSED"
-                            },
+                            text = replayKicker,
                             color = resultColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
@@ -1376,23 +1406,21 @@ fun ComedyReplayScreen(
                             textAlign = TextAlign.Center
                         )
 
-                        if (state.secretPhrase.isNotBlank()) {
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = state.secretPhrase.uppercase(),
-                                color = Color.White,
-                                fontSize = when {
-                                    state.secretPhrase.length > 26 -> 26.sp
-                                    state.secretPhrase.length > 16 -> 34.sp
-                                    else -> 40.sp
-                                },
-                                fontFamily = SlurDisplayFontFamily,
-                                fontStyle = FontStyle.Italic,
-                                fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 44.sp
-                            )
-                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = replayHeadline,
+                            color = Color.White,
+                            fontSize = when {
+                                replayHeadline.length > 26 -> 26.sp
+                                replayHeadline.length > 16 -> 34.sp
+                                else -> 40.sp
+                            },
+                            fontFamily = SlurDisplayFontFamily,
+                            fontStyle = FontStyle.Italic,
+                            fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 44.sp
+                        )
 
                         if (state.solveTimeSec != null || state.streakCount >= 2) {
                             Spacer(Modifier.height(6.dp))

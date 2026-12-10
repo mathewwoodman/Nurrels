@@ -4720,6 +4720,8 @@
         }
       }
 
+      const hasPhrase = Boolean(state.phrase && state.phrase.trim());
+      const isFfa = state.mode === 'ffa';
       const stEl = document.getElementById('splash-status');
       if (state.lastBombStatus === 'boom') {
         stEl.textContent = `💣💥 BOOM! +${Math.max(1, state.bombPointsEarned)} FOR ${state.lastBombOwner.toUpperCase()}`;
@@ -4729,11 +4731,19 @@
           ? `🛡️ DEFUSED! (${state.lastBombOwner.toUpperCase()} +${state.bombPointsEarned})`
           : '🛡️ BOMB DEFUSED! (0 PTS)';
         stEl.style.color = 'var(--cyan)';
+      } else if (!hasPhrase) {
+        stEl.textContent = isFfa ? 'FREE PLAY' : guesserName().toUpperCase();
+        stEl.style.color = state.lastWon ? 'var(--lime)' : '#FF4D6D';
       } else {
-        stEl.textContent = state.lastWon ? 'NAILED IT! +1' : (timedOut ? 'TIME\'S UP' : 'MISSED');
+        stEl.textContent = state.lastWon ? (isFfa ? 'NAILED IT!' : 'NAILED IT! +1') : (timedOut ? 'TIME\'S UP' : 'MISSED');
         stEl.style.color = state.lastWon ? 'var(--lime)' : '#FF4D6D';
       }
-      document.getElementById('splash-giant-answer').textContent = (state.phrase || 'DONE').toUpperCase();
+      const splashHeadline = hasPhrase
+        ? state.phrase.trim().toUpperCase()
+        : (state.lastBombStatus === 'boom' ? 'BOOM!'
+          : (state.lastBombStatus === 'defused' ? 'DEFUSED!'
+            : (state.lastWon ? 'NAILED IT!' : (timedOut ? "TIME'S UP!" : 'MISSED!'))));
+      document.getElementById('splash-giant-answer').textContent = splashHeadline;
 
       let badges = '';
       if (elapsed) badges += `<span class="tag" style="background:rgba(0,245,212,0.22);color:var(--cyan);border:1.5px solid var(--cyan);font-size:14px;">⚡ ${elapsed.toFixed(1)}s</span>`;
@@ -4754,6 +4764,8 @@
     function openReplayScreen() {
       const hero = document.getElementById('replay-hero');
       hero.classList.toggle('miss', !state.lastWon);
+      const hasPhrase = Boolean(state.phrase && state.phrase.trim());
+      const isFfa = state.mode === 'ffa';
       const st = document.getElementById('replay-status');
       if (state.lastBombStatus === 'boom') {
         st.textContent = `💣 BOOM • +${Math.max(1, state.bombPointsEarned)} FOR ${state.lastBombOwner.toUpperCase()}`;
@@ -4763,11 +4775,19 @@
           ? `🛡️ DEFUSED BY ${state.bombDefuserName.toUpperCase()} • ${state.lastBombOwner.toUpperCase()} +${state.bombPointsEarned}`
           : `🛡️ DEFUSED BY ${state.bombDefuserName.toUpperCase()} • 0 PTS`;
         st.style.color = 'var(--cyan)';
+      } else if (!hasPhrase) {
+        st.textContent = isFfa ? 'FREE PLAY' : (state.lastWon ? `${guesserName().toUpperCase()} • +1` : guesserName().toUpperCase());
+        st.style.color = state.lastWon ? 'var(--lime)' : '#FF4D6D';
       } else {
-        st.textContent = state.lastWon ? 'CORRECT • +1' : (state.timedOut ? 'TIME\'S UP' : 'MISSED');
+        st.textContent = state.lastWon ? (isFfa ? 'CORRECT' : 'CORRECT • +1') : (state.timedOut ? 'TIME\'S UP' : 'MISSED');
         st.style.color = state.lastWon ? 'var(--lime)' : '#FF4D6D';
       }
-      document.getElementById('replay-answer').textContent = (state.phrase || 'DONE').toUpperCase();
+      const replayHeadline = hasPhrase
+        ? state.phrase.trim().toUpperCase()
+        : (state.lastBombStatus === 'boom' ? 'BOOM!'
+          : (state.lastBombStatus === 'defused' ? 'DEFUSED!'
+            : (state.lastWon ? 'NAILED IT!' : (state.timedOut ? "TIME'S UP!" : 'MISSED!'))));
+      document.getElementById('replay-answer').textContent = replayHeadline;
 
       let meta = '';
       if (state.solveTimeSec) meta += `<span style="color:var(--cyan);">⚡ ${state.solveTimeSec.toFixed(1)}s</span>`;
