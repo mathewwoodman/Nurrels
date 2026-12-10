@@ -272,6 +272,38 @@ fun ScoreboardBar(
                 }
             }
 
+            GameMode.SOLO -> {
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+                    color = NurrelsColors.Surface,
+                    border = BorderStroke(1.5.dp, NurrelsColors.Gold.copy(alpha = 0.7f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        val roundText = if (coopTotalRounds != null) "R$roundNumber/$coopTotalRounds" else "R$roundNumber"
+                        Text(
+                            text = "SOLO $roundText  •  $coopScore PTS",
+                            color = NurrelsColors.Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 0.8.sp
+                        )
+                        if (streakCount >= 2) {
+                            Text(
+                                text = "🔥 $streakCount",
+                                color = NurrelsColors.Cyan,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
+                    }
+                }
+            }
+
             GameMode.COOP -> {
                 Surface(
                     modifier = Modifier.weight(1f),
@@ -330,7 +362,7 @@ fun ScoreboardBar(
         if (trailingContent != null) {
             Spacer(Modifier.width(8.dp))
             trailingContent()
-        } else if (streakCount >= 2 && mode != GameMode.COOP) {
+        } else if (streakCount >= 2 && mode != GameMode.COOP && mode != GameMode.SOLO) {
             Spacer(Modifier.width(8.dp))
             Surface(
                 shape = RoundedCornerShape(12.dp),

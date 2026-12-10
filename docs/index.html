@@ -1058,16 +1058,16 @@
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
               <div class="mode-title">Co-op</div>
-              <div class="mode-desc" style="color:var(--gold);">Up to 20 rounds • Hide &amp; guess together</div>
+              <div class="mode-desc" style="color:var(--gold);">Work together. Beat the high score. Try not to laugh.</div>
             </div>
           </div>
 
-          <div class="mode-banner" style="height:102px;border-color:rgba(0,245,212,0.55);" onclick="openBattleSetup()">
+          <div class="mode-banner" style="height:102px;border-color:rgba(0,245,212,0.55);" onclick="openBattleHub()">
             <img src="icons/mode_teams.jpg" alt="" class="mode-banner-bg" />
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
               <div class="mode-title">Battle</div>
-              <div class="mode-desc" style="color:var(--cyan);">1v1 or Teams • Traditional &amp; Pass the Bomb</div>
+              <div class="mode-desc" style="color:var(--cyan);">Solo glory, 1v1 duels, or team chaos</div>
             </div>
           </div>
 
@@ -1076,7 +1076,7 @@
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
               <div class="mode-title">Free Play</div>
-              <div class="mode-desc" style="color:var(--magenta);">Say or type anything</div>
+              <div class="mode-desc" style="color:var(--magenta);">No rules, no scores — pure backwards gibberish</div>
             </div>
           </div>
         </div>
@@ -1087,7 +1087,10 @@
     <section id="screen-coop-setup" class="screen">
       <div class="topbar">
         <button class="icon-btn" onclick="goHome()">←</button>
-        <div style="font-size:24px;font-weight:900;">Co-op</div>
+        <div>
+          <div style="font-size:24px;font-weight:900;line-height:1.1;">Co-op</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">One squad, hidden phrases. Chase a high score together.</div>
+        </div>
       </div>
       <div class="scroll-body">
         <div id="coop-best-card" class="card" style="display:none;border-color:rgba(255,209,102,0.55);background:rgba(255,209,102,0.10);">
@@ -1115,67 +1118,169 @@
           <div class="chip" data-r="20" onclick="setCoopRounds(20)">20</div>
           <div class="chip" data-r="0" onclick="setCoopRounds(null)">♾️ ∞</div>
         </div>
-
-        <div class="card" style="border-color:rgba(255,209,102,0.35);background:rgba(255,209,102,0.06);">
-          <div style="font-size:13px;font-weight:800;color:var(--text);line-height:1.45;">
-            🙈 <strong>Blind Group Mode</strong><br>
-            The written answer stays hidden for everyone. One player copies the AI reverse voice, then everyone tries to crack it together!
-          </div>
-        </div>
       </div>
       <div style="padding:12px 18px 16px;">
         <button class="btn btn-gold" onclick="startCoopMatch()">PLAY</button>
       </div>
     </section>
 
-    <!-- 2B. BATTLE SETUP (1V1 OR TEAMS + TRADITIONAL OR PASS THE BOMB) -->
-    <section id="screen-battle-setup" class="screen">
+    <!-- 2B-0. BATTLE HUB (SOLO / 1V1 / TEAMS VISUAL ART TILES) -->
+    <section id="screen-battle-hub" class="screen">
       <div class="topbar">
         <button class="icon-btn" onclick="goHome()">←</button>
-        <div style="font-size:24px;font-weight:900;">Battle</div>
+        <div>
+          <div style="font-size:24px;font-weight:900;line-height:1.1;">Battle</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">Pick your arena</div>
+        </div>
+      </div>
+      <div class="scroll-body" style="gap:14px;padding-top:14px;">
+        <div class="mode-banner" style="height:126px;border-color:rgba(255,209,102,0.55);" onclick="openSoloSetup()">
+          <img src="icons/mode_solo.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">Solo</div>
+            <div class="mode-desc" style="color:var(--gold);">Just you, your dignity, and a high score.</div>
+          </div>
+        </div>
+
+        <div class="mode-banner" style="height:126px;border-color:rgba(0,245,212,0.55);" onclick="selectBattlePlayers(true)">
+          <img src="icons/mode_1v1.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">1v1</div>
+            <div class="mode-desc" style="color:var(--cyan);">Two players. One phone. Zero mercy.</div>
+          </div>
+        </div>
+
+        <div class="mode-banner" style="height:126px;border-color:rgba(255,60,172,0.55);" onclick="selectBattlePlayers(false)">
+          <img src="icons/mode_teams.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">Teams</div>
+            <div class="mode-desc" style="color:var(--magenta);">2–4 squads. Maximum chaos.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B-1. SOLO SETUP (1-20 ROUNDS OR ENDLESS) -->
+    <section id="screen-solo-setup" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openBattleHub()">←</button>
+        <div>
+          <div style="font-size:24px;font-weight:900;line-height:1.1;">Solo</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">Just you, your dignity, and a personal best.</div>
+        </div>
       </div>
       <div class="scroll-body">
-        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">PLAYERS</div>
-        <div class="chip-row">
-          <div id="battle-chip-1v1" class="chip selected" onclick="setBattleOneOnOne(true)">
-            ⚔️ 1v1
-            <small>2 players</small>
+        <div id="solo-best-card" class="card" style="display:none;border-color:rgba(255,209,102,0.55);background:rgba(255,209,102,0.10);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1.2px;">🏆 SOLO HIGH SCORE</span>
+            <span id="solo-best-streak-pill" style="font-size:12px;font-weight:900;color:var(--gold);"></span>
           </div>
-          <div id="battle-chip-teams" class="chip" onclick="setBattleOneOnOne(false)">
-            👥 Teams
-            <small>2–4 squads</small>
+          <div id="solo-best-score-val" style="font-size:24px;font-weight:900;margin-top:4px;color:#fff;">0 pts</div>
+        </div>
+
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">ROUNDS</div>
+        <div class="stepper-row">
+          <button class="stepper-btn" onclick="stepSoloRounds(-1)">−</button>
+          <div style="text-align:center;">
+            <div id="solo-rounds-val" style="font-size:30px;font-weight:900;color:var(--gold);">10</div>
+            <div id="solo-rounds-sub" style="font-size:11px;font-weight:800;color:var(--sub);">ROUNDS (MAX 20)</div>
+          </div>
+          <button class="stepper-btn" onclick="stepSoloRounds(1)">+</button>
+        </div>
+
+        <div class="chip-row" id="solo-rounds-chips">
+          <div class="chip" data-r="5" onclick="setSoloRounds(5)">5</div>
+          <div class="chip selected" data-r="10" onclick="setSoloRounds(10)">10</div>
+          <div class="chip" data-r="15" onclick="setSoloRounds(15)">15</div>
+          <div class="chip" data-r="20" onclick="setSoloRounds(20)">20</div>
+          <div class="chip" data-r="0" onclick="setSoloRounds(null)">♾️ ∞</div>
+        </div>
+      </div>
+      <div style="padding:12px 18px 16px;">
+        <button class="btn btn-gold" onclick="startSoloMatch()">PLAY</button>
+      </div>
+    </section>
+
+    <!-- 2B-2. PHRASE SOURCE SUB-MENU (MIXTAPE vs FREESTYLE) -->
+    <section id="screen-battle-source" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openBattleHub()">←</button>
+        <div>
+          <div id="source-title" style="font-size:24px;font-weight:900;line-height:1.1;">1v1</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">Where do the phrases come from?</div>
+        </div>
+      </div>
+      <div class="scroll-body" style="gap:16px;padding-top:16px;">
+        <div class="mode-banner" style="height:146px;border-color:rgba(0,245,212,0.55);" onclick="selectBattleSource('mixtape')">
+          <img src="icons/mode_mixtape.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">Mixtape</div>
+            <div class="mode-desc" style="color:var(--cyan);">Spin our categories, roll 1–4 words, mimic the hidden tape.</div>
           </div>
         </div>
 
-        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">RULESET</div>
-        <div class="chip-row">
-          <div id="battle-chip-trad" class="chip selected" onclick="setBattleRule('traditional')">
-            🎯 Traditional
-            <small>Standard rounds</small>
+        <div class="mode-banner" style="height:146px;border-color:rgba(255,60,172,0.55);" onclick="selectBattleSource('freestyle')">
+          <img src="icons/mode_freestyle.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">Freestyle</div>
+            <div id="freestyle-source-desc" class="mode-desc" style="color:var(--magenta);">Record any phrase you want. Make them suffer.</div>
           </div>
-          <div id="battle-chip-bomb" class="chip" onclick="setBattleRule('bomb')">
-            💣 Pass the Bomb
-            <small>Trick opponents</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B-3. SCORING SUB-MENU (TRADITIONAL vs PASS THE BOMB) -->
+    <section id="screen-battle-scoring" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="showScreen('battle-source')">←</button>
+        <div>
+          <div id="scoring-title" style="font-size:24px;font-weight:900;line-height:1.1;">Teams • Mixtape</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">Pick how you score</div>
+        </div>
+      </div>
+      <div class="scroll-body" style="gap:16px;padding-top:16px;">
+        <div class="mode-banner" style="height:150px;border-color:rgba(0,245,212,0.55);" onclick="selectBattleScoring('traditional')">
+          <img src="icons/mode_traditional.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">Traditional</div>
+            <div id="traditional-score-desc" class="mode-desc" style="color:var(--cyan);">Mimic the hidden tape. Your squad races the clock for +1.</div>
           </div>
         </div>
 
-        <div id="battle-rule-hint" class="card" style="padding:12px 14px;border-color:rgba(0,245,212,0.3);background:rgba(0,245,212,0.06);font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.4;"></div>
-
-        <div id="battle-hide-card" class="check-card" style="display:none;" onclick="toggleHideAnswerInTeams()">
-          <div id="battle-hide-box" class="check-box"></div>
-          <div style="flex:1;">
-            <div style="font-size:14px;font-weight:900;color:#fff;">🙈 Hide Answer from Speaker</div>
-            <div style="font-size:11.5px;font-weight:700;color:var(--sub);">Blind mode like 1v1 — mimic from audio only</div>
+        <div class="mode-banner" style="height:150px;border-color:rgba(255,209,102,0.55);" onclick="selectBattleScoring('bomb')">
+          <img src="icons/mode_bomb.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">Pass the Bomb</div>
+            <div class="mode-desc" style="color:var(--gold);">Pass the reverse clip to rivals. +1 per team that fails — ends the second someone cracks it!</div>
           </div>
         </div>
+      </div>
+    </section>
 
+    <!-- 2B-4. CLEAN BATTLE LINEUP & TARGET (ROSTER + TARGET ONLY!) -->
+    <section id="screen-battle-setup" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="backFromBattleSetup()">←</button>
+        <div>
+          <div style="font-size:24px;font-weight:900;line-height:1.1;">Lineup</div>
+          <div id="battle-setup-kicker" style="font-size:12px;font-weight:800;color:var(--cyan);letter-spacing:0.6px;">1V1 • MIXTAPE • TRADITIONAL</div>
+        </div>
+      </div>
+      <div class="scroll-body">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
           <span id="battle-names-label" style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">PLAYERS (2)</span>
           <button id="battle-add-team-btn" class="speed-pill active" style="display:none;" onclick="addBattleParticipant()">+ Add Team</button>
         </div>
         <div id="battle-players-list" style="display:flex;flex-direction:column;gap:10px;"></div>
 
-        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;margin-top:4px;">TARGET</div>
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;margin-top:8px;">TARGET</div>
         <div class="chip-row" id="target-battle">
           <div class="chip selected" data-val="3" onclick="setTargetScore(3)">🏆 First to 3</div>
           <div class="chip" data-val="5" onclick="setTargetScore(5)">🏆 First to 5</div>
@@ -1187,36 +1292,22 @@
       </div>
     </section>
 
-    <!-- 2D. PASS THE BOMB COMPOSE (SPEAK OR TYPE + OPTIONAL ANSWER) -->
+    <!-- 2D. FREESTYLE COMPOSE (VOICE ONLY — ZERO SECRET ANSWER BOX!) -->
     <section id="screen-bomb-compose" class="screen">
       <div id="bomb-record-aura" class="record-pulse-aura"></div>
       <div id="topbar-bomb-compose" class="topbar" style="position:relative;z-index:2;"></div>
       <div class="scroll-body" style="justify-content:space-between;position:relative;z-index:2;">
         <div style="text-align:center;">
-          <span id="bomb-setter-tag" class="tag" style="background:rgba(255,60,172,0.18);color:var(--magenta);border:1.5px solid var(--magenta);">💣 SET THE BOMB</span>
-        </div>
-        <div class="chip-row">
-          <div id="bomb-tab-voice" class="chip selected" onclick="setBombInput('voice')">🎤 Speak</div>
-          <div id="bomb-tab-type" class="chip" onclick="setBombInput('type')">⌨️ Type</div>
+          <span id="bomb-setter-tag" class="tag" style="background:rgba(255,60,172,0.18);color:var(--gold);border:1.5px solid var(--gold);">💣 SET THE BOMB</span>
         </div>
 
-        <div id="bomb-voice-box" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 0;">
+        <div id="bomb-voice-box" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px 0;">
           <div id="bomb-live-wave" class="wave-bars" style="opacity:0;max-width:300px;height:44px;"></div>
-          <div class="cassette-center-wrap">
+          <div class="cassette-center-wrap" style="width:262px;height:262px;">
             <div id="bomb-record-spool" class="cassette-reel-sprite record-spool"></div>
             <div id="bomb-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
-          <div id="bomb-rec-status" style="font-size:14px;font-weight:900;letter-spacing:1.4px;color:#fff;text-align:center;">HOLD TO RECORD PHRASE</div>
-          <div class="input-row" style="width:100%;margin-top:8px;">
-            <input id="bomb-voice-label" type="text" placeholder="Secret answer (optional)" />
-          </div>
-        </div>
-
-        <div id="bomb-type-box" style="display:none;flex:1;flex-direction:column;justify-content:center;gap:14px;">
-          <div class="input-row" style="border-color:rgba(255,60,172,0.55);padding:14px 16px;">
-            <input id="bomb-typed-phrase" type="text" placeholder="Enter your bomb phrase..." />
-          </div>
-          <button id="bomb-gen-btn" class="btn btn-magenta" onclick="startBombTyped()">SET THE BOMB</button>
+          <div id="bomb-rec-status" style="font-size:14px;font-weight:900;letter-spacing:1.4px;color:#fff;text-align:center;">HOLD TO RECORD</div>
         </div>
 
         <div id="bomb-err" style="color:var(--gold);font-size:13px;font-weight:800;text-align:center;min-height:18px;"></div>
@@ -1240,7 +1331,7 @@
       </div>
     </section>
 
-    <!-- 2C. FREE PLAY SETUP (UNIFIED HOLD-TO-RECORD + CENTERED REVERSE CASSETTE REEL) -->
+    <!-- 2C. FREE PLAY SETUP (NO SECRET ANSWER BOX!) -->
     <section id="screen-ffa-setup" class="screen">
       <div id="ffa-record-aura" class="record-pulse-aura"></div>
       <div class="topbar" style="position:relative;z-index:2;">
@@ -1253,16 +1344,13 @@
           <div id="ffa-tab-type" class="chip" onclick="setFfaInput('type')">⌨️ Type</div>
         </div>
 
-        <div id="ffa-voice-box" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 0;">
+        <div id="ffa-voice-box" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px 0;">
           <div id="ffa-live-wave" class="wave-bars" style="opacity:0;max-width:300px;height:44px;"></div>
           <div class="cassette-center-wrap" style="width:262px;height:262px;">
             <div id="ffa-record-spool" class="cassette-reel-sprite record-spool"></div>
             <div id="ffa-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
           <div id="ffa-rec-status" style="font-size:14px;font-weight:900;letter-spacing:1.4px;color:#fff;text-align:center;">HOLD TO RECORD</div>
-          <div class="input-row" style="width:100%;margin-top:8px;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16);">
-            <input id="ffa-voice-label" type="text" placeholder="Answer (optional)" />
-          </div>
         </div>
 
         <div id="ffa-type-box" style="display:none;flex:1;flex-direction:column;justify-content:center;gap:14px;">
@@ -1317,10 +1405,8 @@
         <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
           <button id="ios-shake-btn" class="btn btn-ghost" style="display:none;color:var(--cyan);font-weight:900;" onclick="requestIosMotionPermission()">Enable Shake</button>
           <button id="roll-dice-btn" class="btn btn-cyan" onclick="vibe(18);triggerDiceRoll()">ROLL</button>
-          <div id="hide-screen-gate" class="hide-screen-btn" style="display:none;" onclick="openPromptAndRecord()">
-            <div class="hide-screen-title">🙈 HIDE SCREEN</div>
-            <div id="hide-screen-sub" class="hide-screen-sub">TAP TO REVEAL</div>
-          </div>
+          <button id="hide-screen-gate" class="btn btn-cyan" style="display:none;height:62px;" onclick="proceedFromDice()">START</button>
+          <span id="hide-screen-sub" style="display:none;"></span>
         </div>
       </div>
     </section>
@@ -1334,8 +1420,10 @@
       </div>
       <div class="space-body" style="gap:10px;position:relative;z-index:2;">
         <div id="prompt-hero-card" style="width:100%;padding:16px 12px;text-align:center;border-radius:32px;background:radial-gradient(circle at center,rgba(0,245,212,0.22),transparent 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <span id="prompt-bomb-kicker" style="display:none;font-size:13px;font-weight:900;letter-spacing:1.6px;color:var(--gold);">💣 MIMIC THE BOMB</span>
           <span id="prompt-cat-pill" style="font-size:14px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);">⚽ SPORTS TEAMS</span>
-          <div id="secret-phrase-text" style="font-size:40px;font-weight:900;line-height:1.12;color:#fff;">Aston Villa</div>
+          <div id="secret-phrase-text" style="display:none;font-size:40px;font-weight:900;line-height:1.12;color:#fff;"></div>
+          <div id="prompt-blind-dots" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;"></div>
         </div>
 
         <div id="prompt-rev-card" class="audio-card" onclick="togglePlayPromptReverse()">
@@ -1391,9 +1479,10 @@
           <div id="guess-feedback" style="font-size:14px;font-weight:800;color:var(--coral);min-height:18px;"></div>
         </div>
 
+        <div id="ffa-judge-hint" style="display:none;font-size:14px;font-weight:800;color:var(--sub);text-align:center;">Shout your guess aloud!</div>
         <div id="ffa-manual-judge" class="chip-row" style="display:none;">
-          <div class="chip" style="border-color:var(--lime);color:var(--lime);background:rgba(74,222,128,0.18);" onclick="resolveRound(true, false)">✓ GOT IT</div>
-          <div class="chip" style="border-color:var(--coral);color:var(--coral);background:rgba(255,93,115,0.16);" onclick="resolveRound(false, false)">✕ NOPE</div>
+          <div class="chip" style="border-color:var(--lime);color:var(--lime);background:rgba(74,222,128,0.18);padding:16px 10px;font-size:15px;" onclick="resolveRound(true, false)">✓ GOT IT</div>
+          <div class="chip" style="border-color:var(--coral);color:var(--coral);background:rgba(255,93,115,0.16);padding:16px 10px;font-size:15px;" onclick="resolveRound(false, false)">✕ NOPE</div>
         </div>
 
         <button id="give-up-btn" class="btn btn-ghost" style="color:rgba(255,255,255,0.65);" onclick="resolveRound(false, false)">Give up</button>
@@ -1501,9 +1590,9 @@
     <div class="modal-card">
       <h3 style="font-size:20px;font-weight:900;">How to Play</h3>
       <p style="font-size:13px;color:var(--sub);line-height:1.5;">
-        <strong>Co-op:</strong> Hidden answer, up to 20 rounds. One speaker mimics the AI reverse, everyone guesses together.<br><br>
-        <strong>Battle (1v1 &amp; Teams):</strong> Play <strong>Traditional</strong> (1v1 stays blind; Teams has optional blind toggle) or <strong>Pass the Bomb</strong> — set your own custom reverse trap; score +1 if every opponent misses!<br><br>
-        <strong>Free Play:</strong> Open backwards audio sandbox with no scores or timers.
+        <strong>Co-op:</strong> Hidden answers, up to 20 rounds. Copy the reverse tape and crack it together.<br><br>
+        <strong>Battle (Solo, 1v1 &amp; Teams):</strong> Pick <strong>Mixtape</strong> (our categories) or <strong>Freestyle</strong> (record your own), then play <strong>Traditional</strong> or <strong>Pass the Bomb</strong> (+1 for every rival that fails — stops the second someone cracks it!).<br><br>
+        <strong>Free Play:</strong> Zero rules, zero scores — say or type anything and laugh at the rewind.
       </p>
       <button class="btn btn-cyan" style="height:46px;" onclick="openModal(false)">GOT IT</button>
     </div>
@@ -2202,17 +2291,24 @@
       };
     }
 
-    // ==================== v2.7.0 CO-OP, BATTLE, PASS THE BOMB & ROUND RECAP ====================
+    // ==================== v2.8.0 SOLO, CO-OP, BATTLE SUB-MENUS & PASS THE BOMB ====================
     const COOP_BEST_SCORE_KEY = 'slur_coop_best_score';
     const COOP_BEST_STREAK_KEY = 'slur_coop_best_streak';
+    const SOLO_BEST_SCORE_KEY = 'slur_solo_best_score';
+    const SOLO_BEST_STREAK_KEY = 'slur_solo_best_streak';
     Object.assign(state, {
+      soloRounds: 10,
+      soloBestScore: Number(localStorage.getItem(SOLO_BEST_SCORE_KEY) || 0),
+      soloBestStreak: Number(localStorage.getItem(SOLO_BEST_STREAK_KEY) || 0),
+      isNewSoloBest: false,
       coopRounds: 10,
       battleOneOnOne: true,
+      phraseSource: 'mixtape',
       battleRule: 'traditional',
-      hideAnswerInTeams: false,
-      bombInput: 'voice',
       bombSetterIdx: 0,
       bombPassFailedCount: 0,
+      bombPointsEarned: 0,
+      bombDefuserName: '',
       activeGuessTeamIdx: 0,
       passReason: 'next_player',
       roundHistory: [],
@@ -2221,70 +2317,61 @@
       isNewCoopBest: false
     });
 
+    function isPassTheBomb() {
+      return (state.mode === 'battle_1v1' || state.mode === 'battle_teams') && state.battleRule === 'bomb';
+    }
+    function isFreestyleBattle() {
+      return (state.mode === 'battle_1v1' || state.mode === 'battle_teams') && state.phraseSource === 'freestyle';
+    }
     function shouldHideAnswer() {
-      if (state.mode === 'coop') return true;
-      if (state.mode === 'battle_1v1' && state.battleRule === 'traditional') return true;
-      if (state.mode === 'battle_teams' && state.battleRule === 'traditional' && state.hideAnswerInTeams) return true;
-      return false;
+      return true;
     }
 
     function syncBlindDiceButton() {
-      const sec = document.getElementById('screen-dice');
-      if (!sec) return;
-      sec.querySelectorAll('button').forEach((b) => {
-        const oc = b.getAttribute('onclick') || '';
-        const tx = (b.textContent || '').trim();
-        if (oc.includes('openPromptAndRecord') || tx.includes('HIDE SCREEN') || tx === 'START') {
-          b.innerHTML = shouldHideAnswer() ? 'START' : '🙈 HIDE SCREEN';
-        }
-      });
+      const gate = document.getElementById('hide-screen-gate');
+      if (!gate) return;
+      gate.textContent = isPassTheBomb() ? '💣 PASS THE BOMB' : 'START';
     }
 
-    (function observeBlindDiceButton() {
-      const sec = document.getElementById('screen-dice');
-      if (!sec || typeof MutationObserver === 'undefined') return;
-      const obs = new MutationObserver(() => {
-        if (state.screen === 'dice' && shouldHideAnswer()) {
-          sec.querySelectorAll('button').forEach((b) => {
-            if ((b.textContent || '').includes('HIDE SCREEN')) {
-              b.textContent = 'START';
-            }
-          });
-        }
-      });
-      obs.observe(sec, { childList: true, subtree: true, characterData: true });
-    })();
+    function proceedFromDice() {
+      ensureAudioCtx();
+      vibe(18);
+      if (isPassTheBomb()) {
+        state.bombSetterIdx = state.currentTeamIdx;
+        state.bombPassFailedCount = 0;
+        state.bombPointsEarned = 0;
+        state.bombDefuserName = '';
+        state.activeGuessTeamIdx = (state.bombSetterIdx + 1) % state.teams.length;
+        openPassDevice('bomb_to_opponent');
+      } else {
+        openPromptAndRecord();
+      }
+    }
 
     function applyBlindPromptUi() {
-      const hero = document.getElementById('prompt-hero-card');
-      if (!hero) return;
-      const hidden = shouldHideAnswer();
-      let blindDots = document.getElementById('prompt-blind-dots');
+      const secretEl = document.getElementById('secret-phrase-text');
+      if (secretEl) secretEl.style.display = 'none';
+      const kicker = document.getElementById('prompt-bomb-kicker');
+      if (kicker) {
+        if (isPassTheBomb()) {
+          kicker.style.display = 'block';
+          kicker.textContent = `💣 ${guesserName().toUpperCase()} — MIMIC THE BOMB`;
+        } else {
+          kicker.style.display = 'none';
+        }
+      }
+      const dotsEl = document.getElementById('prompt-blind-dots');
+      if (!dotsEl) return;
       const phrase = (state.phrase || '').trim();
-      const children = Array.from(hero.children);
-      children.forEach((el) => {
-        if (el.id === 'prompt-cat-pill' || el.id === 'prompt-blind-dots') return;
-        const txt = (el.textContent || '').trim();
-        const isPhraseEl = el.id === 'prompt-word-text' || el.id === 'prompt-phrase' || (phrase && txt.toLowerCase() === phrase.toLowerCase());
-        if (isPhraseEl) {
-          el.style.display = hidden ? 'none' : '';
-        }
-      });
-      if (hidden && phrase) {
-        if (!blindDots) {
-          blindDots = document.createElement('div');
-          blindDots.id = 'prompt-blind-dots';
-          blindDots.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;';
-          hero.appendChild(blindDots);
-        }
-        const words = phrase.split(/\s+/);
-        blindDots.style.display = 'flex';
-        blindDots.innerHTML = `
-          <div style="font-size:26px;font-weight:900;letter-spacing:1px;color:#fff;">🙈 LISTEN &amp; MIMIC</div>
+      const words = phrase ? phrase.split(/\s+/) : [];
+      if (words.length > 0) {
+        const wcLabel = words.length === 1 ? '1 WORD' : `${words.length} WORDS`;
+        dotsEl.innerHTML = `
+          <div style="font-size:32px;font-weight:900;letter-spacing:0.6px;color:#fff;">${wcLabel}</div>
           <div class="slots-wrap" style="margin:0;">${words.map((w) => `<div class="slot-pill">${'●'.repeat(Math.max(3, Math.min(9, w.length)))}</div>`).join('')}</div>
         `;
-      } else if (blindDots) {
-        blindDots.style.display = 'none';
+      } else {
+        dotsEl.innerHTML = `<div style="font-size:28px;font-weight:900;letter-spacing:0.8px;color:#fff;">LISTEN &amp; MIMIC</div>`;
       }
     }
 
@@ -2403,6 +2490,7 @@
     }
 
     function speakerName() {
+      if (state.mode === 'solo') return 'You';
       if (state.mode === 'coop') return 'Speaker';
       if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') {
         if (state.battleRule === 'bomb') return state.teams[state.bombSetterIdx]?.name || 'Setter';
@@ -2411,6 +2499,7 @@
       return 'Speaker';
     }
     function guesserName() {
+      if (state.mode === 'solo') return 'Your';
       if (state.mode === 'coop') return 'Everyone';
       if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') {
         if (state.battleRule === 'bomb') return state.teams[state.activeGuessTeamIdx]?.name || 'Opponents';
@@ -2422,15 +2511,15 @@
     function buildTopbarHtml(isGuess = false) {
       let mid = '';
       if (isGuess) {
-        if (state.mode !== 'ffa' && state.battleRule === 'bomb') {
-          mid = `<div style="flex:1;text-align:center;font-size:13px;font-weight:900;letter-spacing:1.6px;color:var(--magenta);">💣 PASS THE BOMB</div>`;
+        if (isPassTheBomb()) {
+          mid = `<div style="flex:1;text-align:center;font-size:13px;font-weight:900;letter-spacing:1.6px;color:var(--gold);">💣 DEFUSE THE BOMB</div>`;
         } else if (state.category) {
           mid = `<div style="flex:1;text-align:center;font-size:13px;font-weight:900;letter-spacing:1.6px;color:${state.category.accent};">${state.category.emoji} ${state.category.name.toUpperCase()}</div>`;
         } else {
           mid = `<div style="flex:1;"></div>`;
         }
       } else if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') {
-        const activeIdx = (state.battleRule === 'bomb' && (state.screen === 'pass' || state.screen === 'guess'))
+        const activeIdx = (state.battleRule === 'bomb' && (state.screen === 'pass' || state.screen === 'guess' || state.screen === 'prompt'))
           ? state.activeGuessTeamIdx
           : state.currentTeamIdx;
         mid = '<div class="scores-row">' + state.teams.map((t, i) => `
@@ -2439,10 +2528,16 @@
             <span class="pts" style="color:${t.color};">${state.targetScore ? `${t.score}/${state.targetScore}` : t.score}</span>
           </div>
         `).join('') + '</div>';
+      } else if (state.mode === 'solo') {
+        const rText = state.soloRounds ? `R${state.round}/${state.soloRounds}` : `R${state.round}`;
+        mid = `<div class="score-pill active" style="border-color:var(--gold);background:rgba(255,209,102,0.12);">
+          <span class="name" style="color:var(--gold);">SOLO • ${rText}</span>
+          <span class="pts" style="color:#fff;">${state.coopScore} PTS</span>
+        </div>`;
       } else if (state.mode === 'coop') {
         const rText = state.coopRounds ? `R${state.round}/${state.coopRounds}` : `R${state.round}`;
-        mid = `<div class="score-pill active" style="border-color:var(--gold);background:rgba(255,209,102,0.12);">
-          <span class="name" style="color:var(--gold);">CO-OP • ${rText}</span>
+        mid = `<div class="score-pill active" style="border-color:var(--cyan);background:rgba(0,245,212,0.10);">
+          <span class="name" style="color:var(--cyan);">CO-OP • ${rText}</span>
           <span class="pts" style="color:#fff;">${state.coopScore} PTS</span>
         </div>`;
       } else {
@@ -2452,8 +2547,8 @@
       let right = '';
       if (isGuess) {
         right = `<div style="width:42px;"></div>`;
-      } else if (state.mode === 'coop' && state.roundHistory.length > 0 && state.screen !== 'victory') {
-        right = `<button class="icon-btn" style="width:38px;height:38px;font-size:16px;border-color:var(--gold);color:var(--gold);" onclick="finishCoopEarlyToSummary()" title="Finish Co-op">🏁</button>`;
+      } else if ((state.mode === 'coop' || state.mode === 'solo') && state.roundHistory.length > 0 && state.screen !== 'victory') {
+        right = `<button class="icon-btn" style="width:38px;height:38px;font-size:16px;border-color:var(--gold);color:var(--gold);" onclick="finishCoopEarlyToSummary()" title="Finish Run">🏁</button>`;
       } else if (state.streak >= 2 && state.mode !== 'ffa') {
         right = `<div class="streak-pill">🔥${state.streak}</div>`;
       }
@@ -2604,9 +2699,8 @@
       openTopicWheel();
     }
 
-    // --- Battle Setup (1v1 / Teams + Traditional / Pass the Bomb) ---
-    function openBattleSetup() {
-      ensureAudioCtx();
+    // --- Battle Hub, Solo, Phrase Source, Scoring & Lineup ---
+    function ensureBattleRosters() {
       if (!state.battleRoster1v1) {
         state.battleRoster1v1 = [
           { name: 'Player 1', color: TEAM_COLORS[0], score: 0 },
@@ -2619,48 +2713,121 @@
           { name: 'Team Chaos', color: TEAM_COLORS[1], score: 0 }
         ];
       }
+    }
+    function openBattleHub() {
+      ensureAudioCtx();
+      ensureBattleRosters();
+      showScreen('battle-hub');
+    }
+    function openSoloSetup() {
+      ensureAudioCtx();
+      renderSoloSetup();
+      showScreen('solo-setup');
+    }
+    function stepSoloRounds(delta) {
+      vibe(16);
+      if (state.soloRounds === null) state.soloRounds = 20;
+      else state.soloRounds = Math.max(1, Math.min(20, state.soloRounds + delta));
+      renderSoloSetup();
+    }
+    function setSoloRounds(val) {
+      vibe(16);
+      state.soloRounds = val;
+      renderSoloSetup();
+    }
+    function renderSoloSetup() {
+      const bestCard = document.getElementById('solo-best-card');
+      if (state.soloBestScore > 0 || state.soloBestStreak > 0) {
+        bestCard.style.display = 'block';
+        document.getElementById('solo-best-score-val').textContent = `${state.soloBestScore} pts`;
+        document.getElementById('solo-best-streak-pill').textContent = state.soloBestStreak >= 2 ? `🔥 ${state.soloBestStreak} Best Streak` : '';
+      } else {
+        bestCard.style.display = 'none';
+      }
+      document.getElementById('solo-rounds-val').textContent = state.soloRounds === null ? '∞' : String(state.soloRounds);
+      document.getElementById('solo-rounds-sub').textContent = state.soloRounds === null ? 'ENDLESS • FINISH ANYTIME' : (state.soloRounds === 1 ? 'ROUND' : 'ROUNDS (MAX 20)');
+      const targetStr = state.soloRounds === null ? '0' : String(state.soloRounds);
+      document.querySelectorAll('#solo-rounds-chips .chip').forEach((c) => {
+        c.classList.toggle('selected', c.dataset.r === targetStr);
+      });
+    }
+    function startSoloMatch() {
+      ensureAudioCtx();
+      state.mode = 'solo';
+      state.phraseSource = 'mixtape';
+      state.battleRule = 'traditional';
+      state.coopScore = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.currentTeamIdx = 0;
+      state.round = 1;
+      state.isNewSoloBest = false;
+      state.roundHistory = [];
+      state.usedPhrases.clear();
+      state.winner = null;
+      openTopicWheel();
+    }
+
+    function selectBattlePlayers(is1v1) {
+      ensureAudioCtx();
+      vibe(16);
+      ensureBattleRosters();
+      state.battleOneOnOne = is1v1;
+      document.getElementById('source-title').textContent = is1v1 ? '1v1' : 'Teams';
+      document.getElementById('freestyle-source-desc').textContent = is1v1
+        ? 'Record any phrase you want and arm a Pass the Bomb trap.'
+        : 'Record any phrase you want. Make them suffer.';
+      showScreen('battle-source');
+    }
+
+    function selectBattleSource(src) {
+      vibe(16);
+      state.phraseSource = src;
+      if (state.battleOneOnOne && src === 'freestyle') {
+        state.battleRule = 'bomb';
+        openBattleSetup();
+        return;
+      }
+      const fLabel = state.battleOneOnOne ? '1v1' : 'Teams';
+      const sLabel = src === 'mixtape' ? 'Mixtape' : 'Freestyle';
+      document.getElementById('scoring-title').textContent = `${fLabel} • ${sLabel}`;
+      document.getElementById('traditional-score-desc').textContent = state.battleOneOnOne
+        ? 'Mimic the hidden tape and crack your own rewind for +1.'
+        : (src === 'freestyle'
+          ? 'Record any phrase, mimic it backwards — your squad cracks it for +1.'
+          : 'Mimic the hidden tape. Your squad races the clock for +1.');
+      showScreen('battle-scoring');
+    }
+
+    function selectBattleScoring(rule) {
+      vibe(16);
+      state.battleRule = rule;
+      openBattleSetup();
+    }
+
+    function backFromBattleSetup() {
+      vibe(16);
+      if (state.battleOneOnOne && state.phraseSource === 'freestyle') {
+        showScreen('battle-source');
+      } else {
+        showScreen('battle-scoring');
+      }
+    }
+
+    function openBattleSetup() {
+      ensureAudioCtx();
+      ensureBattleRosters();
       renderBattleSetup();
       syncTargetChips();
       showScreen('battle-setup');
     }
-    function setBattleOneOnOne(is1v1) {
-      vibe(16);
-      state.battleOneOnOne = is1v1;
-      renderBattleSetup();
-    }
-    function setBattleRule(rule) {
-      vibe(16);
-      state.battleRule = rule;
-      renderBattleSetup();
-    }
-    function toggleHideAnswerInTeams() {
-      vibe(16);
-      state.hideAnswerInTeams = !state.hideAnswerInTeams;
-      renderBattleSetup();
-    }
+
     function renderBattleSetup() {
-      document.getElementById('battle-chip-1v1').classList.toggle('selected', state.battleOneOnOne);
-      document.getElementById('battle-chip-teams').classList.toggle('selected', !state.battleOneOnOne);
-      document.getElementById('battle-chip-trad').classList.toggle('selected', state.battleRule === 'traditional');
-      document.getElementById('battle-chip-bomb').classList.toggle('selected', state.battleRule === 'bomb');
-
-      const hintEl = document.getElementById('battle-rule-hint');
-      if (state.battleRule === 'bomb') {
-        hintEl.innerHTML = state.battleOneOnOne
-          ? '💣 <strong>Pass the Bomb:</strong> Record or type a custom reverse trap, then pass to your rival. Score +1 if they fail to defuse it!'
-          : '💣 <strong>Pass the Bomb:</strong> Record or type a custom reverse trap and pass it around. Score +1 if <em>every</em> opposing team fails to defuse it!';
-      } else if (state.battleOneOnOne) {
-        hintEl.innerHTML = '🙈 <strong>Blind 1v1:</strong> The phrase stays hidden — listen to the AI reverse, mimic it, then guess your own flipped clip!';
-      } else {
-        hintEl.innerHTML = state.hideAnswerInTeams
-          ? '🙈 <strong>Blind Teams:</strong> The phrase stays hidden from the speaker too — copy by ear, then your team races the clock!'
-          : '🎯 <strong>Team Match:</strong> The speaker sees the phrase, mimics it backwards, and their team races the 30s clock!';
-      }
-
-      const hideCard = document.getElementById('battle-hide-card');
-      hideCard.style.display = (!state.battleOneOnOne && state.battleRule === 'traditional') ? 'flex' : 'none';
-      hideCard.classList.toggle('checked', state.hideAnswerInTeams);
-      document.getElementById('battle-hide-box').textContent = state.hideAnswerInTeams ? '✓' : '';
+      const fTag = state.battleOneOnOne ? '1V1' : 'TEAMS';
+      const sTag = state.phraseSource === 'mixtape' ? 'MIXTAPE' : 'FREESTYLE';
+      const rTag = state.battleRule === 'bomb' ? '💣 PASS THE BOMB' : 'TRADITIONAL';
+      const kicker = document.getElementById('battle-setup-kicker');
+      if (kicker) kicker.textContent = `${fTag} • ${sTag} • ${rTag}`;
 
       const roster = state.battleOneOnOne ? state.battleRoster1v1 : state.battleRosterTeams;
       document.getElementById('battle-names-label').textContent = state.battleOneOnOne
@@ -2692,8 +2859,12 @@
     }
     function startBattleMatch() {
       ensureAudioCtx();
+      ensureBattleRosters();
       const roster = state.battleOneOnOne ? state.battleRoster1v1 : state.battleRosterTeams;
       state.mode = state.battleOneOnOne ? 'battle_1v1' : 'battle_teams';
+      if (state.battleOneOnOne && state.phraseSource === 'freestyle') {
+        state.battleRule = 'bomb';
+      }
       state.teams = roster.map((p, i) => ({
         name: (p.name || (state.battleOneOnOne ? `Player ${i + 1}` : `Team ${i + 1}`)).trim(),
         color: TEAM_COLORS[i % 4],
@@ -2704,39 +2875,34 @@
       state.currentTeamIdx = 0;
       state.bombSetterIdx = 0;
       state.bombPassFailedCount = 0;
+      state.bombPointsEarned = 0;
+      state.bombDefuserName = '';
       state.activeGuessTeamIdx = 1 % state.teams.length;
       state.round = 1;
       state.roundHistory = [];
       state.usedPhrases.clear();
       state.winner = null;
-      if (state.battleRule === 'bomb') openBombCompose();
+      if (state.phraseSource === 'freestyle') openBombCompose();
       else openTopicWheel();
     }
 
-    // --- Pass the Bomb Compose ---
+    // --- Freestyle Battle Compose (Voice-only, ZERO secret answer input!) ---
     function openBombCompose() {
       ensureAudioCtx();
       state.category = null;
       state.bombSetterIdx = state.currentTeamIdx;
-      document.getElementById('bomb-setter-tag').textContent = `💣 ${speakerName().toUpperCase()} — SET BOMB`;
+      const tag = document.getElementById('bomb-setter-tag');
+      tag.textContent = isPassTheBomb()
+        ? `💣 ${speakerName().toUpperCase()} — RECORD YOUR BOMB PHRASE`
+        : `🎙️ ${speakerName().toUpperCase()} — RECORD ANY PHRASE`;
       document.getElementById('bomb-err').textContent = '';
-      document.getElementById('bomb-voice-label').value = '';
-      document.getElementById('bomb-typed-phrase').value = '';
       document.getElementById('bomb-live-wave').style.opacity = '0';
-      document.getElementById('bomb-rec-status').textContent = 'HOLD TO RECORD PHRASE';
+      document.getElementById('bomb-rec-status').textContent = 'HOLD TO RECORD';
       document.getElementById('bomb-rec-status').style.color = '#fff';
       renderWave('bomb-live-wave', [], 0, '#FF3CAC', false);
-      setBombInput('voice');
       showScreen('bomb-compose');
     }
-    function setBombInput(mode) {
-      vibe(16);
-      state.bombInput = mode;
-      document.getElementById('bomb-tab-voice').classList.toggle('selected', mode === 'voice');
-      document.getElementById('bomb-tab-type').classList.toggle('selected', mode === 'type');
-      document.getElementById('bomb-voice-box').style.display = mode === 'voice' ? 'flex' : 'none';
-      document.getElementById('bomb-type-box').style.display = mode === 'type' ? 'flex' : 'none';
-    }
+
     (function setupBombHoldMic() {
       const btn = document.getElementById('bomb-mic-btn');
       if (!btn) return;
@@ -2751,7 +2917,7 @@
         document.getElementById('bomb-live-wave').style.opacity = '0';
         const status = document.getElementById('bomb-rec-status');
         status.style.color = '#fff';
-        status.textContent = 'HOLD TO RECORD PHRASE';
+        status.textContent = 'HOLD TO RECORD';
       };
 
       const setCancelVisual = (outside) => {
@@ -2832,36 +2998,29 @@
           return;
         }
         SFX.pop();
-        const label = document.getElementById('bomb-voice-label').value.trim();
-        state.phrase = label;
-        state.hasKnownPhrase = label.length > 0;
+        state.phrase = '';
+        state.hasKnownPhrase = false;
         state.voiceLabel = speakerName();
         state.promptFwdBuf = res.rawBuf;
         state.promptRevBuf = res.flippedBuf;
         state.promptRevBars = res.flippedBars;
-        openPromptAndRecord();
+
+        if (isPassTheBomb()) {
+          state.bombSetterIdx = state.currentTeamIdx;
+          state.bombPassFailedCount = 0;
+          state.bombPointsEarned = 0;
+          state.bombDefuserName = '';
+          state.activeGuessTeamIdx = (state.bombSetterIdx + 1) % state.teams.length;
+          openPassDevice('bomb_to_opponent');
+        } else {
+          openPromptAndRecord();
+        }
       };
 
       btn.addEventListener('pointerup', () => finish(false));
       btn.addEventListener('pointercancel', () => finish(true));
       btn.addEventListener('contextmenu', (e) => e.preventDefault());
     })();
-
-    async function startBombTyped() {
-      ensureAudioCtx();
-      vibe(18);
-      const txt = document.getElementById('bomb-typed-phrase').value.trim();
-      if (!txt) return;
-      const btn = document.getElementById('bomb-gen-btn');
-      btn.disabled = true;
-      btn.textContent = 'GENERATING...';
-      state.phrase = txt;
-      state.hasKnownPhrase = true;
-      await synthesizePhrase(txt);
-      btn.disabled = false;
-      btn.textContent = 'SET THE BOMB';
-      openPromptAndRecord();
-    }
 
     // --- Dedicated Pass Device Screen ---
     function openPassDevice(reason) {
@@ -2883,6 +3042,7 @@
       let kText = 'TURN OVER';
       let tText = 'PASS TO NEXT PLAYER';
       let sText = 'Hand the phone over before tapping ready.';
+      let btnText = "I'M READY";
 
       if (reason === 'coop_next_player') {
         accent = '#FFD166';
@@ -2896,30 +3056,34 @@
         icon = '🔄';
         kText = 'TURN OVER';
         tText = `PASS TO ${nextTeam.name.toUpperCase()}`;
-        sText = state.mode === 'battle_1v1'
-          ? `Hand the phone to ${nextTeam.name} — prompt stays hidden!`
-          : `Hand the phone to ${nextTeam.name} to take their turn.`;
+        sText = state.phraseSource === 'freestyle'
+          ? `Hand the phone to ${nextTeam.name} to record a freestyle phrase!`
+          : `Hand the phone to ${nextTeam.name} to take their turn!`;
       } else if (reason === 'bomb_next_setter') {
         const nextSetter = state.teams[state.currentTeamIdx];
         accent = nextSetter.color;
         icon = '💣';
         kText = 'NEXT BOMB ROUND';
         tText = `PASS TO ${nextSetter.name.toUpperCase()}`;
-        sText = `${nextSetter.name} sets the next backwards trap!`;
+        sText = state.phraseSource === 'freestyle'
+          ? `${nextSetter.name} records the next backwards bomb!`
+          : `${nextSetter.name} spins & arms the next backwards bomb!`;
       } else if (reason === 'bomb_to_opponent') {
         const opp = state.teams[state.activeGuessTeamIdx];
         accent = opp.color;
         icon = '💣';
         kText = 'BOMB ARMED!';
         tText = `PASS BOMB TO ${opp.name.toUpperCase()}`;
-        sText = `Hand the phone to ${opp.name} — can they defuse it?`;
+        sText = `${speakerName()} set the bomb — hear it backwards, mimic it & crack it!`;
+        btnText = "I'M READY — LISTEN & MIMIC!";
       } else if (reason === 'bomb_next_opponent') {
         const opp = state.teams[state.activeGuessTeamIdx];
         accent = opp.color;
         icon = '💥';
-        kText = 'MISSED! STILL TICKING';
+        kText = `💣 +1 TO ${speakerName().toUpperCase()}! STILL TICKING`;
         tText = `PASS BOMB TO ${opp.name.toUpperCase()}`;
-        sText = `One miss down! ${opp.name} gets a shot to defuse.`;
+        sText = `They missed! ${opp.name}'s turn to hear it backwards, mimic it & defuse!`;
+        btnText = "I'M READY — LISTEN & MIMIC!";
       }
 
       emblem.textContent = icon;
@@ -2930,6 +3094,7 @@
       kicker.style.color = accent;
       target.textContent = tText;
       sub.textContent = sText;
+      btn.textContent = btnText;
       btn.style.background = `linear-gradient(90deg, ${accent}, #9B5DE5)`;
       btn.style.color = '#0B091A';
       extraBtn.style.display = (state.mode === 'coop' && state.roundHistory.length > 0) ? 'block' : 'none';
@@ -2941,9 +3106,10 @@
       ensureAudioCtx();
       vibe(20);
       if (state.passReason === 'bomb_to_opponent' || state.passReason === 'bomb_next_opponent') {
-        openGuessScreen();
-      } else if (state.passReason === 'bomb_next_setter') {
-        openBombCompose();
+        openPromptAndRecord();
+      } else if (state.passReason === 'bomb_next_setter' || state.passReason === 'next_player' || state.passReason === 'next_team') {
+        if (state.phraseSource === 'freestyle') openBombCompose();
+        else openTopicWheel();
       } else {
         openTopicWheel();
       }
@@ -2955,7 +3121,7 @@
       openVictory();
     }
 
-    // Free Play Setup (Unified Hold-to-Record + Single Pre-Mic Haptic + Reverse Cassette Spool!)
+    // Free Play Setup (Unified Hold-to-Record — NO secret answer box!)
     function openFfaSetup() {
       ensureAudioCtx();
       state.mode = 'ffa';
@@ -3014,7 +3180,6 @@
         const status = document.getElementById('ffa-rec-status');
         status.style.color = 'var(--coral)';
         status.textContent = '● 0.0s — RELEASE';
-        // Single strong haptic BEFORE opening mic + reverse-spinning cassette visual!
         vibe(42);
         startReverseRecordSpool('ffa');
 
@@ -3070,9 +3235,8 @@
           return;
         }
         SFX.pop();
-        const label = document.getElementById('ffa-voice-label').value.trim();
-        state.phrase = label;
-        state.hasKnownPhrase = label.length > 0;
+        state.phrase = '';
+        state.hasKnownPhrase = false;
         state.voiceLabel = 'Your Voice';
         state.promptFwdBuf = res.rawBuf;
         state.promptRevBuf = res.flippedBuf;
@@ -3113,9 +3277,11 @@
       wheelLanded = false;
       document.getElementById('spin-btn').style.display = '';
       document.getElementById('wheel-landed-pill').style.display = 'none';
-      const banner = state.mode === 'coop'
-        ? 'EVERYONE GUESSES'
-        : speakerName().toUpperCase();
+      const banner = state.mode === 'solo'
+        ? (state.soloRounds ? `SOLO • ROUND ${state.round}/${state.soloRounds}` : `SOLO • ROUND ${state.round}`)
+        : (state.mode === 'coop'
+          ? (state.coopRounds ? `CO-OP • ROUND ${state.round}/${state.coopRounds}` : `CO-OP • ROUND ${state.round}`)
+          : (isPassTheBomb() ? `💣 ${speakerName().toUpperCase()} — ARM BOMB` : speakerName().toUpperCase()));
       document.getElementById('wheel-turn-tag').textContent = banner;
       showScreen('wheel');
       renderWheelTiles();
@@ -3590,14 +3756,7 @@
         state.rawBars = res.rawBars;
         state.flippedBuf = res.flippedBuf;
         state.flippedBars = res.flippedBars;
-        if (state.mode !== 'ffa' && state.battleRule === 'bomb') {
-          state.bombSetterIdx = state.currentTeamIdx;
-          state.bombPassFailedCount = 0;
-          state.activeGuessTeamIdx = (state.bombSetterIdx + 1) % state.teams.length;
-          openPassDevice('bomb_to_opponent');
-        } else {
-          openGuessScreen();
-        }
+        openGuessScreen();
       };
 
       btn.addEventListener('pointerup', () => finish(false));
@@ -3613,17 +3772,6 @@
           applyBlindPromptUi();
         };
       }
-      const hero = document.getElementById('prompt-hero-card');
-      if (hero && typeof MutationObserver !== 'undefined') {
-        let mutating = false;
-        const obs = new MutationObserver(() => {
-          if (mutating || state.screen !== 'prompt' || !shouldHideAnswer()) return;
-          mutating = true;
-          applyBlindPromptUi();
-          mutating = false;
-        });
-        obs.observe(hero, { childList: true, subtree: true, characterData: true });
-      }
     })();
 
     // ==================== SCREEN 6: TEAM GUESS (FAST-SPINNING CASSETTE SPOOL 30s TIMER) ====================
@@ -3635,13 +3783,16 @@
       guessSpoolPhase = 0;
       syncSpeedPills();
 
-      const isBomb = (state.mode === 'battle_1v1' || state.mode === 'battle_teams') && state.battleRule === 'bomb';
-      document.getElementById('guess-banner').textContent = state.mode === 'coop'
-        ? "Everyone's Guess"
-        : (isBomb ? `💣 ${guesserName()} — Defuse!` : `${guesserName()}'s Guess`);
+      const isBomb = isPassTheBomb();
+      document.getElementById('guess-banner').textContent = state.mode === 'solo'
+        ? 'Your Guess'
+        : (state.mode === 'coop'
+          ? "Everyone's Guess"
+          : (isBomb ? `💣 ${guesserName()} — Defuse!` : `${guesserName()}'s Guess`));
 
+      const hasKnown = Boolean(state.hasKnownPhrase && state.phrase);
       const slotsEl = document.getElementById('guess-slots');
-      if (state.hasKnownPhrase && state.phrase) {
+      if (hasKnown) {
         const words = state.phrase.trim().split(/\s+/);
         slotsEl.innerHTML = words.map((w) => `<div class="slot-pill">${'●'.repeat(Math.max(3, Math.min(9, w.length)))}</div>`).join('');
       } else {
@@ -3649,13 +3800,21 @@
       }
 
       document.getElementById('guess-play-title').textContent = 'PLAY AUDIO';
-
       document.getElementById('guess-input').value = '';
       document.getElementById('guess-feedback').textContent = '';
-      document.getElementById('ffa-manual-judge').style.display = (state.hasKnownPhrase && state.phrase) ? 'none' : 'flex';
+
+      document.getElementById('guess-type-card').style.display = hasKnown ? 'flex' : 'none';
+      const judgeHint = document.getElementById('ffa-judge-hint');
+      if (judgeHint) {
+        judgeHint.style.display = hasKnown ? 'none' : 'block';
+        judgeHint.textContent = isBomb
+          ? `${speakerName()} judges their shout!`
+          : 'Shout your guess aloud!';
+      }
+      document.getElementById('ffa-manual-judge').style.display = hasKnown ? 'none' : 'flex';
       const giveUpBtn = document.getElementById('give-up-btn');
-      giveUpBtn.style.display = (state.hasKnownPhrase && state.phrase) ? '' : 'none';
-      giveUpBtn.textContent = isBomb ? '💥 GIVE UP' : 'GIVE UP';
+      giveUpBtn.style.display = hasKnown ? '' : 'none';
+      giveUpBtn.textContent = isBomb ? `💥 Give up (+1 to ${speakerName()})` : 'Give up';
 
       renderWave('guess-wave', state.flippedBars, 0, '#00F5D4', false);
       showScreen('guess');
@@ -3674,7 +3833,7 @@
         state.timerLeft -= 1;
         updateGuessTimerVisuals();
         if (state.timerLeft === 5) {
-          startGuessSpoolSpin(true); // Kick cassette spool into frantic high-speed spin!
+          startGuessSpoolSpin(true);
         }
         if (state.timerLeft >= 1 && state.timerLeft <= 5) {
           SFX.countdownTick(state.timerLeft <= 2);
@@ -3741,57 +3900,68 @@
       stopGuessTimer();
       stopPlayback();
 
-      const isBomb = (state.mode === 'battle_1v1' || state.mode === 'battle_teams') && state.battleRule === 'bomb';
+      const isBomb = isPassTheBomb();
       state.lastBombStatus = null;
       state.lastBombOwner = '';
 
       if (isBomb) {
+        const setter = state.teams[state.bombSetterIdx];
         if (!won) {
-          state.bombPassFailedCount += 1;
-          const oppCount = state.teams.length - 1;
-          if (state.bombPassFailedCount < oppCount) {
-            state.activeGuessTeamIdx = (state.activeGuessTeamIdx + 1) % state.teams.length;
-            SFX.fail();
-            vibe([48, 45, 65]);
-            openPassDevice('bomb_next_opponent');
-            return;
-          }
-          const setter = state.teams[state.bombSetterIdx];
+          // Opposing team FAILED -> Setter immediately banks +1!
+          const failedTeam = state.teams[state.activeGuessTeamIdx];
           setter.score += 1;
-          state.lastWon = true;
-          state.timedOut = timedOut;
-          state.solveTimeSec = null;
-          state.lastBombStatus = 'boom';
-          state.lastBombOwner = setter.name;
-          state.streak = 0;
-          state.winner = (state.targetScore && setter.score >= state.targetScore) ? setter : null;
+          state.bombPointsEarned += 1;
+          state.bombPassFailedCount += 1;
           state.roundHistory.push({
             round: state.round,
-            phrase: state.phrase || '(Voice Bomb)',
-            ownerName: `${setter.name} • 💣 BOOM`,
+            phrase: state.phrase || '(Freestyle Bomb)',
+            ownerName: `${setter.name} vs ${failedTeam.name} • 💣 +1`,
             teamIdx: state.bombSetterIdx,
             won: true,
             solveTimeSec: null,
             rawBuf: state.rawBuf,
             flippedBuf: state.flippedBuf
           });
+
+          const oppCount = state.teams.length - 1;
+          if (state.bombPassFailedCount < oppCount) {
+            state.activeGuessTeamIdx = (state.activeGuessTeamIdx + 1) % state.teams.length;
+            if (state.activeGuessTeamIdx === state.bombSetterIdx) {
+              state.activeGuessTeamIdx = (state.activeGuessTeamIdx + 1) % state.teams.length;
+            }
+            SFX.fail();
+            vibe([48, 45, 65]);
+            openPassDevice('bomb_next_opponent');
+            return;
+          }
+
+          state.lastWon = true;
+          state.timedOut = timedOut;
+          state.solveTimeSec = null;
+          state.lastBombStatus = 'boom';
+          state.lastBombOwner = setter.name;
+          state.bombDefuserName = '';
+          state.streak = 0;
+          state.winner = (state.targetScore && setter.score >= state.targetScore) ? setter : null;
           SFX.win();
           vibe([28, 45, 38, 45, 70]);
         } else {
+          // ANY opponent guessed correctly -> Round stops IMMEDIATELY!
           const defuser = state.teams[state.activeGuessTeamIdx];
           state.lastWon = true;
           state.timedOut = false;
           state.solveTimeSec = elapsed;
           state.lastBombStatus = 'defused';
-          state.lastBombOwner = defuser.name;
+          state.lastBombOwner = setter.name;
+          state.bombDefuserName = defuser.name;
           state.streak = 0;
-          state.winner = null;
+          state.winner = (state.targetScore && setter.score >= state.targetScore) ? setter : null;
           state.roundHistory.push({
             round: state.round,
-            phrase: state.phrase || '(Voice Bomb)',
+            phrase: state.phrase || '(Freestyle Bomb)',
             ownerName: `${defuser.name} • 🛡️ DEFUSED`,
             teamIdx: state.activeGuessTeamIdx,
-            won: true,
+            won: false,
             solveTimeSec: elapsed,
             rawBuf: state.rawBuf,
             flippedBuf: state.flippedBuf
@@ -3809,14 +3979,24 @@
         if (won) {
           SFX.win();
           vibe([28, 45, 38, 45, 70]);
-          if (state.mode === 'coop') state.coopScore += 1;
+          if (state.mode === 'coop' || state.mode === 'solo') state.coopScore += 1;
           else if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') state.teams[state.currentTeamIdx].score += 1;
         } else {
           SFX.fail();
           vibe([48, 45, 65]);
         }
 
-        if (state.mode === 'coop') {
+        if (state.mode === 'solo') {
+          if (state.coopScore > state.soloBestScore) {
+            state.soloBestScore = state.coopScore;
+            state.isNewSoloBest = true;
+            try { localStorage.setItem(SOLO_BEST_SCORE_KEY, String(state.soloBestScore)); } catch (_) {}
+          }
+          if (state.bestStreak > state.soloBestStreak) {
+            state.soloBestStreak = state.bestStreak;
+            try { localStorage.setItem(SOLO_BEST_STREAK_KEY, String(state.soloBestStreak)); } catch (_) {}
+          }
+        } else if (state.mode === 'coop') {
           if (state.coopScore > state.coopBestScore) {
             state.coopBestScore = state.coopScore;
             state.isNewCoopBest = true;
@@ -3829,7 +4009,11 @@
         }
 
         state.winner = null;
-        if (state.mode === 'coop') {
+        if (state.mode === 'solo') {
+          if (state.soloRounds && state.round >= state.soloRounds) {
+            state.winner = { name: 'Solo Run', score: state.coopScore };
+          }
+        } else if (state.mode === 'coop') {
           if (state.coopRounds && state.round >= state.coopRounds) {
             state.winner = { name: 'Co-op Squad', score: state.coopScore };
           }
@@ -3840,9 +4024,9 @@
         if (state.mode !== 'ffa') {
           state.roundHistory.push({
             round: state.round,
-            phrase: state.phrase || '(Voice Clip)',
-            ownerName: state.mode === 'coop' ? 'Squad' : state.teams[state.currentTeamIdx].name,
-            teamIdx: state.mode === 'coop' ? -1 : state.currentTeamIdx,
+            phrase: state.phrase || '(Freestyle Clip)',
+            ownerName: state.mode === 'solo' ? 'Solo' : (state.mode === 'coop' ? 'Squad' : state.teams[state.currentTeamIdx].name),
+            teamIdx: (state.mode === 'coop' || state.mode === 'solo') ? -1 : state.currentTeamIdx,
             won: won,
             solveTimeSec: elapsed,
             rawBuf: state.rawBuf,
@@ -3853,10 +4037,12 @@
 
       const stEl = document.getElementById('splash-status');
       if (state.lastBombStatus === 'boom') {
-        stEl.textContent = `💣💥 BOOM! ${state.lastBombOwner.toUpperCase()} +1`;
+        stEl.textContent = `💣💥 BOOM! +${Math.max(1, state.bombPointsEarned)} FOR ${state.lastBombOwner.toUpperCase()}`;
         stEl.style.color = 'var(--gold)';
       } else if (state.lastBombStatus === 'defused') {
-        stEl.textContent = '🛡️ BOMB DEFUSED! (0 PTS)';
+        stEl.textContent = state.bombPointsEarned > 0
+          ? `🛡️ DEFUSED! (${state.lastBombOwner.toUpperCase()} +${state.bombPointsEarned})`
+          : '🛡️ BOMB DEFUSED! (0 PTS)';
         stEl.style.color = 'var(--cyan)';
       } else {
         stEl.textContent = state.lastWon ? 'NAILED IT! +1' : (timedOut ? 'TIME\'S UP' : 'MISSED');
@@ -3885,10 +4071,12 @@
       hero.classList.toggle('miss', !state.lastWon);
       const st = document.getElementById('replay-status');
       if (state.lastBombStatus === 'boom') {
-        st.textContent = `💣 BOOM • ${state.lastBombOwner.toUpperCase()} +1`;
+        st.textContent = `💣 BOOM • +${Math.max(1, state.bombPointsEarned)} FOR ${state.lastBombOwner.toUpperCase()}`;
         st.style.color = 'var(--gold)';
       } else if (state.lastBombStatus === 'defused') {
-        st.textContent = '🛡️ BOMB DEFUSED • 0 PTS';
+        st.textContent = state.bombPointsEarned > 0
+          ? `🛡️ DEFUSED BY ${state.bombDefuserName.toUpperCase()} • ${state.lastBombOwner.toUpperCase()} +${state.bombPointsEarned}`
+          : `🛡️ DEFUSED BY ${state.bombDefuserName.toUpperCase()} • 0 PTS`;
         st.style.color = 'var(--cyan)';
       } else {
         st.textContent = state.lastWon ? 'CORRECT • +1' : (state.timedOut ? 'TIME\'S UP' : 'MISSED');
@@ -3907,8 +4095,9 @@
       document.getElementById('tile-flipped-sub').textContent = 'Played forwards';
 
       const isFreePlay = state.mode === 'ffa';
-      document.getElementById('reveal-answer-btn').style.display = (isFreePlay && state.promptFwdBuf) ? 'flex' : 'none';
-      document.getElementById('original-bar').style.display = (!isFreePlay && state.promptRevBuf) ? 'flex' : 'none';
+      const usesForwardReveal = isFreePlay || isFreestyleBattle();
+      document.getElementById('reveal-answer-btn').style.display = (usesForwardReveal && state.promptFwdBuf) ? 'flex' : 'none';
+      document.getElementById('original-bar').style.display = (!usesForwardReveal && state.promptRevBuf) ? 'flex' : 'none';
       document.getElementById('original-sub').textContent = state.voiceLabel ? `AI reverse • ${state.voiceLabel}` : 'AI reverse';
 
       renderWave('tile-slur-wave', state.rawBars, 0, '#FFD166', false);
@@ -3916,13 +4105,14 @@
 
       const nextBtn = document.getElementById('next-turn-btn');
       if (isFreePlay) nextBtn.textContent = 'PLAY AGAIN';
-      else if (state.winner) nextBtn.textContent = state.mode === 'coop' ? 'SEE SUMMARY' : 'SEE WINNER';
+      else if (state.winner) nextBtn.textContent = (state.mode === 'coop' || state.mode === 'solo') ? 'SEE SUMMARY' : 'SEE WINNER';
+      else if (state.mode === 'solo') nextBtn.textContent = 'NEXT ROUND';
       else if (state.mode === 'coop') nextBtn.textContent = 'PASS TO NEXT PLAYER';
       else nextBtn.textContent = 'PASS TURN';
 
       const finishCoopBtn = document.getElementById('coop-finish-replay-btn');
       if (finishCoopBtn) {
-        finishCoopBtn.style.display = (state.mode === 'coop' && !state.winner) ? 'block' : 'none';
+        finishCoopBtn.style.display = ((state.mode === 'coop' || state.mode === 'solo') && !state.winner) ? 'block' : 'none';
       }
 
       showScreen('replay');
@@ -3938,9 +4128,10 @@
     function togglePlayOriginal() {
       ensureAudioCtx();
       vibe(16);
-      const targetBuf = state.mode === 'ffa' ? state.promptFwdBuf : state.promptRevBuf;
+      const usesFwd = state.mode === 'ffa' || isFreestyleBattle();
+      const targetBuf = usesFwd ? state.promptFwdBuf : state.promptRevBuf;
       if (!targetBuf) return;
-      playBuffer(targetBuf, 'original', 1.0, '', [], state.mode === 'ffa' ? '#FFD166' : '#9B5DE5');
+      playBuffer(targetBuf, 'original', 1.0, '', [], usesFwd ? '#FFD166' : '#9B5DE5');
     }
 
     async function shareRawSlur() {
@@ -3963,6 +4154,11 @@
     function nextTurn() {
       if (state.mode === 'ffa') { openFfaSetup(); return; }
       if (state.winner) { openVictory(); return; }
+      if (state.mode === 'solo') {
+        state.round += 1;
+        openTopicWheel();
+        return;
+      }
       if (state.mode === 'coop') {
         state.round += 1;
         openPassDevice('coop_next_player');
@@ -3978,29 +4174,34 @@
       );
     }
 
-    // ==================== SCREEN 9: VICTORY & PLAYABLE ROUND RECAP ====================
+    // ==================== SCREEN 9: VICTORY, SOLO & CO-OP PLAYABLE ROUND RECAP ====================
     function openVictory() {
       SFX.win();
-      document.getElementById('victory-kicker').textContent = state.mode === 'coop' ? 'CO-OP COMPLETE!' : 'SLUR CHAMPIONS!';
-      document.getElementById('victory-name').textContent = state.mode === 'coop'
+      const isSolo = state.mode === 'solo';
+      const isCoop = state.mode === 'coop';
+      const isRun = isSolo || isCoop;
+      document.getElementById('victory-kicker').textContent = isSolo ? 'SOLO COMPLETE!' : (isCoop ? 'CO-OP COMPLETE!' : 'SLUR CHAMPIONS!');
+      document.getElementById('victory-name').textContent = isRun
         ? `${state.coopScore} POINTS`
         : (state.winner ? state.winner.name : [...state.teams].sort((a, b) => b.score - a.score)[0].name);
       document.getElementById('victory-sub').textContent = state.bestStreak >= 2
         ? `Best Streak: 🔥 ${state.bestStreak} in a row!`
-        : (state.mode === 'coop' ? `${state.roundHistory.length} rounds played` : 'Masters of the Backwards Slur!');
+        : (isRun ? `${state.roundHistory.length} rounds played` : 'Masters of the Backwards Slur!');
 
       const badgeEl = document.getElementById('victory-best-badge');
-      if (state.mode === 'coop' && (state.isNewCoopBest || state.coopBestScore > 0)) {
+      const isNewBest = isSolo ? state.isNewSoloBest : state.isNewCoopBest;
+      const bestScore = isSolo ? state.soloBestScore : state.coopBestScore;
+      if (isRun && (isNewBest || bestScore > 0)) {
         badgeEl.style.display = 'inline-block';
-        badgeEl.innerHTML = state.isNewCoopBest
+        badgeEl.innerHTML = isNewBest
           ? `<span class="tag" style="background:rgba(255,209,102,0.22);color:var(--gold);border:1.5px solid var(--gold);">🔥 NEW HIGH SCORE!</span>`
-          : `<span class="tag" style="background:rgba(255,255,255,0.08);color:var(--sub);border:1px solid var(--border);">🏆 ALL-TIME BEST: ${state.coopBestScore} PTS</span>`;
+          : `<span class="tag" style="background:rgba(255,255,255,0.08);color:var(--sub);border:1px solid var(--border);">🏆 ALL-TIME BEST: ${bestScore} PTS</span>`;
       } else {
         badgeEl.style.display = 'none';
       }
 
       const board = document.getElementById('victory-board');
-      if (state.mode === 'coop') {
+      if (isRun) {
         const wins = state.roundHistory.filter((r) => r.won).length;
         const losses = state.roundHistory.length - wins;
         board.innerHTML = `<div class="card" style="text-align:center;border-color:var(--gold);background:rgba(255,209,102,0.08);">
@@ -4049,7 +4250,8 @@
     }
 
     function rematch() {
-      if (state.mode === 'coop') startCoopMatch();
+      if (state.mode === 'solo') startSoloMatch();
+      else if (state.mode === 'coop') startCoopMatch();
       else if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') startBattleMatch();
       else openFfaSetup();
     }

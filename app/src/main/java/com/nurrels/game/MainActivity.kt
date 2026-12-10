@@ -26,7 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nurrels.game.ui.screens.BattleHubScreen
+import com.nurrels.game.ui.screens.BattleScoringScreen
 import com.nurrels.game.ui.screens.BattleSetupScreen
+import com.nurrels.game.ui.screens.BattleSourceScreen
 import com.nurrels.game.ui.screens.ComedyReplayScreen
 import com.nurrels.game.ui.screens.CoopSetupScreen
 import com.nurrels.game.ui.screens.DiceRollScreen
@@ -36,6 +39,7 @@ import com.nurrels.game.ui.screens.PassBombComposeScreen
 import com.nurrels.game.ui.screens.PassDeviceScreen
 import com.nurrels.game.ui.screens.PromptAndRecordScreen
 import com.nurrels.game.ui.screens.ResultSplashScreen
+import com.nurrels.game.ui.screens.SoloSetupScreen
 import com.nurrels.game.ui.screens.SplashScreen
 import com.nurrels.game.ui.screens.TeamGuessScreen
 import com.nurrels.game.ui.screens.TopicWheelScreen
@@ -95,7 +99,7 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
     }
 
     BackHandler(enabled = state.screen != GameScreen.HOME && state.screen != GameScreen.SPLASH) {
-        viewModel.goHome()
+        viewModel.handleSystemBack()
     }
 
     AnimatedContent(
@@ -111,12 +115,31 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
 
             GameScreen.HOME -> HomeScreen(
                 onPlayCoop = { viewModel.openCoopSetup() },
-                onPlayBattle = { viewModel.openBattleSetup() },
+                onPlayBattle = { viewModel.openBattleHub() },
                 onPlayFreePlay = { viewModel.openFreePlaySetup() },
                 onHapticTap = { viewModel.haptics.tap() }
             )
 
             GameScreen.COOP_SETUP -> CoopSetupScreen(
+                state = state,
+                viewModel = viewModel
+            )
+
+            GameScreen.BATTLE_HUB -> BattleHubScreen(
+                viewModel = viewModel
+            )
+
+            GameScreen.SOLO_SETUP -> SoloSetupScreen(
+                state = state,
+                viewModel = viewModel
+            )
+
+            GameScreen.BATTLE_SOURCE -> BattleSourceScreen(
+                state = state,
+                viewModel = viewModel
+            )
+
+            GameScreen.BATTLE_SCORING -> BattleScoringScreen(
                 state = state,
                 viewModel = viewModel
             )

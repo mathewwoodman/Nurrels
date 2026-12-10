@@ -76,6 +76,7 @@ import com.nurrels.game.ui.theme.NurrelsColors
 import com.nurrels.game.viewmodel.BattleRule
 import com.nurrels.game.viewmodel.GameUiState
 import com.nurrels.game.viewmodel.GameViewModel
+import com.nurrels.game.viewmodel.PhraseSource
 
 @Composable
 fun SplashScreen() {
@@ -174,7 +175,7 @@ fun HomeScreen(
                 ) {
                     VisualModeBanner(
                         title = "Co-op",
-                        subtitle = "Everyone cracks it together",
+                        subtitle = "Work together. Beat the high score. Try not to laugh.",
                         artworkRes = R.drawable.mode_1v1,
                         accentColor = NurrelsColors.Gold,
                         onClick = onPlayCoop
@@ -182,7 +183,7 @@ fun HomeScreen(
 
                     VisualModeBanner(
                         title = "Battle",
-                        subtitle = "1v1 or Teams • Traditional & Bomb",
+                        subtitle = "Solo glory, 1v1 duels, or team chaos",
                         artworkRes = R.drawable.mode_teams,
                         accentColor = NurrelsColors.Cyan,
                         onClick = onPlayBattle
@@ -190,7 +191,7 @@ fun HomeScreen(
 
                     VisualModeBanner(
                         title = "Free Play",
-                        subtitle = "Say or type anything",
+                        subtitle = "No rules, no scores — pure backwards gibberish",
                         artworkRes = R.drawable.mode_freeplay,
                         accentColor = NurrelsColors.Magenta,
                         onClick = onPlayFreePlay
@@ -229,9 +230,9 @@ fun HomeScreen(
             title = { Text("How to Play", fontWeight = FontWeight.Black) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    RuleStep("1", "Co-op", "Play up to 20 rounds as a group. Answer stays hidden — listen in reverse, mimic it, and crack the clip together.")
-                    RuleStep("2", "Battle (1v1 & Teams)", "Go head-to-head in Traditional mode or Pass the Bomb — record your own phrase and score if opponents can't defuse it.")
-                    RuleStep("3", "Free Play", "No score or rounds — say or type anything and hear it flipped.")
+                    RuleStep("1", "Co-op", "Play up to 20 rounds as a group. Every phrase is hidden — copy the reverse audio and crack it together.")
+                    RuleStep("2", "Battle (Solo, 1v1 & Teams)", "Choose Mixtape (our categories) or Freestyle (record your own), then play Traditional or Pass the Bomb (+1 for every rival that fails until someone cracks it!).")
+                    RuleStep("3", "Free Play", "Zero rules, zero scores — say or type anything and laugh at the rewind.")
                 }
             },
             confirmButton = {
@@ -252,12 +253,13 @@ private fun VisualModeBanner(
     subtitle: String,
     artworkRes: Int,
     accentColor: Color,
+    bannerHeight: androidx.compose.ui.unit.Dp = 108.dp,
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(108.dp)
+            .height(bannerHeight)
             .shadow(14.dp, RoundedCornerShape(24.dp), ambientColor = accentColor, spotColor = accentColor)
             .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick)
@@ -273,8 +275,8 @@ private fun VisualModeBanner(
                 .fillMaxSize()
                 .background(
                     Brush.horizontalGradient(
-                        0.0f to Color(0xEC0E0A22),
-                        0.48f to Color(0xC8100B26),
+                        0.0f to Color(0xF00E0A22),
+                        0.52f to Color(0xCC100B26),
                         0.82f to Color(0x28100B26),
                         1.0f to Color.Transparent
                     )
@@ -283,28 +285,68 @@ private fun VisualModeBanner(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .border(1.5.dp, accentColor.copy(alpha = 0.55f), RoundedCornerShape(26.dp))
+                .border(1.5.dp, accentColor.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
         )
         Column(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .padding(horizontal = 22.dp),
+                .fillMaxWidth(0.70f)
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 27.sp,
+                fontSize = 26.sp,
                 fontWeight = FontWeight.Black,
                 letterSpacing = (-0.3).sp
             )
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = subtitle,
                 color = accentColor,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.ExtraBold,
+                lineHeight = 17.sp
             )
+        }
+    }
+}
+
+@Composable
+private fun SetupSubMenuHeader(
+    title: String,
+    kicker: String?,
+    onBack: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.75f))
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(
+                    title,
+                    color = Color.White,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Black
+                )
+                if (!kicker.isNullOrBlank()) {
+                    Text(
+                        kicker,
+                        color = NurrelsColors.TextSecondary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
     }
 }
@@ -330,16 +372,236 @@ private fun RuleStep(num: String, title: String, desc: String) {
 }
 
 // -----------------------------------------------------------------------------
-// STANDALONE CO-OP SETUP (1–20 ROUNDS OR ENDLESS, ANSWER ALWAYS HIDDEN)
+// BATTLE HUB (SOLO / 1V1 / TEAMS — MATCHING HOMEPAGE VISUAL TILE BANNERS)
 // -----------------------------------------------------------------------------
+@Composable
+fun BattleHubScreen(
+    viewModel: GameViewModel
+) {
+    NeonBackground(accentColor = NurrelsColors.Cyan, secondaryAccent = NurrelsColors.Magenta) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 14.dp)
+        ) {
+            SetupSubMenuHeader(
+                title = "Battle",
+                kicker = "Pick your arena",
+                onBack = { viewModel.goHome() }
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                VisualModeBanner(
+                    title = "Solo",
+                    subtitle = "Just you, your dignity, and a high score.",
+                    artworkRes = R.drawable.mode_solo,
+                    accentColor = NurrelsColors.Gold,
+                    bannerHeight = 132.dp,
+                    onClick = { viewModel.openSoloSetup() }
+                )
+
+                VisualModeBanner(
+                    title = "1v1",
+                    subtitle = "Two players. One phone. Zero mercy.",
+                    artworkRes = R.drawable.mode_1v1,
+                    accentColor = NurrelsColors.Cyan,
+                    bannerHeight = 132.dp,
+                    onClick = { viewModel.selectBattlePlayers(oneOnOne = true) }
+                )
+
+                VisualModeBanner(
+                    title = "Teams",
+                    subtitle = "2–4 squads. Maximum chaos.",
+                    artworkRes = R.drawable.mode_teams,
+                    accentColor = NurrelsColors.Magenta,
+                    bannerHeight = 132.dp,
+                    onClick = { viewModel.selectBattlePlayers(oneOnOne = false) }
+                )
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// BATTLE SUB-MENU 1: PHRASE SOURCE (MIXTAPE vs FREESTYLE)
+// -----------------------------------------------------------------------------
+@Composable
+fun BattleSourceScreen(
+    state: GameUiState,
+    viewModel: GameViewModel
+) {
+    val label = if (state.battleIsOneOnOne) "1v1" else "Teams"
+
+    NeonBackground(accentColor = NurrelsColors.Cyan, secondaryAccent = NurrelsColors.Purple) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 14.dp)
+        ) {
+            SetupSubMenuHeader(
+                title = label,
+                kicker = "Where do the phrases come from?",
+                onBack = { viewModel.handleSystemBack() }
+            )
+
+            Spacer(Modifier.height(28.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                VisualModeBanner(
+                    title = "Mixtape",
+                    subtitle = "Spin our categories, roll 1–4 words, mimic the hidden tape.",
+                    artworkRes = R.drawable.mode_mixtape,
+                    accentColor = NurrelsColors.Cyan,
+                    bannerHeight = 152.dp,
+                    onClick = { viewModel.selectBattlePhraseSource(PhraseSource.MIXTAPE) }
+                )
+
+                VisualModeBanner(
+                    title = "Freestyle",
+                    subtitle = if (state.battleIsOneOnOne) {
+                        "Record any phrase you want and arm a Pass the Bomb trap."
+                    } else {
+                        "Record any phrase you want. Make them suffer."
+                    },
+                    artworkRes = R.drawable.mode_freestyle,
+                    accentColor = NurrelsColors.Magenta,
+                    bannerHeight = 152.dp,
+                    onClick = { viewModel.selectBattlePhraseSource(PhraseSource.FREESTYLE) }
+                )
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// BATTLE SUB-MENU 2: SCORING RULES (TRADITIONAL vs PASS THE BOMB)
+// -----------------------------------------------------------------------------
+@Composable
+fun BattleScoringScreen(
+    state: GameUiState,
+    viewModel: GameViewModel
+) {
+    val formatLabel = if (state.battleIsOneOnOne) "1v1" else "Teams"
+    val sourceLabel = if (state.phraseSource == PhraseSource.MIXTAPE) "Mixtape" else "Freestyle"
+
+    val tradDesc = when {
+        state.battleIsOneOnOne ->
+            "Mimic the hidden tape and crack your own rewind for +1."
+        state.phraseSource == PhraseSource.FREESTYLE ->
+            "Record any phrase, mimic it backwards — your squad cracks it for +1."
+        else ->
+            "Mimic the hidden tape. Your squad races the clock for +1."
+    }
+
+    NeonBackground(accentColor = NurrelsColors.Gold, secondaryAccent = NurrelsColors.Magenta) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp, vertical = 14.dp)
+        ) {
+            SetupSubMenuHeader(
+                title = "$formatLabel • $sourceLabel",
+                kicker = "Pick how you score",
+                onBack = { viewModel.handleSystemBack() }
+            )
+
+            Spacer(Modifier.height(28.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                VisualModeBanner(
+                    title = "Traditional",
+                    subtitle = tradDesc,
+                    artworkRes = R.drawable.mode_traditional,
+                    accentColor = NurrelsColors.Cyan,
+                    bannerHeight = 156.dp,
+                    onClick = { viewModel.selectBattleScoring(BattleRule.TRADITIONAL) }
+                )
+
+                VisualModeBanner(
+                    title = "Pass the Bomb",
+                    subtitle = "Pass the reverse clip to rivals. +1 for every team that fails — ends the second someone cracks it!",
+                    artworkRes = R.drawable.mode_bomb,
+                    accentColor = NurrelsColors.Gold,
+                    bannerHeight = 156.dp,
+                    onClick = { viewModel.selectBattleScoring(BattleRule.PASS_THE_BOMB) }
+                )
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// SOLO & CO-OP ROUND STEPPER SETUP (1–20 ROUNDS OR ENDLESS, ANSWER ALWAYS HIDDEN)
+// -----------------------------------------------------------------------------
+@Composable
+fun SoloSetupScreen(
+    state: GameUiState,
+    viewModel: GameViewModel
+) {
+    RoundRunSetupBody(
+        title = "Solo",
+        tagline = "Just you, your dignity, and a personal best.",
+        selectedRounds = state.soloTotalRounds,
+        bestScore = state.soloBestScore,
+        bestStreak = state.soloBestStreak,
+        accent = NurrelsColors.Gold,
+        secondary = NurrelsColors.Cyan,
+        onBack = { viewModel.handleSystemBack() },
+        onSelectRounds = { viewModel.setSoloTotalRounds(it) },
+        onPlay = { viewModel.startSoloMatch() }
+    )
+}
+
 @Composable
 fun CoopSetupScreen(
     state: GameUiState,
     viewModel: GameViewModel
 ) {
-    val selectedRounds = state.coopTotalRounds
+    RoundRunSetupBody(
+        title = "Co-op",
+        tagline = "One squad, hidden phrases. Chase a high score together.",
+        selectedRounds = state.coopTotalRounds,
+        bestScore = state.coopBestScore,
+        bestStreak = state.coopBestStreak,
+        accent = NurrelsColors.Gold,
+        secondary = NurrelsColors.Cyan,
+        onBack = { viewModel.goHome() },
+        onSelectRounds = { viewModel.setCoopTotalRounds(it) },
+        onPlay = { viewModel.startCoopMatch() }
+    )
+}
 
-    NeonBackground(accentColor = NurrelsColors.Gold, secondaryAccent = NurrelsColors.Cyan) {
+@Composable
+private fun RoundRunSetupBody(
+    title: String,
+    tagline: String,
+    selectedRounds: Int?,
+    bestScore: Int,
+    bestStreak: Int,
+    accent: Color,
+    secondary: Color,
+    onBack: () -> Unit,
+    onSelectRounds: (Int?) -> Unit,
+    onPlay: () -> Unit
+) {
+    NeonBackground(accentColor = accent, secondaryAccent = secondary) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -347,24 +609,11 @@ fun CoopSetupScreen(
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = { viewModel.goHome() },
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.75f))
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
-                }
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    "Co-op",
-                    color = Color.White,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Black
-                )
-            }
+            SetupSubMenuHeader(
+                title = title,
+                kicker = tagline,
+                onBack = onBack
+            )
 
             Spacer(Modifier.height(22.dp))
 
@@ -375,7 +624,7 @@ fun CoopSetupScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                if (state.coopBestScore > 0 || state.coopBestStreak > 0) {
+                if (bestScore > 0 || bestStreak > 0) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -392,7 +641,7 @@ fun CoopSetupScreen(
                             Text("HIGH SCORE", color = NurrelsColors.Gold, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                         }
                         Text(
-                            text = "${state.coopBestScore} PTS • 🔥 ${state.coopBestStreak}",
+                            text = "$bestScore PTS • 🔥 $bestStreak",
                             color = Color.White,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Black
@@ -429,7 +678,7 @@ fun CoopSetupScreen(
                                     selectedRounds <= 1 -> 1
                                     else -> selectedRounds - 1
                                 }
-                                viewModel.setCoopTotalRounds(next)
+                                onSelectRounds(next)
                             },
                             modifier = Modifier
                                 .size(50.dp)
@@ -453,7 +702,7 @@ fun CoopSetupScreen(
                                     selectedRounds >= 20 -> 20
                                     else -> selectedRounds + 1
                                 }
-                                viewModel.setCoopTotalRounds(next)
+                                onSelectRounds(next)
                             },
                             modifier = Modifier
                                 .size(50.dp)
@@ -485,7 +734,7 @@ fun CoopSetupScreen(
                                         color = if (isSel) NurrelsColors.Gold else Color.Transparent,
                                         shape = RoundedCornerShape(14.dp)
                                     )
-                                    .clickable { viewModel.setCoopTotalRounds(value) }
+                                    .clickable { onSelectRounds(value) }
                                     .padding(vertical = 11.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -505,7 +754,7 @@ fun CoopSetupScreen(
 
             NeonActionButton(
                 text = "PLAY",
-                onClick = { viewModel.startCoopMatch() },
+                onClick = onPlay,
                 gradient = listOf(NurrelsColors.Gold, Color(0xFFF77F00)),
                 textColor = Color(0xFF1A0E00)
             )
@@ -514,13 +763,17 @@ fun CoopSetupScreen(
 }
 
 // -----------------------------------------------------------------------------
-// BATTLE SETUP (1v1 OR TEAMS • TRADITIONAL OR PASS THE BOMB • HIDE ANSWER)
+// BATTLE ROSTER & TARGET SETUP (CLEAN FINAL STEP — ZERO CLUTTER!)
 // -----------------------------------------------------------------------------
 @Composable
 fun BattleSetupScreen(
     state: GameUiState,
     viewModel: GameViewModel
 ) {
+    val formatTag = if (state.battleIsOneOnOne) "1V1" else "TEAMS"
+    val sourceTag = if (state.phraseSource == PhraseSource.MIXTAPE) "MIXTAPE" else "FREESTYLE"
+    val ruleTag = if (state.battleRule == BattleRule.PASS_THE_BOMB) "💣 PASS THE BOMB" else "TRADITIONAL"
+
     NeonBackground(accentColor = NurrelsColors.Cyan, secondaryAccent = NurrelsColors.Magenta) {
         Column(
             modifier = Modifier
@@ -529,26 +782,13 @@ fun BattleSetupScreen(
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = { viewModel.goHome() },
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.75f))
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Color.White)
-                }
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    "Battle",
-                    color = Color.White,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Black
-                )
-            }
+            SetupSubMenuHeader(
+                title = "Lineup",
+                kicker = "$formatTag • $sourceTag • $ruleTag",
+                onBack = { viewModel.handleSystemBack() }
+            )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
 
             Column(
                 modifier = Modifier
@@ -556,124 +796,14 @@ fun BattleSetupScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // FORMAT: 1v1 vs TEAMS
-                Text(
-                    "PLAYERS",
-                    color = NurrelsColors.TextSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.2.sp
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    StyleChip(
-                        title = "⚔️ 1v1",
-                        desc = "Two players, one phone",
-                        selected = state.battleIsOneOnOne,
-                        accent = NurrelsColors.Gold,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setBattleFormat(true) }
-                    )
-                    StyleChip(
-                        title = "🏆 Teams",
-                        desc = "2–4 teams head-to-head",
-                        selected = !state.battleIsOneOnOne,
-                        accent = NurrelsColors.Cyan,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setBattleFormat(false) }
-                    )
-                }
-
-                // RULE STYLE: TRADITIONAL vs PASS THE BOMB
-                Text(
-                    "MODE",
-                    color = NurrelsColors.TextSecondary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.2.sp
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    StyleChip(
-                        title = "🎙️ Traditional",
-                        desc = if (state.battleIsOneOnOne) "Mimic & guess own clip" else "Your team guesses",
-                        selected = state.battleRule == BattleRule.TRADITIONAL,
-                        accent = NurrelsColors.Cyan,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setBattleRule(BattleRule.TRADITIONAL) }
-                    )
-                    StyleChip(
-                        title = "💣 Pass the Bomb",
-                        desc = "Score if others fail",
-                        selected = state.battleRule == BattleRule.PASS_THE_BOMB,
-                        accent = NurrelsColors.Magenta,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setBattleRule(BattleRule.PASS_THE_BOMB) }
-                    )
-                }
-
-                // HIDE ANSWER TOGGLE (Teams Traditional only; 1v1 Traditional is always hidden)
-                if (!state.battleIsOneOnOne && state.battleRule == BattleRule.TRADITIONAL) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                if (state.hideAnswerInTeams) NurrelsColors.Purple.copy(alpha = 0.24f)
-                                else NurrelsColors.Surface.copy(alpha = 0.72f)
-                            )
-                            .border(
-                                width = if (state.hideAnswerInTeams) 1.5.dp else 1.dp,
-                                color = if (state.hideAnswerInTeams) NurrelsColors.Magenta else Color.White.copy(alpha = 0.1f),
-                                shape = RoundedCornerShape(16.dp)
-                            )
-                            .clickable { viewModel.setHideAnswerInTeams(!state.hideAnswerInTeams) }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Rounded.VisibilityOff,
-                            contentDescription = null,
-                            tint = if (state.hideAnswerInTeams) NurrelsColors.Magenta else NurrelsColors.TextMuted,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                "Hide Answer",
-                                color = Color.White,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Black
-                            )
-                            Text(
-                                "Speaker mimics audio by ear too",
-                                color = NurrelsColors.TextMuted,
-                                fontSize = 12.sp
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(
-                                    if (state.hideAnswerInTeams) NurrelsColors.Magenta
-                                    else Color.White.copy(alpha = 0.12f)
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (state.hideAnswerInTeams) {
-                                Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                            }
-                        }
-                    }
-                }
-
-                // PLAYER / TEAM NAMES
                 if (state.battleIsOneOnOne) {
+                    Text(
+                        "PLAYERS",
+                        color = NurrelsColors.TextSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.2.sp
+                    )
                     PlayerInputCard(
                         value = state.playerOneName,
                         placeholder = "Player 1",
@@ -745,6 +875,8 @@ fun BattleSetupScreen(
                         }
                     }
                 }
+
+                Spacer(Modifier.height(6.dp))
 
                 WinConditionSelector(
                     targetScore = state.targetScore,
@@ -855,7 +987,7 @@ private fun WinConditionSelector(
 }
 
 // -----------------------------------------------------------------------------
-// FREE PLAY & PASS THE BOMB COMPOSE SCREENS (SPEAK / TYPE + HOLD-TO-RECORD)
+// FREE PLAY & FREESTYLE COMPOSE (NO SECRET ANSWER BOX ANYWHERE!)
 // -----------------------------------------------------------------------------
 @Composable
 fun FreePlaySetupScreen(
@@ -867,6 +999,7 @@ fun FreePlaySetupScreen(
         title = "Free Play",
         subtitleBadge = null,
         showScoreboard = false,
+        allowTypeTab = true,
         state = state,
         viewModel = viewModel,
         onEnsureMicPermission = onEnsureMicPermission
@@ -879,10 +1012,16 @@ fun PassBombComposeScreen(
     viewModel: GameViewModel,
     onEnsureMicPermission: (() -> Unit) -> Unit
 ) {
+    val badge = if (state.isPassTheBomb) {
+        "💣 ${state.currentTeam.name.uppercase()} — RECORD YOUR BOMB PHRASE"
+    } else {
+        "🎙️ ${state.currentTeam.name.uppercase()} — RECORD ANY PHRASE"
+    }
     CustomPhraseComposeBody(
-        title = "Set the Bomb",
-        subtitleBadge = "💣 ${state.currentTeam.name.uppercase()} — RECORD OR TYPE YOUR PHRASE",
+        title = if (state.isPassTheBomb) "Set the Bomb" else "Freestyle",
+        subtitleBadge = badge,
         showScoreboard = true,
+        allowTypeTab = false,
         state = state,
         viewModel = viewModel,
         onEnsureMicPermission = onEnsureMicPermission
@@ -894,12 +1033,13 @@ private fun CustomPhraseComposeBody(
     title: String,
     subtitleBadge: String?,
     showScoreboard: Boolean,
+    allowTypeTab: Boolean,
     state: GameUiState,
     viewModel: GameViewModel,
     onEnsureMicPermission: (() -> Unit) -> Unit
 ) {
     var typedPhrase by remember { mutableStateOf("") }
-    var optionalVoiceAnswer by remember { mutableStateOf("") }
+    val useVoice = if (allowTypeTab) state.ffaUseVoiceInput else true
 
     NeonBackground(
         accentColor = if (state.isRecording) Color(0xFFFF1E4D) else NurrelsColors.Magenta,
@@ -923,7 +1063,7 @@ private fun CustomPhraseComposeBody(
                     coopScore = state.coopScore,
                     streakCount = state.streakCount,
                     roundNumber = state.roundNumber,
-                    coopTotalRounds = state.coopTotalRounds,
+                    coopTotalRounds = state.activeTotalRounds,
                     onHomeClick = { viewModel.goHome() }
                 )
             } else {
@@ -959,112 +1099,88 @@ private fun CustomPhraseComposeBody(
                     Text(
                         text = subtitleBadge,
                         color = NurrelsColors.Gold,
-                        fontSize = 12.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 1.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 12.dp)
+                            .padding(vertical = 8.dp)
                     )
                 } else {
                     Spacer(Modifier.height(6.dp))
                 }
 
-                // Clean Speak / Type switch
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(NurrelsColors.Surface.copy(alpha = 0.8f))
-                        .padding(4.dp)
-                ) {
-                    InputTab(
-                        label = "Speak",
-                        icon = Icons.Rounded.Mic,
-                        selected = state.ffaUseVoiceInput,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setFreeForAllInputMode(true) }
-                    )
-                    InputTab(
-                        label = "Type",
-                        icon = Icons.Rounded.Keyboard,
-                        selected = !state.ffaUseVoiceInput,
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setFreeForAllInputMode(false) }
-                    )
+                if (allowTypeTab) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(NurrelsColors.Surface.copy(alpha = 0.8f))
+                            .padding(4.dp)
+                    ) {
+                        InputTab(
+                            label = "Speak",
+                            icon = Icons.Rounded.Mic,
+                            selected = state.ffaUseVoiceInput,
+                            modifier = Modifier.weight(1f),
+                            onClick = { viewModel.setFreeForAllInputMode(true) }
+                        )
+                        InputTab(
+                            label = "Type",
+                            icon = Icons.Rounded.Keyboard,
+                            selected = !state.ffaUseVoiceInput,
+                            modifier = Modifier.weight(1f),
+                            onClick = { viewModel.setFreeForAllInputMode(false) }
+                        )
+                    }
+                    Spacer(Modifier.height(18.dp))
                 }
 
-                Spacer(Modifier.height(18.dp))
-
-                if (state.ffaUseVoiceInput) {
+                if (useVoice) {
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.SpaceBetween
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        OutlinedTextField(
-                            value = optionalVoiceAnswer,
-                            onValueChange = { optionalVoiceAnswer = it },
-                            placeholder = { Text("Secret answer (optional)", color = NurrelsColors.TextMuted) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = NurrelsColors.Cyan,
-                                unfocusedBorderColor = Color.Transparent,
-                                focusedContainerColor = NurrelsColors.Surface.copy(alpha = 0.85f),
-                                unfocusedContainerColor = NurrelsColors.Surface.copy(alpha = 0.75f),
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White
-                            )
+                        LiveMicWaveform(
+                            bars = state.liveWaveBars,
+                            color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.Magenta.copy(alpha = 0.4f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp)
                         )
 
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            LiveMicWaveform(
-                                bars = state.liveWaveBars,
-                                color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.Magenta.copy(alpha = 0.4f),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(54.dp)
-                            )
+                        HoldToRecordButton(
+                            isRecording = state.isRecording,
+                            isProcessing = state.isProcessingRecording,
+                            buttonSize = 134.dp,
+                            reelSize = 278.dp,
+                            glowColor = NurrelsColors.Magenta,
+                            onEnsureMicPermission = onEnsureMicPermission,
+                            onStartRecording = { viewModel.startFfaVoiceRecording() },
+                            onCompleteRecording = { viewModel.stopFfaVoiceRecording() },
+                            onCancelRecording = { viewModel.cancelActiveRecording() }
+                        )
 
-                            HoldToRecordButton(
-                                isRecording = state.isRecording,
-                                isProcessing = state.isProcessingRecording,
-                                buttonSize = 132.dp,
-                                reelSize = 276.dp,
-                                glowColor = NurrelsColors.Magenta,
-                                onEnsureMicPermission = onEnsureMicPermission,
-                                onStartRecording = { viewModel.startFfaVoiceRecording() },
-                                onCompleteRecording = { viewModel.stopFfaVoiceRecording(optionalVoiceAnswer) },
-                                onCancelRecording = { viewModel.cancelActiveRecording() }
-                            )
+                        Text(
+                            text = when {
+                                state.isProcessingRecording -> "REVERSING..."
+                                state.isRecording -> "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
+                                else -> "HOLD TO RECORD"
+                            },
+                            color = if (state.isRecording) NurrelsColors.Coral else Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.4.sp
+                        )
 
-                            Text(
-                                text = when {
-                                    state.isProcessingRecording -> "REVERSING..."
-                                    state.isRecording -> "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
-                                    else -> "HOLD TO RECORD"
-                                },
-                                color = if (state.isRecording) NurrelsColors.Coral else Color.White,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 1.4.sp
-                            )
-
-                            state.recordError?.let { err ->
-                                Spacer(Modifier.height(8.dp))
-                                Text(err, color = NurrelsColors.Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            }
+                        state.recordError?.let { err ->
+                            Spacer(Modifier.height(8.dp))
+                            Text(err, color = NurrelsColors.Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
-
-                        Spacer(Modifier.height(14.dp))
                     }
                 } else {
                     Column(
@@ -1102,39 +1218,6 @@ private fun CustomPhraseComposeBody(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun StyleChip(
-    title: String,
-    desc: String,
-    selected: Boolean,
-    accent: Color,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = if (selected) accent.copy(alpha = 0.2f) else NurrelsColors.Surface.copy(alpha = 0.7f),
-        border = if (selected) BorderStroke(2.dp, accent) else null
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Text(
-                title,
-                color = if (selected) Color.White else NurrelsColors.TextSecondary,
-                fontWeight = FontWeight.Black,
-                fontSize = 15.sp
-            )
-            Spacer(Modifier.height(3.dp))
-            Text(
-                desc,
-                color = NurrelsColors.TextMuted,
-                fontSize = 12.sp,
-                lineHeight = 15.sp
-            )
         }
     }
 }

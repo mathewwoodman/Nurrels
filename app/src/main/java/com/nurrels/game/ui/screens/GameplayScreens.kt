@@ -171,7 +171,11 @@ fun TopicWheelScreen(
     viewModel: GameViewModel
 ) {
     var spinTrigger by remember { mutableIntStateOf(0) }
-    val activeAccent = if (state.mode == GameMode.COOP) NurrelsColors.Cyan else state.currentTeam.color
+    val activeAccent = when (state.mode) {
+        GameMode.SOLO -> NurrelsColors.Gold
+        GameMode.COOP -> NurrelsColors.Cyan
+        else -> state.currentTeam.color
+    }
 
     NeonBackground(accentColor = activeAccent, secondaryAccent = NurrelsColors.Purple) {
         Column(
@@ -183,13 +187,19 @@ fun TopicWheelScreen(
             MinimalTopBar(
                 onHomeClick = { viewModel.goHome() },
                 centerContent = {
-                    val turnLabel = when (state.mode) {
-                        GameMode.COOP -> if (state.coopTotalRounds != null) {
+                    val turnLabel = when {
+                        state.mode == GameMode.SOLO -> if (state.soloTotalRounds != null) {
+                            "SOLO • ROUND ${state.roundNumber}/${state.soloTotalRounds}"
+                        } else {
+                            "SOLO • ROUND ${state.roundNumber}"
+                        }
+                        state.mode == GameMode.COOP -> if (state.coopTotalRounds != null) {
                             "CO-OP • ROUND ${state.roundNumber}/${state.coopTotalRounds}"
                         } else {
                             "CO-OP • ROUND ${state.roundNumber}"
                         }
-                        else -> state.currentSpeakerName.uppercase()
+                        state.isPassTheBomb -> "💣 ${state.currentTeam.name.uppercase()} — ARM BOMB"
+                        else -> state.currentTeam.name.uppercase()
                     }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -389,67 +399,20 @@ fun DiceRollScreen(
                         .padding(bottom = 14.dp)
                 ) {
                     if (rolled != null) {
-                        if (state.shouldHideAnswerOnPrompt) {
-                            NeonActionButton(
-                                text = "START",
-                                onClick = {
-                                    viewModel.haptics.tap()
-                                    viewModel.proceedToPromptAndRecord()
-                                },
-                                gradient = listOf(category.accentColor, category.secondaryColor),
-                                textColor = Color(0xFF0A0A16),
-                                height = 64.dp
-                            )
-                        } else {
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        viewModel.haptics.tap()
-                                        viewModel.proceedToPromptAndRecord()
-                                    },
-                                shape = RoundedCornerShape(22.dp),
-                                color = Color(0xFFFF2A54).copy(alpha = 0.22f),
-                                border = BorderStroke(3.dp, Color(0xFFFF2A54))
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                listOf(Color(0xFFFF2A54), Color(0xFFFF6B00))
-                                            )
-                                        )
-                                        .padding(vertical = 20.dp, horizontal = 16.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            Icons.Rounded.VisibilityOff,
-                                            contentDescription = null,
-                                            tint = Color.White,
-                                            modifier = Modifier.size(28.dp)
-                                        )
-                                        Spacer(Modifier.width(10.dp))
-                                        Text(
-                                            text = "HIDE SCREEN",
-                                            color = Color.White,
-                                            fontSize = 25.sp,
-                                            fontWeight = FontWeight.Black,
-                                            letterSpacing = 1.2.sp
-                                        )
-                                    }
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        text = "${state.currentSpeakerName.uppercase()} — TAP TO REVEAL",
-                                        color = Color.White.copy(alpha = 0.92f),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        letterSpacing = 0.8.sp
-                                    )
-                                }
-                            }
-                        }
+                        NeonActionButton(
+                            text = if (state.isPassTheBomb) "💣 PASS THE BOMB" else "START",
+                            onClick = {
+                                viewModel.haptics.tap()
+                                viewModel.proceedToPromptAndRecord()
+                            },
+                            gradient = if (state.isPassTheBomb) {
+                                listOf(NurrelsColors.Gold, NurrelsColors.Magenta)
+                            } else {
+                                listOf(category.accentColor, category.secondaryColor)
+                            },
+                            textColor = Color(0xFF0A0A16),
+                            height = 64.dp
+                        )
                     } else {
                         NeonActionButton(
                             text = if (isRolling) "ROLLING..." else "ROLL",
@@ -466,7 +429,7 @@ fun DiceRollScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 3: MERGED PROMPT + HOLD-TO-RECORD (OPEN HERO TYPOGRAPHY, NO HEAVY BOXES)
+// SCREEN 3: MERGED PROMPT + HOLD-TO-RECORD (ALWAYS HIDDEN — MIMIC BY EAR!)
 // -----------------------------------------------------------------------------
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -511,7 +474,7 @@ fun PromptAndRecordScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // OPEN, FLOATING CATEGORY + PHRASE (OR BLIND WORD-COUNT DOTS WHEN HIDDEN!)
+                // OPEN, FLOATING CATEGORY + BLIND WORD-COUNT DOTS (WRITTEN PHRASE ALWAYS HIDDEN!)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -529,6 +492,18 @@ fun PromptAndRecordScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
+                        if (state.isPassTheBomb) {
+                            Text(
+                                text = "💣 ${state.bombGuesserTeam.name.uppercase()} — MIMIC THE BOMB",
+                                color = NurrelsColors.Gold,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.6.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(10.dp))
+                        }
+
                         state.selectedCategory?.let { cat ->
                             Text(
                                 text = "${cat.emoji}  ${cat.name.uppercase()}",
@@ -541,9 +516,9 @@ fun PromptAndRecordScreen(
                             Spacer(Modifier.height(12.dp))
                         }
 
-                        if (state.shouldHideAnswerOnPrompt) {
-                            val words = state.secretPhrase.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-                            val wordCount = state.rolledWordCount ?: words.size
+                        val words = state.secretPhrase.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+                        val wordCount = state.rolledWordCount ?: words.size
+                        if (wordCount > 0) {
                             Text(
                                 text = if (wordCount == 1) "1 WORD" else "$wordCount WORDS",
                                 color = Color.White,
@@ -574,16 +549,11 @@ fun PromptAndRecordScreen(
                             }
                         } else {
                             Text(
-                                text = state.secretPhrase.ifBlank { "Your Recording" },
+                                text = "LISTEN & MIMIC",
                                 color = Color.White,
-                                fontSize = when {
-                                    state.secretPhrase.length > 32 -> 26.sp
-                                    state.secretPhrase.length > 20 -> 32.sp
-                                    else -> 42.sp
-                                },
+                                fontSize = 32.sp,
                                 fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center,
-                                lineHeight = 46.sp
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
@@ -728,7 +698,7 @@ fun PassDeviceScreen(
                 coopScore = state.coopScore,
                 streakCount = state.streakCount,
                 roundNumber = state.roundNumber,
-                coopTotalRounds = state.coopTotalRounds,
+                coopTotalRounds = state.activeTotalRounds,
                 onHomeClick = { viewModel.goHome() }
             )
 
@@ -816,7 +786,7 @@ fun PassDeviceScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val readyLabel = when (state.passReason) {
-                        PassReason.PASS_BOMB_TO_OPPONENT -> "I'M READY — DEFUSE IT!"
+                        PassReason.PASS_BOMB_TO_OPPONENT -> "I'M READY — LISTEN & MIMIC!"
                         else -> "I'M READY"
                     }
                     NeonActionButton(
@@ -827,7 +797,7 @@ fun PassDeviceScreen(
                         height = 64.dp
                     )
 
-                    if (state.mode == GameMode.COOP && state.coopTotalRounds == null && state.roundHistory.isNotEmpty()) {
+                    if ((state.mode == GameMode.COOP || state.mode == GameMode.SOLO) && state.activeTotalRounds == null && state.roundHistory.isNotEmpty()) {
                         TextButton(onClick = { viewModel.finishCoopEarlyToSummary() }) {
                             Text(
                                 text = "End Game & View Summary",
@@ -905,8 +875,14 @@ fun TeamGuessScreen(
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                val guessHeadline = when {
+                    state.mode == GameMode.SOLO -> "Your Guess"
+                    state.mode == GameMode.COOP -> "Everyone's Guess"
+                    state.isPassTheBomb -> "${state.bombGuesserTeam.name} — Defuse!"
+                    else -> "${state.currentGuesserName}'s Guess"
+                }
                 Text(
-                    text = "${state.currentGuesserName}'s Guess",
+                    text = guessHeadline,
                     color = Color.White,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Black,
@@ -952,67 +928,89 @@ fun TeamGuessScreen(
 
                 Spacer(Modifier.height(18.dp))
 
-                // CLEAN FLOATING ANSWER INPUT (NO HEAVY OUTER CONTAINER BOX)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .offset { IntOffset(shakeOffset.value.roundToInt(), 0) },
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    OutlinedTextField(
-                        value = typedGuess,
-                        onValueChange = { typedGuess = it },
-                        placeholder = { Text("Type your answer...", color = NurrelsColors.TextMuted) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(
-                            onDone = {
-                                if (typedGuess.isNotBlank()) {
-                                    viewModel.submitTypedGuess(typedGuess)
-                                    typedGuess = ""
+                if (state.hasKnownPhraseText && state.secretPhrase.isNotBlank()) {
+                    // CLEAN FLOATING ANSWER INPUT (MIXTAPE / TYPED FREE PLAY)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset { IntOffset(shakeOffset.value.roundToInt(), 0) },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        OutlinedTextField(
+                            value = typedGuess,
+                            onValueChange = { typedGuess = it },
+                            placeholder = { Text("Type your answer...", color = NurrelsColors.TextMuted) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    if (typedGuess.isNotBlank()) {
+                                        viewModel.submitTypedGuess(typedGuess)
+                                        typedGuess = ""
+                                    }
                                 }
-                            }
-                        ),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = NurrelsColors.Cyan,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.22f),
-                            focusedContainerColor = NurrelsColors.Background.copy(alpha = 0.72f),
-                            unfocusedContainerColor = NurrelsColors.Background.copy(alpha = 0.62f)
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(Modifier.height(12.dp))
-
-                    NeonActionButton(
-                        text = "SUBMIT",
-                        enabled = typedGuess.isNotBlank(),
-                        onClick = {
-                            viewModel.submitTypedGuess(typedGuess)
-                            typedGuess = ""
-                        },
-                        gradient = listOf(NurrelsColors.Cyan, Color(0xFF00B4D8)),
-                        height = 54.dp
-                    )
-
-                    state.lastGuessFeedback?.let { msg ->
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = msg,
-                            color = NurrelsColors.Coral,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            textAlign = TextAlign.Center
+                            ),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                focusedBorderColor = NurrelsColors.Cyan,
+                                unfocusedBorderColor = Color.White.copy(alpha = 0.22f),
+                                focusedContainerColor = NurrelsColors.Background.copy(alpha = 0.72f),
+                                unfocusedContainerColor = NurrelsColors.Background.copy(alpha = 0.62f)
+                            ),
+                            modifier = Modifier.fillMaxWidth()
                         )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        NeonActionButton(
+                            text = "SUBMIT",
+                            enabled = typedGuess.isNotBlank(),
+                            onClick = {
+                                viewModel.submitTypedGuess(typedGuess)
+                                typedGuess = ""
+                            },
+                            gradient = listOf(NurrelsColors.Cyan, Color(0xFF00B4D8)),
+                            height = 54.dp
+                        )
+
+                        state.lastGuessFeedback?.let { msg ->
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = msg,
+                                color = NurrelsColors.Coral,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        TextButton(onClick = { viewModel.giveUpRound() }) {
+                            Text(
+                                text = if (state.isPassTheBomb) "Give up (💣 +1 to ${state.currentTeam.name})" else "Give up",
+                                color = Color.White.copy(alpha = 0.65f),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
-                }
-
-                Spacer(Modifier.height(10.dp))
-
-                if (!state.hasKnownPhraseText) {
+                } else {
+                    // SPOKEN FREESTYLE / FREE PLAY: SHOUT GUESSES ALOUD, SETTER JUDGES!
+                    Text(
+                        text = if (state.isPassTheBomb) {
+                            "${state.currentTeam.name} judges their shout!"
+                        } else {
+                            "Shout your guess aloud!"
+                        },
+                        color = NurrelsColors.TextSecondary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(14.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -1020,44 +1018,35 @@ fun TeamGuessScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(NurrelsColors.Lime.copy(alpha = 0.18f))
-                                .border(1.5.dp, NurrelsColors.Lime.copy(alpha = 0.75f), RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(NurrelsColors.Lime.copy(alpha = 0.20f))
+                                .border(1.8.dp, NurrelsColors.Lime.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
                                 .clickable { viewModel.judgeRoundManually(won = true) }
-                                .padding(vertical = 13.dp),
+                                .padding(vertical = 16.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Check, null, tint = NurrelsColors.Lime, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Check, null, tint = NurrelsColors.Lime, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("GOT IT", color = NurrelsColors.Lime, fontWeight = FontWeight.Black)
+                                Text("GOT IT", color = NurrelsColors.Lime, fontSize = 16.sp, fontWeight = FontWeight.Black)
                             }
                         }
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(NurrelsColors.Coral.copy(alpha = 0.16f))
-                                .border(1.5.dp, NurrelsColors.Coral.copy(alpha = 0.75f), RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(NurrelsColors.Coral.copy(alpha = 0.18f))
+                                .border(1.8.dp, NurrelsColors.Coral.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
                                 .clickable { viewModel.judgeRoundManually(won = false) }
-                                .padding(vertical = 13.dp),
+                                .padding(vertical = 16.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Close, null, tint = NurrelsColors.Coral, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Close, null, tint = NurrelsColors.Coral, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("NOPE", color = NurrelsColors.Coral, fontWeight = FontWeight.Black)
+                                Text("NOPE", color = NurrelsColors.Coral, fontSize = 16.sp, fontWeight = FontWeight.Black)
                             }
                         }
-                    }
-                } else {
-                    TextButton(onClick = { viewModel.giveUpRound() }) {
-                        Text(
-                            text = if (state.isPassTheBomb) "Give up (Bomb Explodes)" else "Give up",
-                            color = Color.White.copy(alpha = 0.65f),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
                     }
                 }
 
@@ -1130,8 +1119,12 @@ fun ResultSplashScreen(
 
                 Text(
                     text = when {
-                        state.isPassTheBomb && state.lastRoundWon -> "BOOM! +1 FOR ${state.currentTeam.name.uppercase()}!"
-                        state.isPassTheBomb && state.bombWasDefused -> "BOMB DEFUSED! NO POINT"
+                        state.isPassTheBomb && state.bombWasDefused && state.bombPointsEarnedThisRound > 0 ->
+                            "🛡️ DEFUSED! (${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound})"
+                        state.isPassTheBomb && state.bombWasDefused ->
+                            "🛡️ BOMB DEFUSED! 0 PTS"
+                        state.isPassTheBomb ->
+                            "💣 BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}!"
                         state.lastRoundWon -> "NAILED IT! +1"
                         state.timedOut -> "TIME'S UP"
                         else -> "MISSED"
@@ -1210,18 +1203,19 @@ fun ComedyReplayScreen(
     val isPlayingFlipped = state.playingTag == "team_flipped"
     val isPlayingShouldSound = state.playingTag == "should_sound"
     val isFreePlay = state.mode == GameMode.FREE_PLAY
-    val usesForwardReveal = isFreePlay || state.isPassTheBomb
-    val isCoopFinished = state.mode == GameMode.COOP &&
-        state.coopTotalRounds != null &&
-        state.roundNumber >= state.coopTotalRounds
+    val usesForwardReveal = isFreePlay || state.isFreestyleBattle
+    val activeTotal = state.activeTotalRounds
+    val isRunFinished = (state.mode == GameMode.COOP || state.mode == GameMode.SOLO) &&
+        activeTotal != null &&
+        state.roundNumber >= activeTotal
 
-    val resultColor = if (state.lastRoundWon) NurrelsColors.Lime else Color(0xFFFF4D6D)
+    val resultColor = if (state.lastRoundWon || state.bombWasDefused) NurrelsColors.Lime else Color(0xFFFF4D6D)
 
     NeonBackground(
-        accentColor = if (state.lastRoundWon) NurrelsColors.Lime else NurrelsColors.Magenta,
+        accentColor = if (state.lastRoundWon || state.bombWasDefused) NurrelsColors.Lime else NurrelsColors.Magenta,
         secondaryAccent = NurrelsColors.Gold
     ) {
-        if (state.lastRoundWon) {
+        if (state.lastRoundWon || state.bombWasDefused) {
             ConfettiOverlay()
         }
 
@@ -1239,7 +1233,7 @@ fun ComedyReplayScreen(
                 coopScore = state.coopScore,
                 streakCount = state.streakCount,
                 roundNumber = state.roundNumber,
-                coopTotalRounds = state.coopTotalRounds,
+                coopTotalRounds = state.activeTotalRounds,
                 onHomeClick = { viewModel.goHome() }
             )
 
@@ -1265,7 +1259,7 @@ fun ComedyReplayScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         SpriteSheetAnimation(
-                            drawableRes = if (state.lastRoundWon) R.drawable.sprite_correct else R.drawable.sprite_incorrect,
+                            drawableRes = if (state.lastRoundWon || state.bombWasDefused) R.drawable.sprite_correct else R.drawable.sprite_incorrect,
                             columns = 4,
                             rows = 4,
                             fps = 9,
@@ -1275,8 +1269,12 @@ fun ComedyReplayScreen(
 
                         Text(
                             text = when {
-                                state.isPassTheBomb && state.lastRoundWon -> "BOOM! +1 FOR ${state.currentTeam.name.uppercase()}"
-                                state.isPassTheBomb && state.bombWasDefused -> "DEFUSED • NO POINT"
+                                state.isPassTheBomb && state.bombWasDefused && state.bombPointsEarnedThisRound > 0 ->
+                                    "🛡️ DEFUSED BY ${state.bombDefuserName.uppercase()} • ${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound}"
+                                state.isPassTheBomb && state.bombWasDefused ->
+                                    "🛡️ DEFUSED BY ${state.bombDefuserName.uppercase()} • 0 PTS"
+                                state.isPassTheBomb ->
+                                    "💣 BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}"
                                 state.lastRoundWon -> "CORRECT • +1"
                                 state.timedOut -> "TIME'S UP"
                                 else -> "MISSED"
@@ -1284,7 +1282,7 @@ fun ComedyReplayScreen(
                             color = resultColor,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Black,
-                            letterSpacing = 1.8.sp,
+                            letterSpacing = 1.6.sp,
                             textAlign = TextAlign.Center
                         )
 
@@ -1482,7 +1480,7 @@ fun ComedyReplayScreen(
             ) {
                 val buttonText = when {
                     isFreePlay -> "PLAY AGAIN"
-                    isCoopFinished -> "SEE RESULTS"
+                    isRunFinished -> "SEE RESULTS"
                     state.winnerTeam != null -> "SEE WINNER"
                     else -> "NEXT ROUND"
                 }
@@ -1493,7 +1491,7 @@ fun ComedyReplayScreen(
                     textColor = Color.White
                 )
 
-                if (state.mode == GameMode.COOP && state.coopTotalRounds == null) {
+                if ((state.mode == GameMode.COOP || state.mode == GameMode.SOLO) && state.activeTotalRounds == null) {
                     TextButton(onClick = { viewModel.finishCoopEarlyToSummary() }) {
                         Text(
                             text = "End Game & View Summary",
@@ -1590,14 +1588,16 @@ private fun EqualReplayTile(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 7: VICTORY & CO-OP SUMMARY PODIUM + PLAYABLE ROUND HISTORY CHART
+// SCREEN 7: VICTORY, SOLO & CO-OP SUMMARY PODIUM + PLAYABLE ROUND HISTORY CHART
 // -----------------------------------------------------------------------------
 @Composable
 fun VictoryScreen(
     state: GameUiState,
     viewModel: GameViewModel
 ) {
+    val isSolo = state.mode == GameMode.SOLO
     val isCoop = state.mode == GameMode.COOP
+    val isSoloOrCoop = isSolo || isCoop
     val sorted = remember(state.teams) { state.teams.sortedByDescending { it.score } }
     val champ = state.winnerTeam ?: sorted.first()
     val mascotBob = rememberInfiniteTransition(label = "victoryMascotBob")
@@ -1652,9 +1652,17 @@ fun VictoryScreen(
 
                 Spacer(Modifier.height(4.dp))
 
-                if (isCoop) {
+                if (isSoloOrCoop) {
+                    val isNewRecord = if (isSolo) state.isNewSoloRecord else state.isNewCoopRecord
+                    val bestScore = if (isSolo) state.soloBestScore else state.coopBestScore
+                    val bestStreak = if (isSolo) state.soloBestStreak else state.coopBestStreak
+                    val targetRounds = state.activeTotalRounds
                     Text(
-                        text = if (state.isNewCoopRecord) "🔥 NEW HIGH SCORE!" else "CO-OP COMPLETE",
+                        text = when {
+                            isNewRecord -> "🔥 NEW HIGH SCORE!"
+                            isSolo -> "SOLO COMPLETE"
+                            else -> "CO-OP COMPLETE"
+                        },
                         color = NurrelsColors.Gold,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Black,
@@ -1663,13 +1671,13 @@ fun VictoryScreen(
                     Spacer(Modifier.height(4.dp))
                     val totalRounds = state.roundHistory.size.coerceAtLeast(state.roundNumber)
                     Text(
-                        text = if (state.coopTotalRounds != null) "${state.coopScore} / ${state.coopTotalRounds}" else "${state.coopScore} PTS",
+                        text = if (targetRounds != null) "${state.coopScore} / $targetRounds" else "${state.coopScore} PTS",
                         color = Color.White,
                         fontSize = 44.sp,
                         fontWeight = FontWeight.Black
                     )
                     Text(
-                        text = "Best Score: ${state.coopBestScore} PTS • Best Streak: 🔥 ${state.coopBestStreak} ($totalRounds rounds)",
+                        text = "Best Score: $bestScore PTS • Best Streak: 🔥 $bestStreak ($totalRounds rounds)",
                         color = NurrelsColors.Cyan,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
