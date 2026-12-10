@@ -141,7 +141,6 @@ data class TapeRotStep(
 data class GameUiState(
     val screen: GameScreen = GameScreen.SPLASH,
     val mode: GameMode = GameMode.BATTLE_TEAMS,
-    val afterDarkEnabled: Boolean = false,
 
     // Solo & Co-op setup & persisted bests
     val soloTotalRounds: Int? = 10, // 1..20 or null (Endless)
@@ -316,7 +315,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(
         GameUiState(
-            afterDarkEnabled = prefs.getBoolean("after_dark_enabled", false),
             soloBestScore = prefs.getInt("solo_best_score", 0),
             soloBestStreak = prefs.getInt("solo_best_streak", 0),
             coopBestScore = prefs.getInt("coop_best_score", 0),
@@ -367,20 +365,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- Navigation ---
 
-    fun toggleAfterDark() {
-        haptics.tap()
-        val next = !_uiState.value.afterDarkEnabled
-        prefs.edit().putBoolean("after_dark_enabled", next).apply()
-        _uiState.update { it.copy(afterDarkEnabled = next) }
-    }
-
     fun goHome() {
         stopAllAudioAndTimers()
         haptics.pageTransition()
         _uiState.update {
             GameUiState(
                 screen = GameScreen.HOME,
-                afterDarkEnabled = it.afterDarkEnabled,
                 soloTotalRounds = it.soloTotalRounds,
                 soloBestScore = it.soloBestScore,
                 soloBestStreak = it.soloBestStreak,
@@ -1892,8 +1882,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         haptics.pageTransition()
         clearDirFiles(tapeRotDir)
         val phrase = if (isMixtape) {
-            val cats = WordBank.activeCategories(_uiState.value.afterDarkEnabled)
-            val cat = cats.random()
+            val cat = WordBank.categories.random()
             val wc = listOf(2, 3, 4).random()
             WordBank.pickPhrase(cat, wc, emptySet())
         } else ""
@@ -1911,8 +1900,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun shuffleTapeRotPhrase() {
         haptics.tap()
-        val cats = WordBank.activeCategories(_uiState.value.afterDarkEnabled)
-        val cat = cats.random()
+        val cat = WordBank.categories.random()
         val wc = listOf(2, 3, 4).random()
         val phrase = WordBank.pickPhrase(cat, wc, setOf(_uiState.value.tapeRotOriginPhrase.lowercase()))
         _uiState.update { it.copy(tapeRotOriginPhrase = phrase) }
@@ -2131,7 +2119,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun loadNextBlitzPhrase() {
         val state = _uiState.value
-        val (cat, phrase) = WordBank.pickQuickBlitzPhrase(state.afterDarkEnabled, state.usedPhrases)
+        val (cat, phrase) = WordBank.pickQuickBlitzPhrase(state.usedPhrases)
         _uiState.update {
             it.copy(
                 selectedCategory = cat,

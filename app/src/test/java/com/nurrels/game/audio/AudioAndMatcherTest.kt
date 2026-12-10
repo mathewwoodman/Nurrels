@@ -51,14 +51,12 @@ class AudioAndMatcherTest {
     fun wordBankIntegrityAllCategoriesHaveOneToFourWords() {
         val categories = com.nurrels.game.data.WordBank.categories
         assertEquals(14, categories.size)
-        val allCats = com.nurrels.game.data.WordBank.activeCategories(includeAfterDark = true)
-        assertEquals(15, allCats.size)
         val seen = mutableSetOf<String>()
         var total = 0
-        for (cat in allCats) {
+        for (cat in categories) {
             assertEquals(setOf(1, 2, 3, 4), cat.phrasesByWordCount.keys)
             for ((wc, list) in cat.phrasesByWordCount) {
-                assertTrue("${cat.name} ${wc}w should have >= 16 phrases", list.size >= 16)
+                assertTrue("${cat.name} ${wc}w should have >= 18 phrases", list.size >= 18)
                 for (phrase in list) {
                     assertEquals(
                         "Word count mismatch for '$phrase' in ${cat.name}",
@@ -73,7 +71,7 @@ class AudioAndMatcherTest {
                 }
             }
         }
-        assertEquals(1748, total)
+        assertEquals(1674, total)
         assertEquals(8, com.nurrels.game.data.KaraokeSongbook.genres.size)
         assertTrue(com.nurrels.game.data.KaraokeSongbook.genres.all { it.songs.size == 8 })
     }

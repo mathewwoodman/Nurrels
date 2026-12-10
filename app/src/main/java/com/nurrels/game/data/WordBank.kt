@@ -589,43 +589,6 @@ object WordBank {
         )
     )
 
-    val afterDarkCategory: GameCategory = GameCategory(
-        id = "after_dark",
-        name = "After Dark",
-        emoji = "🌶️",
-        accentColor = Color(0xFFFF2A54),
-        secondaryColor = Color(0xFFFF9F1C),
-        phrasesByWordCount = mapOf(
-            1 to listOf(
-                "Hangover", "Sambuca", "Skinnydipping", "Bootycall", "Ghosted",
-                "Situationship", "Catfished", "Cuffed", "Thirsty", "Feral",
-                "Wasted", "Saucy", "Naughty", "Flirting", "Twerking",
-                "Smooching", "Hickey", "Lingerie", "Whipped", "Unfiltered"
-            ),
-            2 to listOf(
-                "Walk Shame", "Drunk Text", "Swipe Right", "Tequila Shots", "Beer Goggles",
-                "Strip Poker", "Truth Dare", "Dirty Mind", "One Night", "Bad Decisions",
-                "Spicy Groupchat", "Secret Crush", "Red Flag", "Green Flag", "Ick Alert",
-                "Late Night", "Party Foul", "Hair Dog", "Blackout Drunk", "Cheeky Kiss"
-            ),
-            3 to listOf(
-                "Walk of Shame", "Never Have Ever", "Spin The Bottle", "Text Your Ex", "Friends With Benefits",
-                "Hold My Tequila", "Morning After Regret", "Kiss Marry Avoid", "Drunk Dialing Exes", "No Regrets Tonight",
-                "Two Truths Lie", "Shots Shots Shots", "What Happens Vegas", "Sneaky Link Up", "Big Red Flag",
-                "Slide Into DMs", "Too Much Wine", "Dance On Tables"
-            ),
-            4 to listOf(
-                "Do Not Text Ex", "One More Tequila Shot", "Bad Decisions Make Stories", "I Swear Im Sober", "Who Invited This Guy",
-                "Never Drinking Again Tomorrow", "What Happened Last Night", "Delete My Browser History", "Kiss Me Im Drunk", "Take Another Shot Mate",
-                "Not Calling In Sick", "Lost My Keys Again", "Uber Surge Pricing Pain", "Midnight Kebab Shop Run", "We Are Definitely Trouble",
-                "Keep The Party Going"
-            )
-        )
-    )
-
-    fun activeCategories(includeAfterDark: Boolean): List<GameCategory> =
-        if (includeAfterDark) categories + afterDarkCategory else categories
-
     fun pickPhrase(
         category: GameCategory,
         wordCount: Int,
@@ -639,11 +602,9 @@ object WordBank {
     }
 
     fun pickQuickBlitzPhrase(
-        includeAfterDark: Boolean,
         usedPhrases: Set<String>
     ): Pair<GameCategory, String> {
-        val cats = activeCategories(includeAfterDark)
-        val cat = cats.random()
+        val cat = categories.random()
         val wc = listOf(1, 2).random()
         return cat to pickPhrase(cat, wc, usedPhrases)
     }

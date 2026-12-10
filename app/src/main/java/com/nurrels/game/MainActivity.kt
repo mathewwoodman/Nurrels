@@ -128,8 +128,6 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
             GameScreen.SPLASH -> SplashScreen()
 
             GameScreen.HOME -> HomeScreen(
-                afterDarkEnabled = state.afterDarkEnabled,
-                onToggleAfterDark = { viewModel.toggleAfterDark() },
                 onPlayCoop = { viewModel.openCoopSetup() },
                 onPlayBattle = { viewModel.openBattleHub() },
                 onPlayKaraoke = { viewModel.openKaraokeSource() },

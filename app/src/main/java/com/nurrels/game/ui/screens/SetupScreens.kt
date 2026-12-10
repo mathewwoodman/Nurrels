@@ -109,8 +109,6 @@ fun SplashScreen() {
 
 @Composable
 fun HomeScreen(
-    afterDarkEnabled: Boolean,
-    onToggleAfterDark: () -> Unit,
     onPlayCoop: () -> Unit,
     onPlayBattle: () -> Unit,
     onPlayKaraoke: () -> Unit,
@@ -128,7 +126,7 @@ fun HomeScreen(
     )
 
     NeonBackground(
-        accentColor = if (afterDarkEnabled) Color(0xFFFF2A54) else NurrelsColors.Cyan,
+        accentColor = NurrelsColors.Cyan,
         secondaryAccent = NurrelsColors.Magenta
     ) {
         Box(
@@ -144,7 +142,7 @@ fun HomeScreen(
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(34.dp))
+                Spacer(Modifier.height(22.dp))
 
                 // TOP HERO: Giant Cassette Mascot + Neon SLUR PNG
                 Column(
@@ -159,7 +157,7 @@ fun HomeScreen(
                         contentDescription = "SLUR Mascot",
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .fillMaxWidth(0.56f)
+                            .fillMaxWidth(0.58f)
                             .aspectRatio(418f / 282f)
                             .scale(bobScale)
                     )
@@ -169,7 +167,7 @@ fun HomeScreen(
                         contentDescription = "SLUR",
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .fillMaxWidth(0.76f)
+                            .fillMaxWidth(0.78f)
                             .aspectRatio(880f / 304f)
                     )
                 }
@@ -230,33 +228,6 @@ fun HomeScreen(
                         )
                     }
                 }
-            }
-
-            // Top-left After Dark pack toggle pill
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = 8.dp, start = 14.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        if (afterDarkEnabled) Color(0xFFFF2A54).copy(alpha = 0.25f)
-                        else NurrelsColors.SurfaceElevated.copy(alpha = 0.78f)
-                    )
-                    .border(
-                        width = if (afterDarkEnabled) 1.5.dp else 1.dp,
-                        color = if (afterDarkEnabled) Color(0xFFFF2A54) else Color.White.copy(alpha = 0.14f),
-                        shape = RoundedCornerShape(20.dp)
-                    )
-                    .clickable(onClick = onToggleAfterDark)
-                    .padding(horizontal = 12.dp, vertical = 7.dp)
-            ) {
-                Text(
-                    text = if (afterDarkEnabled) "🌶️ AFTER DARK: ON" else "🌶️ AFTER DARK",
-                    color = if (afterDarkEnabled) Color(0xFFFF6B81) else NurrelsColors.TextSecondary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 0.8.sp
-                )
             }
 
             IconButton(

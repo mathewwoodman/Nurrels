@@ -384,27 +384,6 @@
       background: linear-gradient(180deg, rgba(11, 9, 26, 0.30) 0%, rgba(11, 9, 26, 0.72) 50%, rgba(11, 9, 26, 0.95) 100%);
       pointer-events: none;
     }
-    .after-dark-pill {
-      position: absolute;
-      top: 10px;
-      left: 14px;
-      z-index: 10;
-      padding: 7px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(33, 28, 74, 0.82);
-      color: var(--sub);
-    }
-    .after-dark-pill.on {
-      border: 1.5px solid #FF2A54;
-      background: rgba(255, 42, 84, 0.26);
-      color: #FF6B81;
-      box-shadow: 0 0 18px rgba(255, 42, 84, 0.35);
-    }
     .genre-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1160,13 +1139,12 @@
 
     <!-- 1. HOME SCREEN -->
     <section id="screen-home" class="screen">
-      <button id="after-dark-btn" class="after-dark-pill" onclick="toggleAfterDark()">🌶️ AFTER DARK</button>
       <button class="icon-btn" style="position:absolute;top:10px;right:14px;z-index:10;width:38px;height:38px;font-size:15px;" onclick="vibe(18);openModal(true)">?</button>
-      <div class="scroll-body" style="padding:46px 18px 16px;gap:10px;">
+      <div class="scroll-body" style="padding:26px 18px 16px;gap:10px;">
         <!-- TOP HERO: Cassette Mascot + Provided Neon SLUR PNG -->
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0 6px;">
-          <img src="icons/mascot-plain.png" alt="SLUR Mascot" class="mascot-bob" style="width:54%;max-width:210px;height:auto;display:block;" />
-          <img src="icons/slur_wordmark.png" alt="SLUR" style="width:74%;max-width:280px;height:auto;display:block;" />
+          <img src="icons/mascot-plain.png" alt="SLUR Mascot" class="mascot-bob" style="width:56%;max-width:215px;height:auto;display:block;" />
+          <img src="icons/slur_wordmark.png" alt="SLUR" style="width:76%;max-width:290px;height:auto;display:block;" />
         </div>
 
         <!-- VISUAL MODE ART BANNERS: Co-op / Battle / Karaoke + Side-by-side Tape Rot | Free Play -->
@@ -2834,9 +2812,7 @@
     }
 
     function getActiveCategories() {
-      return state.afterDark && window.SLUR_AFTER_DARK_CATEGORY
-        ? [...window.SLUR_CATEGORIES, window.SLUR_AFTER_DARK_CATEGORY]
-        : window.SLUR_CATEGORIES;
+      return window.SLUR_CATEGORIES;
     }
 
     function syncBlindDiceButton() {
@@ -4830,11 +4806,9 @@
       step();
     }
 
-    // ==================== v3.0.0 AFTER DARK, KARAOKE CHOIR STUDIO, TAPE ROT & 60s BLITZ ====================
-    const AFTER_DARK_KEY = 'slur_after_dark';
+    // ==================== v3.0.1 KARAOKE CHOIR STUDIO, TAPE ROT & 60s BLITZ ====================
     const BLITZ_BEST_KEY = 'slur_blitz_best_score';
     Object.assign(state, {
-      afterDark: localStorage.getItem(AFTER_DARK_KEY) === '1',
       karaokeIsMixtape: true,
       karaokeGenre: null,
       karaokeSong: null,
@@ -4856,20 +4830,6 @@
 
     let activeChoirSources = [];
     let blitzTimerInterval = null;
-
-    function syncAfterDarkButton() {
-      const btn = document.getElementById('after-dark-btn');
-      if (!btn) return;
-      btn.classList.toggle('on', !!state.afterDark);
-      btn.textContent = state.afterDark ? '🌶️ AFTER DARK: ON' : '🌶️ AFTER DARK';
-    }
-    function toggleAfterDark() {
-      vibe(18);
-      state.afterDark = !state.afterDark;
-      try { localStorage.setItem(AFTER_DARK_KEY, state.afterDark ? '1' : '0'); } catch (_) {}
-      syncAfterDarkButton();
-    }
-    syncAfterDarkButton();
 
     function stopChoirPlayback() {
       for (const s of activeChoirSources) {

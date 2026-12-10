@@ -237,7 +237,7 @@ fun TopicWheelScreen(
                 )
 
                 TopicTickerWheel(
-                    categories = WordBank.activeCategories(state.afterDarkEnabled),
+                    categories = WordBank.categories,
                     onTick = { pitch ->
                         viewModel.soundEffects.playWheelTick(pitch)
                         viewModel.haptics.wheelTick(pitch)
