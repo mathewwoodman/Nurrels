@@ -77,6 +77,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nurrels.game.R
 import com.nurrels.game.data.KaraokeSongbook
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.VisibilityOff
+import com.nurrels.game.ui.components.categoryVectorIcon
+import com.nurrels.game.ui.components.karaokeGenreVectorIcon
 import com.nurrels.game.ui.components.AudioWaveformView
 import com.nurrels.game.ui.components.ConfettiOverlay
 import com.nurrels.game.ui.components.HoldToRecordButton
@@ -194,7 +204,12 @@ fun KaraokeGenreScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     verticalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(genre.emoji, fontSize = 30.sp)
+                                    Icon(
+                                        imageVector = karaokeGenreVectorIcon(genre.id),
+                                        contentDescription = null,
+                                        tint = genre.accentColor,
+                                        modifier = Modifier.size(30.dp)
+                                    )
                                     Text(
                                         text = genre.name.uppercase(),
                                         color = Color.White,
@@ -202,7 +217,8 @@ fun KaraokeGenreScreen(
                                         fontFamily = SlurDisplayFontFamily,
                                         fontStyle = FontStyle.Italic,
                                         fontWeight = FontWeight.Black,
-                                        lineHeight = 18.sp
+                                        lineHeight = 18.sp,
+                                        modifier = Modifier.padding(end = 8.dp)
                                     )
                                 }
                             }
@@ -240,13 +256,17 @@ fun KaraokeLeadScreen(
             MinimalTopBar(
                 onHomeClick = { viewModel.goHome() },
                 centerContent = {
-                    Text(
-                        text = "🎤 LEAD VOCALIST",
-                        color = NurrelsColors.Gold,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.6.sp
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Mic, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = "LEAD VOCALIST",
+                            color = NurrelsColors.Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.6.sp
+                        )
+                    }
                 }
             )
 
@@ -273,14 +293,23 @@ fun KaraokeLeadScreen(
                 ) {
                     val song = state.karaokeSong
                     if (state.karaokeIsMixtape && song != null) {
-                        Text(
-                            text = "${state.karaokeGenre?.emoji ?: "🎵"}  ${song.title.uppercase()} — ${song.artist.uppercase()}",
-                            color = accent,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.2.sp,
-                            textAlign = TextAlign.Center
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = state.karaokeGenre?.let { karaokeGenreVectorIcon(it.id) } ?: Icons.Rounded.MusicNote,
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "${song.title.uppercase()} — ${song.artist.uppercase()}",
+                                color = accent,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.2.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                         Spacer(Modifier.height(10.dp))
                         Text(
                             text = "\"${song.lyric}\"",
@@ -290,7 +319,8 @@ fun KaraokeLeadScreen(
                             fontStyle = FontStyle.Italic,
                             fontWeight = FontWeight.Black,
                             textAlign = TextAlign.Center,
-                            lineHeight = 28.sp
+                            lineHeight = 28.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp)
                         )
                         Spacer(Modifier.height(10.dp))
                         Row(
@@ -307,7 +337,7 @@ fun KaraokeLeadScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "🎤 Sing it FORWARDS (max 20s) — the choir copies it backwards!",
+                            text = "Sing it FORWARDS (max 20s) — the choir copies it backwards!",
                             color = NurrelsColors.TextSecondary,
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold,
@@ -321,7 +351,8 @@ fun KaraokeLeadScreen(
                             fontFamily = SlurDisplayFontFamily,
                             fontStyle = FontStyle.Italic,
                             fontWeight = FontWeight.Black,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 10.dp)
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
@@ -334,7 +365,7 @@ fun KaraokeLeadScreen(
                     }
                 }
 
-                // 20-Second Recording Meter + Giant Hold-to-Record Cassette Hub
+                // 20-Second Recording Meter + Walkman Cassette Hub
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -360,22 +391,27 @@ fun KaraokeLeadScreen(
                         )
                     }
 
+                    Spacer(Modifier.height(6.dp))
+
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
-                        buttonSize = 126.dp,
-                        reelSize = 252.dp,
+                        buttonSize = 114.dp,
+                        reelSize = 244.dp,
                         glowColor = accent,
+                        liveWaveBars = state.liveWaveBars,
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startKaraokeRecord(isLead = true) },
                         onCompleteRecording = { viewModel.stopKaraokeLeadRecord() },
                         onCancelRecording = { viewModel.cancelActiveRecording() }
                     )
 
+                    Spacer(Modifier.height(6.dp))
+
                     Text(
                         text = when {
                             state.isProcessingRecording -> "REVERSING VOCALS..."
-                            state.isRecording -> "● ${String.format("%.1fs", recSec)} / 20.0s — RELEASE"
+                            state.isRecording -> "REC ${String.format("%.1fs", recSec)} / 20.0s — RELEASE"
                             else -> "HOLD TO SING (MAX 20s)"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
@@ -412,13 +448,17 @@ fun KaraokePassScreen(
             MinimalTopBar(
                 onHomeClick = { viewModel.goHome() },
                 centerContent = {
-                    Text(
-                        text = "🎤 CHOIR: $choirCount RECORDED",
-                        color = NurrelsColors.Gold,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.4.sp
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Mic, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = "CHOIR: $choirCount RECORDED",
+                            color = NurrelsColors.Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.4.sp
+                        )
+                    }
                 }
             )
 
@@ -432,18 +472,16 @@ fun KaraokePassScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
+                    Image(
+                        painter = painterResource(id = R.drawable.mascot_plain),
+                        contentDescription = "SLUR Mascot",
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .size(96.dp)
-                            .clip(CircleShape)
-                            .background(NurrelsColors.Magenta.copy(alpha = 0.22f))
-                            .border(2.dp, NurrelsColors.Magenta, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("🎤", fontSize = 44.sp)
-                    }
+                            .width(136.dp)
+                            .aspectRatio(418f / 282f)
+                    )
 
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(16.dp))
 
                     Text(
                         text = if (choirCount == 0) "LEAD VOCAL LOCKED IN!" else "SINGER $choirCount RECORDED!",
@@ -462,7 +500,8 @@ fun KaraokePassScreen(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp)
                     )
 
                     Spacer(Modifier.height(10.dp))
@@ -491,11 +530,14 @@ fun KaraokePassScreen(
 
                     if (choirCount >= 1) {
                         NeonActionButton(
-                            text = "🎬 THAT'S A WRAP! MIX CHOIR ($choirCount)",
+                            text = "THAT'S A WRAP! MIX CHOIR ($choirCount)",
                             onClick = { viewModel.finishKaraokeToMixer() },
                             gradient = listOf(NurrelsColors.Gold, Color(0xFFF77F00)),
                             textColor = Color(0xFF1A0E00),
-                            height = 60.dp
+                            height = 60.dp,
+                            leadingContent = {
+                                Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF1A0E00), modifier = Modifier.size(22.dp))
+                            }
                         )
                     }
                 }
@@ -531,13 +573,17 @@ fun KaraokeSingerScreen(
             MinimalTopBar(
                 onHomeClick = { viewModel.goHome() },
                 centerContent = {
-                    Text(
-                        text = "🎤 SINGER $singerNum",
-                        color = NurrelsColors.Cyan,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.6.sp
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Mic, null, tint = NurrelsColors.Cyan, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = "SINGER $singerNum",
+                            color = NurrelsColors.Cyan,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.6.sp
+                        )
+                    }
                 }
             )
 
@@ -560,7 +606,8 @@ fun KaraokeSingerScreen(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 10.dp)
                     )
 
                     Spacer(Modifier.height(10.dp))
@@ -596,13 +643,20 @@ fun KaraokeSingerScreen(
                         onClick = { viewModel.togglePlayPromptReverse() }
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = "🎧 Listen above, then hold & mimic those weird sounds!",
-                        color = NurrelsColors.TextSecondary,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(Icons.Rounded.Headphones, null, tint = NurrelsColors.Cyan, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Listen above, then mimic the backwards gibberish!",
+                            color = NurrelsColors.TextSecondary,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -632,22 +686,27 @@ fun KaraokeSingerScreen(
                         )
                     }
 
+                    Spacer(Modifier.height(6.dp))
+
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
-                        buttonSize = 118.dp,
+                        buttonSize = 112.dp,
                         reelSize = 236.dp,
                         glowColor = NurrelsColors.Coral,
+                        liveWaveBars = state.liveWaveBars,
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startKaraokeRecord(isLead = false) },
                         onCompleteRecording = { viewModel.stopKaraokeSingerRecord(singerName) },
                         onCancelRecording = { viewModel.cancelActiveRecording() }
                     )
 
+                    Spacer(Modifier.height(6.dp))
+
                     Text(
                         text = when {
                             state.isProcessingRecording -> "FLIPPING VOCAL..."
-                            state.isRecording -> "● ${String.format("%.1fs", recSec)} / 20.0s — RELEASE"
+                            state.isRecording -> "REC ${String.format("%.1fs", recSec)} / 20.0s — RELEASE"
                             else -> "HOLD TO SING BACKWARDS"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
@@ -694,7 +753,8 @@ fun KaraokeMixerScreen(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 0.8.sp
+                        letterSpacing = 0.8.sp,
+                        modifier = Modifier.padding(end = 8.dp)
                     )
                 }
             )
@@ -707,13 +767,17 @@ fun KaraokeMixerScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 state.karaokeSong?.let { song ->
-                    Text(
-                        text = "🎵 ${song.title} — ${song.artist}",
-                        color = NurrelsColors.Gold,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.MusicNote, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = "${song.title} — ${song.artist}",
+                            color = NurrelsColors.Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                     Spacer(Modifier.height(10.dp))
                 }
 
@@ -726,14 +790,14 @@ fun KaraokeMixerScreen(
                         .padding(4.dp)
                 ) {
                     MixerModeTab(
-                        label = "🎵 FORWARDS CHOIR",
+                        label = "FORWARDS CHOIR",
                         selected = !state.karaokePlayBackwards,
                         accent = NurrelsColors.Cyan,
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.setKaraokeMixerBackwards(false) }
                     )
                     MixerModeTab(
-                        label = "👹 BACKWARDS DEMONS",
+                        label = "BACKWARDS DEMONS",
                         selected = state.karaokePlayBackwards,
                         accent = NurrelsColors.Magenta,
                         modifier = Modifier.weight(1f),
@@ -748,8 +812,8 @@ fun KaraokeMixerScreen(
                     text = when {
                         state.karaokeIsMixing -> "MIXING CHOIR..."
                         selectedCount == 0 -> "SELECT TRACKS BELOW"
-                        isPlayingChoir -> "▶ REPLAY CHOIR ($selectedCount TRACKS)"
-                        else -> "▶ PLAY CHOIR ($selectedCount TRACKS)"
+                        isPlayingChoir -> "REPLAY CHOIR ($selectedCount TRACKS)"
+                        else -> "PLAY CHOIR ($selectedCount TRACKS)"
                     },
                     enabled = selectedCount > 0 && !state.karaokeIsMixing,
                     onClick = { viewModel.playKaraokeChoir() },
@@ -759,13 +823,16 @@ fun KaraokeMixerScreen(
                         listOf(NurrelsColors.Gold, NurrelsColors.Magenta)
                     },
                     textColor = Color(0xFF14081A),
-                    height = 66.dp
+                    height = 66.dp,
+                    leadingContent = {
+                        Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF14081A), modifier = Modifier.size(24.dp))
+                    }
                 )
 
                 Spacer(Modifier.height(16.dp))
 
                 Text(
-                    text = "MIXER TRACKS — TAP CHECKBOX TO INCLUDE • ▶ TO SOLO",
+                    text = "MIXER TRACKS — TAP CHECKBOX TO INCLUDE • TAP PLAY TO SOLO",
                     color = NurrelsColors.TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -1072,13 +1139,17 @@ fun TapeRotOriginScreen(
             MinimalTopBar(
                 onHomeClick = { viewModel.goHome() },
                 centerContent = {
-                    Text(
-                        text = "📼 PLAYER 1 • ORIGIN",
-                        color = NurrelsColors.Gold,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.6.sp
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Album, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = "PLAYER 1 • ORIGIN",
+                            color = NurrelsColors.Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.6.sp
+                        )
+                    }
                 }
             )
 
@@ -1099,13 +1170,17 @@ fun TapeRotOriginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     if (state.tapeRotIsMixtape && state.tapeRotOriginPhrase.isNotBlank()) {
-                        Text(
-                            text = "🙈 PLAYER 1 ONLY — SAY FORWARDS",
-                            color = Color(0xFFFF6B81),
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.4.sp
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.VisibilityOff, null, tint = Color(0xFFFF6B81), modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = "PLAYER 1 ONLY — SAY FORWARDS",
+                                color = Color(0xFFFF6B81),
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.4.sp
+                            )
+                        }
                         Spacer(Modifier.height(10.dp))
                         Text(
                             text = state.tapeRotOriginPhrase.uppercase(),
@@ -1115,7 +1190,8 @@ fun TapeRotOriginScreen(
                             fontStyle = FontStyle.Italic,
                             fontWeight = FontWeight.Black,
                             textAlign = TextAlign.Center,
-                            lineHeight = 36.sp
+                            lineHeight = 36.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp)
                         )
                         Spacer(Modifier.height(12.dp))
                         Row(
@@ -1146,7 +1222,8 @@ fun TapeRotOriginScreen(
                             fontFamily = SlurDisplayFontFamily,
                             fontStyle = FontStyle.Italic,
                             fontWeight = FontWeight.Black,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 10.dp)
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
@@ -1173,22 +1250,25 @@ fun TapeRotOriginScreen(
                                 .fillMaxWidth()
                                 .height(36.dp)
                         )
+                        Spacer(Modifier.height(6.dp))
                     }
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
-                        buttonSize = 128.dp,
-                        reelSize = 256.dp,
+                        buttonSize = 116.dp,
+                        reelSize = 250.dp,
                         glowColor = NurrelsColors.Gold,
+                        liveWaveBars = state.liveWaveBars,
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startTapeRotOriginRecord() },
                         onCompleteRecording = { viewModel.stopTapeRotOriginRecord() },
                         onCancelRecording = { viewModel.cancelActiveRecording() }
                     )
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         text = when {
                             state.isProcessingRecording -> "REVERSING..."
-                            state.isRecording -> "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
+                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
                             else -> "HOLD TO RECORD ORIGIN"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
@@ -1224,13 +1304,17 @@ fun TapeRotPassScreen(
             MinimalTopBar(
                 onHomeClick = { viewModel.goHome() },
                 centerContent = {
-                    Text(
-                        text = "📼 CHAIN LENGTH: $count",
-                        color = NurrelsColors.Gold,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.5.sp
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Album, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = "CHAIN LENGTH: $count",
+                            color = NurrelsColors.Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.5.sp
+                        )
+                    }
                 }
             )
 
@@ -1244,17 +1328,15 @@ fun TapeRotPassScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
+                    Image(
+                        painter = painterResource(id = R.drawable.mascot_plain),
+                        contentDescription = "SLUR Mascot",
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .size(96.dp)
-                            .clip(CircleShape)
-                            .background(NurrelsColors.Gold.copy(alpha = 0.22f))
-                            .border(2.dp, NurrelsColors.Gold, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("📼", fontSize = 44.sp)
-                    }
-                    Spacer(Modifier.height(20.dp))
+                            .width(136.dp)
+                            .aspectRatio(418f / 282f)
+                    )
+                    Spacer(Modifier.height(16.dp))
                     Text(
                         text = "PLAYER $count LOCKED IN!",
                         color = NurrelsColors.Cyan,
@@ -1270,7 +1352,8 @@ fun TapeRotPassScreen(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp)
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
@@ -1296,11 +1379,14 @@ fun TapeRotPassScreen(
 
                     if (count >= 2) {
                         NeonActionButton(
-                            text = "🎬 THAT'S A WRAP! PLAY EVOLUTION ($count)",
+                            text = "THAT'S A WRAP! PLAY EVOLUTION ($count)",
                             onClick = { viewModel.finishTapeRotToReveal() },
                             gradient = listOf(NurrelsColors.Gold, Color(0xFFF77F00)),
                             textColor = Color(0xFF1A0E00),
-                            height = 60.dp
+                            height = 60.dp,
+                            leadingContent = {
+                                Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF1A0E00), modifier = Modifier.size(22.dp))
+                            }
                         )
                     }
                 }
@@ -1332,13 +1418,17 @@ fun TapeRotMimicScreen(
             MinimalTopBar(
                 onHomeClick = { viewModel.goHome() },
                 centerContent = {
-                    Text(
-                        text = "📼 PLAYER $playerNum",
-                        color = NurrelsColors.Gold,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.6.sp
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Album, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = "PLAYER $playerNum",
+                            color = NurrelsColors.Gold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.6.sp
+                        )
+                    }
                 }
             )
 
@@ -1360,7 +1450,8 @@ fun TapeRotMimicScreen(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 10.dp)
                     )
                     Spacer(Modifier.height(14.dp))
                     AudioPlayCard(
@@ -1375,13 +1466,20 @@ fun TapeRotMimicScreen(
                         onClick = { viewModel.playTapeRotPrompt() }
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = "🎧 Listen to the backwards slur & copy those exact weird sounds!",
-                        color = NurrelsColors.TextSecondary,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(Icons.Rounded.Headphones, null, tint = NurrelsColors.Gold, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Listen to the backwards slur & mimic the gibberish!",
+                            color = NurrelsColors.TextSecondary,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
 
                 Column(
@@ -1398,22 +1496,25 @@ fun TapeRotMimicScreen(
                                 .fillMaxWidth()
                                 .height(34.dp)
                         )
+                        Spacer(Modifier.height(6.dp))
                     }
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
-                        buttonSize = 124.dp,
-                        reelSize = 248.dp,
+                        buttonSize = 114.dp,
+                        reelSize = 244.dp,
                         glowColor = NurrelsColors.Coral,
+                        liveWaveBars = state.liveWaveBars,
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startHoldRecordBackwards() },
                         onCompleteRecording = { viewModel.stopTapeRotMimicRecord() },
                         onCancelRecording = { viewModel.cancelActiveRecording() }
                     )
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         text = when {
                             state.isProcessingRecording -> "ROTTING TAPE..."
-                            state.isRecording -> "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
+                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
                             else -> "HOLD TO MIMIC"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
@@ -1455,7 +1556,8 @@ fun TapeRotRevealScreen(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 0.8.sp
+                        letterSpacing = 0.8.sp,
+                        modifier = Modifier.padding(end = 8.dp)
                     )
                 }
             )
@@ -1482,17 +1584,21 @@ fun TapeRotRevealScreen(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp)
                     )
                     Spacer(Modifier.height(14.dp))
                 }
 
                 NeonActionButton(
-                    text = "▶ PLAY FULL EVOLUTION (${state.tapeRotSteps.size} STEPS)",
+                    text = "PLAY FULL EVOLUTION (${state.tapeRotSteps.size} STEPS)",
                     onClick = { viewModel.playTapeRotFullEvolution() },
                     gradient = listOf(NurrelsColors.Gold, NurrelsColors.Magenta),
                     textColor = Color(0xFF14081A),
-                    height = 64.dp
+                    height = 64.dp,
+                    leadingContent = {
+                        Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF14081A), modifier = Modifier.size(24.dp))
+                    }
                 )
 
                 Spacer(Modifier.height(18.dp))
@@ -1556,15 +1662,23 @@ fun TapeRotRevealScreen(
 
                             Spacer(Modifier.width(8.dp))
 
-                            Box(
+                            Row(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(if (isFwd) NurrelsColors.Cyan else NurrelsColors.Cyan.copy(alpha = 0.2f))
                                     .clickable { viewModel.playTapeRotStep(step, backwards = false) }
-                                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                                    .padding(horizontal = 9.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Icon(
+                                    Icons.Rounded.PlayArrow,
+                                    null,
+                                    tint = if (isFwd) Color(0xFF0A0918) else NurrelsColors.Cyan,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(Modifier.width(2.dp))
                                 Text(
-                                    text = "▶ Fwd",
+                                    text = "Fwd",
                                     color = if (isFwd) Color(0xFF0A0918) else NurrelsColors.Cyan,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Black
@@ -1573,15 +1687,23 @@ fun TapeRotRevealScreen(
 
                             Spacer(Modifier.width(6.dp))
 
-                            Box(
+                            Row(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(if (isRev) NurrelsColors.Gold else NurrelsColors.Gold.copy(alpha = 0.2f))
                                     .clickable { viewModel.playTapeRotStep(step, backwards = true) }
-                                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                                    .padding(horizontal = 9.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Icon(
+                                    Icons.Rounded.FastRewind,
+                                    null,
+                                    tint = if (isRev) Color(0xFF1A0E00) else NurrelsColors.Gold,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(Modifier.width(2.dp))
                                 Text(
-                                    text = "◀ Slur",
+                                    text = "Slur",
                                     color = if (isRev) Color(0xFF1A0E00) else NurrelsColors.Gold,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Black
@@ -1724,11 +1846,14 @@ fun BlitzSetupScreen(
             }
 
             NeonActionButton(
-                text = "⚡ START BLITZ",
+                text = "START BLITZ",
                 onClick = { viewModel.startBlitzMatch() },
                 gradient = listOf(Color(0xFFFF6B35), NurrelsColors.Gold),
                 textColor = Color(0xFF1A0A00),
-                height = 64.dp
+                height = 64.dp,
+                leadingContent = {
+                    Icon(Icons.Rounded.Bolt, null, tint = Color(0xFF1A0A00), modifier = Modifier.size(22.dp))
+                }
             )
         }
     }
@@ -1776,7 +1901,8 @@ fun BlitzPlayScreen(
                         fontSize = 34.sp,
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 },
                 trailingContent = {
@@ -1785,13 +1911,19 @@ fun BlitzPlayScreen(
                         color = NurrelsColors.Cyan.copy(alpha = 0.2f),
                         border = BorderStroke(1.5.dp, NurrelsColors.Cyan)
                     ) {
-                        Text(
-                            text = "⚡ ${state.blitzScore}",
-                            color = Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Black,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Rounded.Bolt, null, tint = NurrelsColors.Cyan, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text(
+                                text = "${state.blitzScore}",
+                                color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
                     }
                 }
             )
@@ -1807,13 +1939,22 @@ fun BlitzPlayScreen(
                 // Category + word-count dots
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     state.selectedCategory?.let { cat ->
-                        Text(
-                            text = "${cat.emoji}  ${cat.name.uppercase()}",
-                            color = cat.accentColor,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.6.sp
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = categoryVectorIcon(cat.id),
+                                contentDescription = null,
+                                tint = cat.accentColor,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = cat.name.uppercase(),
+                                color = cat.accentColor,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.6.sp
+                            )
+                        }
                     }
                     Spacer(Modifier.height(6.dp))
                     val words = state.secretPhrase.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -1838,7 +1979,7 @@ fun BlitzPlayScreen(
 
                 // Play Reverse + Play Flipped row
                 Text(
-                    text = "⚡ 1. Tap REVERSE  •  2. Hold mic & copy sounds  •  3. Guess it flipped",
+                    text = "1. Tap REVERSE  •  2. Mimic the gibberish  •  3. Guess the flip",
                     color = NurrelsColors.TextSecondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -1906,14 +2047,15 @@ fun BlitzPlayScreen(
                     }
                 }
 
-                // Compact Hold-to-Record Mic centered in cassette reel
+                // Walkman Hold-to-Record Mic centered in dual-hub cassette deck
                 HoldToRecordButton(
                     isRecording = state.isRecording,
                     isProcessing = state.isProcessingRecording,
                     enabled = !state.isSynthesizing,
-                    buttonSize = 90.dp,
-                    reelSize = 166.dp,
+                    buttonSize = 96.dp,
+                    reelSize = 176.dp,
                     glowColor = NurrelsColors.Coral,
+                    liveWaveBars = state.liveWaveBars,
                     onEnsureMicPermission = onEnsureMicPermission,
                     onStartRecording = { viewModel.startHoldRecordBackwards() },
                     onCompleteRecording = { viewModel.releaseBlitzRecordBackwards() },
@@ -1923,7 +2065,7 @@ fun BlitzPlayScreen(
                 Text(
                     text = when {
                         state.isProcessingRecording -> "FLIPPING..."
-                        state.isRecording -> "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
+                        state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
                         else -> "HOLD TO MIMIC (AUTO-PLAYS FLIPPED)"
                     },
                     color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.TextSecondary,
@@ -1982,7 +2124,7 @@ fun BlitzPlayScreen(
                             height = 52.dp,
                             modifier = Modifier.weight(2f)
                         )
-                        Box(
+                        Row(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(52.dp)
@@ -1993,9 +2135,12 @@ fun BlitzPlayScreen(
                                     typedGuess = ""
                                     viewModel.skipBlitzPhrase()
                                 },
-                            contentAlignment = Alignment.Center
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("SKIP ⏭", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                            Text("SKIP", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                            Spacer(Modifier.width(3.dp))
+                            Icon(Icons.Rounded.SkipNext, null, tint = Color.White, modifier = Modifier.size(18.dp))
                         }
                     }
 
@@ -2065,13 +2210,22 @@ fun BlitzSummaryScreen(
                     )
                 }
 
-                Text(
-                    text = if (state.isNewBlitzRecord) "🔥 NEW BLITZ RECORD!" else "⚡ TIME'S UP!",
-                    color = NurrelsColors.Gold,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 2.sp
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = if (state.isNewBlitzRecord) Icons.Rounded.LocalFireDepartment else Icons.Rounded.Bolt,
+                        contentDescription = null,
+                        tint = NurrelsColors.Gold,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = if (state.isNewBlitzRecord) "NEW BLITZ RECORD!" else "TIME'S UP!",
+                        color = NurrelsColors.Gold,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 2.sp
+                    )
+                }
 
                 Text(
                     text = "${state.blitzScore} SOLVED",
@@ -2079,7 +2233,8 @@ fun BlitzSummaryScreen(
                     fontSize = 46.sp,
                     fontFamily = SlurDisplayFontFamily,
                     fontStyle = FontStyle.Italic,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.Black,
+                    modifier = Modifier.padding(horizontal = 12.dp)
                 )
 
                 Text(
@@ -2126,10 +2281,13 @@ fun BlitzSummaryScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 NeonActionButton(
-                    text = "⚡ PLAY AGAIN",
+                    text = "PLAY AGAIN",
                     onClick = { viewModel.startBlitzMatch() },
                     gradient = listOf(Color(0xFFFF6B35), NurrelsColors.Gold),
-                    textColor = Color(0xFF1A0A00)
+                    textColor = Color(0xFF1A0A00),
+                    leadingContent = {
+                        Icon(Icons.Rounded.Bolt, null, tint = Color(0xFF1A0A00), modifier = Modifier.size(22.dp))
+                    }
                 )
                 TextButton(onClick = { viewModel.goHome() }, modifier = Modifier.fillMaxWidth()) {
                     Text("Home", color = NurrelsColors.TextSecondary, fontWeight = FontWeight.Bold)

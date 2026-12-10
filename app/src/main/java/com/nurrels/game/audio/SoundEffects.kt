@@ -97,6 +97,47 @@ class SoundEffects {
         emit(buildSweep(44, 420f, 760f, 10f, 0.38f))
     }
 
+    /** Crisp mechanical cassette-deck button click on UI taps. */
+    fun playTapeClick() {
+        val count = (sampleRate * 22) / 1000
+        val out = ShortArray(count)
+        var phase = 0.0
+        for (i in 0 until count) {
+            val t = i.toFloat() / count
+            phase += 2.0 * PI * (1350.0 - 650.0 * t) / sampleRate
+            val env = exp(-28.0 * t)
+            val snap = sin(phase) * 0.65 + (Random.nextDouble() * 2.0 - 1.0) * 0.35
+            out[i] = (snap * env * 13500.0).toInt().coerceIn(-32767, 32767).toShort()
+        }
+        emit(out)
+    }
+
+    /** Fast-forward / rewind cassette motor whirr when flipping or reversing audio. */
+    fun playTapeWhirr() {
+        val count = (sampleRate * 190) / 1000
+        val out = ShortArray(count)
+        var motorPhase = 0.0
+        var flutterPhase = 0.0
+        for (i in 0 until count) {
+            val t = i.toFloat() / count
+            val freq = 340.0 + 480.0 * sin(PI * t)
+            motorPhase += 2.0 * PI * freq / sampleRate
+            flutterPhase += 2.0 * PI * 42.0 / sampleRate
+            val env = sin(PI * t) * (0.75 + 0.25 * sin(flutterPhase))
+            val hiss = (Random.nextDouble() * 2.0 - 1.0) * 0.22
+            val tone = sin(motorPhase) * 0.55 + sin(motorPhase * 2.03) * 0.23 + hiss
+            out[i] = (tone * env * 9500.0).toInt().coerceIn(-32767, 32767).toShort()
+        }
+        emit(out)
+    }
+
+    /** Chunky mechanical cassette-eject clunk between rounds. */
+    fun playTapeEject() {
+        val thud = buildSweep(55, 195f, 82f, 18f, 0.45f)
+        val latch = buildSweep(34, 860f, 520f, 22f, 0.36f)
+        emit(joinWithOverlap(listOf(thud, latch), 12))
+    }
+
     private fun buildSweep(
         durationMs: Int,
         startHz: Float,

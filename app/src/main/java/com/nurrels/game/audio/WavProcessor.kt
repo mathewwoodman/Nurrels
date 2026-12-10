@@ -278,7 +278,9 @@ object WavProcessor {
         }
 
         return rawLevels.map { level ->
-            ((level / maxLevel).coerceIn(0f, 1f) * 0.9f + 0.1f)
+            val norm = (level / maxLevel).coerceIn(0f, 1f)
+            val shaped = kotlin.math.sqrt(norm) * 0.25f + (norm * norm) * 0.75f
+            (shaped.coerceIn(0f, 1f) * 0.90f + 0.08f)
         }
     }
 

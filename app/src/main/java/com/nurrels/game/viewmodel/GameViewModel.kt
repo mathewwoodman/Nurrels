@@ -723,6 +723,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         autoAdvanceJob = viewModelScope.launch {
             delay(1050)
             if (_uiState.value.screen == GameScreen.TOPIC_WHEEL) {
+                soundEffects.playTapeClick()
                 haptics.pageTransition()
                 _uiState.update {
                     it.copy(
@@ -730,6 +731,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                         screen = GameScreen.DICE_ROLL
                     )
                 }
+            }
+        }
+    }
+
+    fun skipTopicAutoAdvance() {
+        autoAdvanceJob?.cancel()
+        if (_uiState.value.screen == GameScreen.TOPIC_WHEEL && _uiState.value.selectedCategory != null) {
+            soundEffects.playTapeClick()
+            haptics.tap()
+            _uiState.update {
+                it.copy(
+                    rolledWordCount = null,
+                    screen = GameScreen.DICE_ROLL
+                )
             }
         }
     }
@@ -1021,7 +1036,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             haptics.recordStop()
             res.fold(
                 onSuccess = { rec ->
-                    soundEffects.playPop()
+                    soundEffects.playTapeWhirr()
                     haptics.pageTransition()
                     _uiState.update { state ->
                         state.copy(
@@ -1055,6 +1070,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun cancelActiveRecording() {
         voiceRecorder.cancelRecording()
+        soundEffects.playTapeClick()
         haptics.tap()
         _uiState.update {
             it.copy(
@@ -1067,11 +1083,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     // --- Playback Controls (Every tap plays from 0:00, cutting off any current playthrough!) ---
 
     fun setPlaybackSpeed(speed: Float) {
+        soundEffects.playTapeClick()
         haptics.tap()
         _uiState.update { it.copy(playbackSpeed = speed) }
     }
 
     fun togglePlayPromptReverse() {
+        soundEffects.playTapeClick()
         haptics.tap()
         val state = _uiState.value
         state.promptReverseFile?.let { file ->
@@ -1080,6 +1098,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePlayHowItShouldHaveSounded() {
+        soundEffects.playTapeClick()
         haptics.tap()
         val state = _uiState.value
         // Free Play & Freestyle Battle -> REVEAL ANSWER plays the original forward voice recording;
@@ -1093,6 +1112,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePlayPromptForwardReplay() {
+        soundEffects.playTapeClick()
         haptics.tap()
         _uiState.value.promptForwardFile?.let { file ->
             audioPlayer.play(file, "should_sound_fwd", speed = 1.0f)
@@ -1100,6 +1120,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePlayFlippedForTeam() {
+        soundEffects.playTapeClick()
         haptics.tap()
         val state = _uiState.value
         if (state.screen == GameScreen.TEAM_GUESS && !state.timerRunning) {
@@ -1111,6 +1132,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePlayRawSlur() {
+        soundEffects.playTapeClick()
         haptics.tap()
         val state = _uiState.value
         state.recordedAudio?.rawFile?.let { file ->
@@ -1119,6 +1141,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playSavedClip(file: File?, tag: String) {
+        soundEffects.playTapeClick()
         haptics.tap()
         if (file == null || !file.exists()) return
         audioPlayer.play(file, tag, speed = 1.0f)
@@ -1602,7 +1625,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
-        soundEffects.playPop()
+        soundEffects.playTapeEject()
         haptics.pageTransition()
 
         if (state.mode == GameMode.COOP) {
@@ -1658,6 +1681,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun proceedFromPassDevice() {
         stopAllAudioAndTimers()
+        soundEffects.playTapeClick()
         haptics.pageTransition()
         val state = _uiState.value
         val nextScreen = when {

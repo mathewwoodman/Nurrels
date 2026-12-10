@@ -1,22 +1,29 @@
 package com.nurrels.game.ui.screens
 
 import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,11 +31,14 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -44,16 +54,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FastRewind
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -79,7 +94,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -95,19 +109,21 @@ import com.nurrels.game.R
 import com.nurrels.game.data.WordBank
 import com.nurrels.game.sensors.ShakeDetector
 import com.nurrels.game.ui.components.AudioWaveformView
-import com.nurrels.game.ui.components.CenteredCassetteReel
+import com.nurrels.game.ui.components.AutoSizeSingleLineText
+import com.nurrels.game.ui.components.CassetteTimerDeck
+import com.nurrels.game.ui.components.CompactTimerBadge
 import com.nurrels.game.ui.components.ConfettiOverlay
+import com.nurrels.game.ui.components.GameplayTopHud
 import com.nurrels.game.ui.components.HoldToRecordButton
-import com.nurrels.game.ui.components.LiveMicWaveform
 import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
-import com.nurrels.game.ui.components.NeonSlurTimerText
 import com.nurrels.game.ui.components.RecordingPulseAura
-import com.nurrels.game.ui.components.ScoreboardBar
 import com.nurrels.game.ui.components.SlurDisplayFontFamily
 import com.nurrels.game.ui.components.SpriteSheetAnimation
 import com.nurrels.game.ui.components.TopicTickerWheel
 import com.nurrels.game.ui.components.TumblingNeonDice
+import com.nurrels.game.ui.components.categoryVectorIcon
+import com.nurrels.game.ui.components.springPressScale
 import com.nurrels.game.ui.theme.NurrelsColors
 import com.nurrels.game.viewmodel.GameMode
 import com.nurrels.game.viewmodel.GameUiState
@@ -165,7 +181,7 @@ fun MinimalTopBar(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 1: SWIPE-UP TOPIC TICKER WHEEL (AUTO-ADVANCES + HAPTIC TICK ON EVERY CLICK)
+// SCREEN 1: 3D TOPIC DRUM WHEEL (CONSISTENT COPY + SMOOTH BUTTON MORPH + AUTO-SIZE)
 // -----------------------------------------------------------------------------
 @Composable
 fun TopicWheelScreen(
@@ -179,6 +195,17 @@ fun TopicWheelScreen(
         else -> state.currentTeam.color
     }
 
+    val landed = state.selectedCategory
+    val autoProgress = remember { Animatable(0f) }
+    LaunchedEffect(landed) {
+        if (landed != null) {
+            autoProgress.snapTo(0f)
+            autoProgress.animateTo(1f, tween(1020, easing = LinearEasing))
+        } else {
+            autoProgress.snapTo(0f)
+        }
+    }
+
     NeonBackground(accentColor = activeAccent, secondaryAccent = NurrelsColors.Purple) {
         Column(
             modifier = Modifier
@@ -186,38 +213,9 @@ fun TopicWheelScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            MinimalTopBar(
-                onHomeClick = { viewModel.goHome() },
-                centerContent = {
-                    val turnLabel = when {
-                        state.mode == GameMode.SOLO -> if (state.soloTotalRounds != null) {
-                            "SOLO • ROUND ${state.roundNumber}/${state.soloTotalRounds}"
-                        } else {
-                            "SOLO • ROUND ${state.roundNumber}"
-                        }
-                        state.mode == GameMode.COOP -> if (state.coopTotalRounds != null) {
-                            "CO-OP • ROUND ${state.roundNumber}/${state.coopTotalRounds}"
-                        } else {
-                            "CO-OP • ROUND ${state.roundNumber}"
-                        }
-                        state.isPassTheBomb -> "💣 ${state.currentTeam.name.uppercase()} — ARM BOMB"
-                        else -> state.currentTeam.name.uppercase()
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = activeAccent.copy(alpha = 0.16f),
-                        border = BorderStroke(1.dp, activeAccent)
-                    ) {
-                        Text(
-                            text = turnLabel,
-                            color = activeAccent,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-                }
+            GameplayTopHud(
+                state = state,
+                onHomeClick = { viewModel.goHome() }
             )
 
             Column(
@@ -225,7 +223,7 @@ fun TopicWheelScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "SWIPE UP FOR A TOPIC",
+                    text = "SPIN FOR A TOPIC",
                     color = Color.White,
                     fontSize = 28.sp,
                     fontFamily = SlurDisplayFontFamily,
@@ -233,7 +231,14 @@ fun TopicWheelScreen(
                     fontWeight = FontWeight.Black,
                     letterSpacing = 0.6.sp,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp, start = 20.dp, end = 20.dp)
+                    modifier = Modifier.padding(top = 2.dp, start = 24.dp, end = 24.dp)
+                )
+                Text(
+                    text = "Swipe the drum or tap Spin",
+                    color = NurrelsColors.TextSecondary,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
                 )
 
                 TopicTickerWheel(
@@ -252,36 +257,38 @@ fun TopicWheelScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(78.dp)
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    val landed = state.selectedCategory
                     if (landed != null) {
-                        androidx.compose.animation.AnimatedVisibility(visible = true, enter = fadeIn() + scaleIn()) {
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = landed.accentColor.copy(alpha = 0.22f),
-                                border = BorderStroke(2.dp, landed.accentColor)
-                            ) {
-                                Text(
-                                    text = "${landed.emoji}  ${landed.name.uppercase()}",
-                                    color = Color.White,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Black,
-                                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                        NeonActionButton(
+                            text = "${landed.name.uppercase()}  •  ROLL DICE",
+                            onClick = { viewModel.skipTopicAutoAdvance() },
+                            gradient = listOf(landed.accentColor, landed.secondaryColor),
+                            textColor = Color(0xFF0A0918),
+                            height = 60.dp,
+                            progress = autoProgress.value,
+                            autoSizeText = true,
+                            leadingContent = {
+                                Icon(
+                                    imageVector = categoryVectorIcon(landed.id),
+                                    contentDescription = null,
+                                    tint = Color(0xFF0A0918),
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
-                        }
+                        )
                     } else {
                         NeonActionButton(
                             text = "SPIN",
                             onClick = {
+                                viewModel.soundEffects.playTapeClick()
                                 viewModel.haptics.tap()
                                 spinTrigger++
                             },
                             gradient = listOf(NurrelsColors.Cyan, NurrelsColors.Magenta),
-                            textColor = Color.White
+                            textColor = Color.White,
+                            height = 60.dp
                         )
                     }
                 }
@@ -291,7 +298,7 @@ fun TopicWheelScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 2: SHAKE TO ROLL 1-4 WORD DICE (HAPTIC CLACK EVERY TUMBLE + SPEAKER GATE)
+// SCREEN 2: SHAKE TO ROLL 1-4 WORD 3D GLASSMORPHIC DIE
 // -----------------------------------------------------------------------------
 @Composable
 fun DiceRollScreen(
@@ -343,55 +350,74 @@ fun DiceRollScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            MinimalTopBar(
-                onHomeClick = { viewModel.goHome() },
-                centerContent = {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = category.accentColor.copy(alpha = 0.2f),
-                        border = BorderStroke(1.5.dp, category.accentColor)
-                    ) {
-                        Text(
-                            text = "${category.emoji}  ${category.name.uppercase()}",
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
-                        )
-                    }
-                }
+            GameplayTopHud(
+                state = state,
+                onHomeClick = { viewModel.goHome() }
             )
 
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 22.dp, vertical = 10.dp),
+                    .padding(horizontal = 22.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                val headline = when (rolled) {
-                    null -> "SHAKE TO ROLL"
-                    1 -> "1 WORD!"
-                    4 -> "4 WORDS!"
-                    else -> "$rolled WORDS"
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(top = 6.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = category.accentColor.copy(alpha = 0.18f),
+                        border = BorderStroke(1.5.dp, category.accentColor)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = categoryVectorIcon(category.id),
+                                contentDescription = null,
+                                tint = category.accentColor,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            AutoSizeSingleLineText(
+                                text = category.name.uppercase(),
+                                color = Color.White,
+                                maxFontSize = 13.sp,
+                                minFontSize = 10.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    val headline = when (rolled) {
+                        null -> "SHAKE TO ROLL"
+                        1 -> "1 WORD!"
+                        4 -> "4 WORDS!"
+                        else -> "$rolled WORDS"
+                    }
+                    val headlineColor = when (rolled) {
+                        1 -> Color(0xFFFFE066)
+                        4 -> Color(0xFFFF4D6D)
+                        else -> Color.White
+                    }
+                    Text(
+                        text = headline,
+                        color = headlineColor,
+                        fontSize = 36.sp,
+                        fontFamily = SlurDisplayFontFamily,
+                        fontStyle = FontStyle.Italic,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.8.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
                 }
-                val headlineColor = when (rolled) {
-                    1 -> Color(0xFFFFE066)
-                    4 -> Color(0xFFFF4D6D)
-                    else -> Color.White
-                }
-                Text(
-                    text = headline,
-                    color = headlineColor,
-                    fontSize = 36.sp,
-                    fontFamily = SlurDisplayFontFamily,
-                    fontStyle = FontStyle.Italic,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 0.8.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
 
                 TumblingNeonDice(
                     displayFace = rolled ?: displayFace,
@@ -409,13 +435,19 @@ fun DiceRollScreen(
                     if (rolled != null) {
                         val isSpeakerReveal = !state.shouldHideAnswerOnPrompt
                         val btnText = when {
-                            state.isPassTheBomb -> "💣 PASS THE BOMB"
-                            isSpeakerReveal -> "🙈 SPEAKER ONLY — REVEAL"
+                            state.isPassTheBomb -> "PASS THE BOMB"
+                            isSpeakerReveal -> "SPEAKER ONLY — REVEAL"
                             else -> "START"
+                        }
+                        val btnIcon = when {
+                            state.isPassTheBomb -> Icons.Rounded.Bolt
+                            isSpeakerReveal -> Icons.Rounded.VisibilityOff
+                            else -> Icons.Rounded.PlayArrow
                         }
                         NeonActionButton(
                             text = btnText,
                             onClick = {
+                                viewModel.soundEffects.playTapeClick()
                                 viewModel.haptics.tap()
                                 viewModel.proceedToPromptAndRecord()
                             },
@@ -425,7 +457,15 @@ fun DiceRollScreen(
                                 else -> listOf(category.accentColor, category.secondaryColor)
                             },
                             textColor = if (isSpeakerReveal) Color.White else Color(0xFF0A0A16),
-                            height = 64.dp
+                            height = 64.dp,
+                            leadingContent = {
+                                Icon(
+                                    imageVector = btnIcon,
+                                    contentDescription = null,
+                                    tint = if (isSpeakerReveal) Color.White else Color(0xFF0A0A16),
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
                         )
                     } else {
                         NeonActionButton(
@@ -433,7 +473,8 @@ fun DiceRollScreen(
                             enabled = !isRolling,
                             onClick = { triggerDiceRoll() },
                             gradient = listOf(category.accentColor, category.secondaryColor),
-                            textColor = Color(0xFF0A0A16)
+                            textColor = Color(0xFF0A0A16),
+                            height = 62.dp
                         )
                     }
                 }
@@ -443,8 +484,7 @@ fun DiceRollScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 3: MERGED PROMPT + HOLD-TO-RECORD
-// (TEAMS TRADITIONAL MIXTAPE: SPEAKER SEES PHRASE! ALL OTHERS: HIDDEN!)
+// SCREEN 3: MERGED PROMPT + DUAL-HUB CASSETTE HOLD-TO-RECORD
 // -----------------------------------------------------------------------------
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -468,19 +508,9 @@ fun PromptAndRecordScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            MinimalTopBar(
-                onHomeClick = { viewModel.goHome() },
-                trailingContent = if (state.activeVoiceLabel.isNotBlank()) {
-                    {
-                        Text(
-                            text = "🎙️ ${state.activeVoiceLabel}",
-                            color = NurrelsColors.Gold.copy(alpha = 0.9f),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.padding(end = 6.dp)
-                        )
-                    }
-                } else null
+            GameplayTopHud(
+                state = state,
+                onHomeClick = { viewModel.goHome() }
             )
 
             Column(
@@ -500,7 +530,7 @@ fun PromptAndRecordScreen(
                             ),
                             shape = RoundedCornerShape(32.dp)
                         )
-                        .padding(horizontal = 12.dp, vertical = 18.dp),
+                        .padding(horizontal = 12.dp, vertical = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -508,38 +538,83 @@ fun PromptAndRecordScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         if (state.isPassTheBomb) {
-                            Text(
-                                text = "💣 ${state.bombGuesserTeam.name.uppercase()} — MIMIC THE BOMB",
-                                color = NurrelsColors.Gold,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 1.6.sp,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(Modifier.height(10.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Bolt, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = "${state.bombGuesserTeam.name.uppercase()} — MIMIC THE BOMB",
+                                    color = NurrelsColors.Gold,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.4.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            Spacer(Modifier.height(8.dp))
                         } else if (showPhraseToSpeaker) {
-                            Text(
-                                text = "🙈 ${state.currentTeam.name.uppercase()} SPEAKER ONLY",
-                                color = Color(0xFFFF6B81),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 1.8.sp,
-                                textAlign = TextAlign.Center
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.VisibilityOff, null, tint = Color(0xFFFF6B81), modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = "${state.currentTeam.name.uppercase()} SPEAKER ONLY",
+                                    color = Color(0xFFFF6B81),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.6.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                             Spacer(Modifier.height(8.dp))
                         }
 
-                        state.selectedCategory?.let { cat ->
-                            Text(
-                                text = "${cat.emoji}  ${cat.name.uppercase()}",
-                                color = cat.accentColor,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 2.sp,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(Modifier.height(10.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            state.selectedCategory?.let { cat ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = categoryVectorIcon(cat.id),
+                                        contentDescription = null,
+                                        tint = cat.accentColor,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = cat.name.uppercase(),
+                                        color = cat.accentColor,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = 1.6.sp
+                                    )
+                                }
+                            }
+                            if (state.activeVoiceLabel.isNotBlank()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(NurrelsColors.Gold.copy(alpha = 0.14f))
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.RecordVoiceOver,
+                                        contentDescription = null,
+                                        tint = NurrelsColors.Gold,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = state.activeVoiceLabel,
+                                        color = NurrelsColors.Gold,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
+                            }
                         }
+
+                        Spacer(Modifier.height(10.dp))
 
                         if (showPhraseToSpeaker) {
                             Text(
@@ -554,7 +629,8 @@ fun PromptAndRecordScreen(
                                 fontStyle = FontStyle.Italic,
                                 fontWeight = FontWeight.Black,
                                 textAlign = TextAlign.Center,
-                                lineHeight = 42.sp
+                                lineHeight = 42.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp)
                             )
                         } else {
                             val words = state.secretPhrase.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
@@ -567,10 +643,11 @@ fun PromptAndRecordScreen(
                                     fontFamily = SlurDisplayFontFamily,
                                     fontStyle = FontStyle.Italic,
                                     fontWeight = FontWeight.Black,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 12.dp)
                                 )
                                 if (words.isNotEmpty()) {
-                                    Spacer(Modifier.height(12.dp))
+                                    Spacer(Modifier.height(10.dp))
                                     FlowRow(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -598,16 +675,17 @@ fun PromptAndRecordScreen(
                                     fontFamily = SlurDisplayFontFamily,
                                     fontStyle = FontStyle.Italic,
                                     fontWeight = FontWeight.Black,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 12.dp)
                                 )
                             }
                         }
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
 
-                // SLEEK TRANSLUCENT PLAY REVERSE STRIP WITH INLINE SPEED TOGGLE
+                // SLEEK TRANSLUCENT PLAY REVERSE STRIP WITH LIVE PROGRESS SWEEP
                 if (state.isSynthesizing) {
                     Column(
                         modifier = Modifier.padding(vertical = 24.dp),
@@ -643,56 +721,59 @@ fun PromptAndRecordScreen(
                     )
                 }
 
-                Text(
-                    text = "🎧 1. Play reverse clip   •   2. Hold mic & copy those weird sounds!",
-                    color = Color.White.copy(alpha = 0.88f),
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color.White.copy(alpha = 0.08f))
                         .border(1.dp, NurrelsColors.Magenta.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
-                        .padding(horizontal = 10.dp, vertical = 7.dp)
-                )
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Headphones,
+                        contentDescription = null,
+                        tint = NurrelsColors.Cyan,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "1. Listen backwards   •   2. Mimic the gibberish",
+                        color = Color.White.copy(alpha = 0.90f),
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
-                // GIANT HOLD-TO-RECORD BUTTON CENTERED DEAD-ON INSIDE THE CASSETTE REEL HUB
+                // DUAL-HUB WALKMAN CASSETTE DECK + HOLD-TO-RECORD MIC + LIVE AUDIO EQ
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 12.dp),
+                        .padding(bottom = 14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (state.isRecording) {
-                        LiveMicWaveform(
-                            bars = state.liveWaveBars,
-                            color = NurrelsColors.Coral,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(34.dp)
-                        )
-                    } else {
-                        Spacer(Modifier.height(10.dp))
-                    }
-
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
                         enabled = !state.isSynthesizing,
-                        buttonSize = 120.dp,
+                        buttonSize = 114.dp,
                         reelSize = 244.dp,
                         glowColor = NurrelsColors.Coral,
+                        liveWaveBars = state.liveWaveBars,
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startHoldRecordBackwards() },
                         onCompleteRecording = { viewModel.releaseHoldRecordBackwards() },
                         onCancelRecording = { viewModel.cancelActiveRecording() }
                     )
 
+                    Spacer(Modifier.height(6.dp))
+
                     Text(
                         text = when {
-                            state.isProcessingRecording -> "FLIPPING..."
-                            state.isRecording -> "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
+                            state.isProcessingRecording -> "FLIPPING TAPE..."
+                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
                             else -> "HOLD TO RECORD"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
@@ -719,7 +800,7 @@ fun PromptAndRecordScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 3B: DEDICATED PASS-TO-NEXT-PLAYER / TEAM SCREEN (HAPTIC + CHIME HANDOFF)
+// SCREEN 3B: PASS THE PHONE (PLAYFUL PEEKING CASSETTE MASCOT + CLEAR COPY)
 // -----------------------------------------------------------------------------
 @Composable
 fun PassDeviceScreen(
@@ -735,138 +816,158 @@ fun PassDeviceScreen(
         PassReason.NEXT_PLAYER_COOP -> NurrelsColors.Gold
         else -> targetTeam.color
     }
-    val pulse = rememberInfiniteTransition(label = "passPulse")
-    val arrowOffset by pulse.animateFloat(
+
+    val peekOffset = remember { Animatable(180f) }
+    LaunchedEffect(Unit) {
+        peekOffset.animateTo(
+            targetValue = 0f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+    }
+
+    val bob = rememberInfiniteTransition(label = "peekMascotBob")
+    val bobY by bob.animateFloat(
         initialValue = -6f,
-        targetValue = 8f,
-        animationSpec = infiniteRepeatable(tween(650), RepeatMode.Reverse),
-        label = "passArrow"
+        targetValue = 6f,
+        animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Reverse),
+        label = "peekBobY"
     )
 
     NeonBackground(accentColor = accent, secondaryAccent = NurrelsColors.Purple) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-        ) {
-            ScoreboardBar(
-                mode = state.mode,
-                teams = state.teams,
-                currentTeamIndex = if (state.passReason == PassReason.PASS_BOMB_TO_OPPONENT) state.bombGuesserTeamIndex else state.currentTeamIndex,
-                targetScore = state.targetScore,
-                coopScore = state.coopScore,
-                streakCount = state.streakCount,
-                roundNumber = state.roundNumber,
-                coopTotalRounds = state.activeTotalRounds,
-                onHomeClick = { viewModel.goHome() }
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Cassette Mascot peeking playfully from the right edge of the screen
+            Image(
+                painter = painterResource(id = R.drawable.mascot_plain),
+                contentDescription = "SLUR Mascot Peeking",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(220.dp)
+                    .graphicsLayer {
+                        translationX = 68.dp.toPx() + peekOffset.value
+                        translationY = (-36).dp.toPx() + bobY
+                        rotationZ = -13f
+                    }
             )
 
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
             ) {
-                Spacer(Modifier.height(6.dp))
+                GameplayTopHud(
+                    state = state,
+                    onHomeClick = { viewModel.goHome() }
+                )
 
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.Start,
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(92.dp)
-                            .clip(CircleShape)
-                            .background(accent.copy(alpha = 0.2f))
-                            .border(2.dp, accent, CircleShape),
-                        contentAlignment = Alignment.Center
+                    Spacer(Modifier.height(12.dp))
+
+                    Column(
+                        horizontalAlignment = Alignment.Start,
+                        modifier = Modifier.fillMaxWidth(0.76f)
                     ) {
-                        if (state.passReason == PassReason.PASS_BOMB_TO_OPPONENT) {
-                            Text("💣", fontSize = 42.sp)
-                        } else {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                                contentDescription = "Pass phone",
-                                tint = accent,
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .offset { IntOffset(arrowOffset.roundToInt(), 0) }
+                        val kicker = when (state.passReason) {
+                            PassReason.NEXT_PLAYER_COOP -> "NEXT UP"
+                            PassReason.PASS_BOMB_TO_OPPONENT -> "PASS THE BOMB TO"
+                            PassReason.NEXT_TURN_BATTLE -> "NEXT TURN"
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = accent.copy(alpha = 0.18f),
+                            border = BorderStroke(1.dp, accent.copy(alpha = 0.7f))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = if (state.passReason == PassReason.PASS_BOMB_TO_OPPONENT) {
+                                        Icons.Rounded.Bolt
+                                    } else {
+                                        Icons.AutoMirrored.Rounded.ArrowForward
+                                    },
+                                    contentDescription = null,
+                                    tint = accent,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = kicker,
+                                    color = accent,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.6.sp
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(14.dp))
+
+                        val mainTitle = when (state.passReason) {
+                            PassReason.NEXT_PLAYER_COOP -> "PASS THE PHONE"
+                            else -> targetTeam.name.uppercase()
+                        }
+                        Text(
+                            text = mainTitle,
+                            color = Color.White,
+                            fontSize = if (mainTitle.length > 14) 32.sp else 40.sp,
+                            fontFamily = SlurDisplayFontFamily,
+                            fontStyle = FontStyle.Italic,
+                            fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Start,
+                            lineHeight = 44.sp,
+                            modifier = Modifier.padding(end = 12.dp)
+                        )
+
+                        if (state.passSubtitle.isNotBlank()) {
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = state.passSubtitle,
+                                color = NurrelsColors.TextSecondary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Start
                             )
                         }
                     }
 
-                    Spacer(Modifier.height(20.dp))
-
-                    val kicker = when (state.passReason) {
-                        PassReason.NEXT_PLAYER_COOP -> "TURN OVER!"
-                        PassReason.PASS_BOMB_TO_OPPONENT -> "PASS THE BOMB TO"
-                        PassReason.NEXT_TURN_BATTLE -> "TURN OVER • PASS TO"
-                    }
-                    Text(
-                        text = kicker,
-                        color = accent,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 2.2.sp,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(Modifier.height(10.dp))
-
-                    val mainTitle = when (state.passReason) {
-                        PassReason.NEXT_PLAYER_COOP -> "PASS TO NEXT PLAYER"
-                        else -> targetTeam.name.uppercase()
-                    }
-                    Text(
-                        text = mainTitle,
-                        color = Color.White,
-                        fontSize = if (mainTitle.length > 14) 32.sp else 40.sp,
-                        fontFamily = SlurDisplayFontFamily,
-                        fontStyle = FontStyle.Italic,
-                        fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 44.sp
-                    )
-
-                    if (state.passSubtitle.isNotBlank()) {
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = state.passSubtitle,
-                            color = NurrelsColors.TextSecondary,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val readyLabel = when (state.passReason) {
+                            PassReason.PASS_BOMB_TO_OPPONENT -> "GOT IT — DEFUSE THE BOMB"
+                            else -> "GOT IT — MY TURN"
+                        }
+                        NeonActionButton(
+                            text = readyLabel,
+                            onClick = { viewModel.proceedFromPassDevice() },
+                            gradient = listOf(accent, NurrelsColors.Magenta),
+                            textColor = if (accent == NurrelsColors.Gold) Color(0xFF1A0E00) else Color.White,
+                            height = 64.dp
                         )
-                    }
-                }
 
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val readyLabel = when (state.passReason) {
-                        PassReason.PASS_BOMB_TO_OPPONENT -> "I'M READY — LISTEN & MIMIC!"
-                        else -> "I'M READY"
-                    }
-                    NeonActionButton(
-                        text = readyLabel,
-                        onClick = { viewModel.proceedFromPassDevice() },
-                        gradient = listOf(accent, NurrelsColors.Magenta),
-                        textColor = if (accent == NurrelsColors.Gold) Color(0xFF1A0E00) else Color.White,
-                        height = 64.dp
-                    )
-
-                    if ((state.mode == GameMode.COOP || state.mode == GameMode.SOLO) && state.activeTotalRounds == null && state.roundHistory.isNotEmpty()) {
-                        TextButton(onClick = { viewModel.finishCoopEarlyToSummary() }) {
-                            Text(
-                                text = "End Game & View Summary",
-                                color = NurrelsColors.TextSecondary,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold
-                            )
+                        if ((state.mode == GameMode.COOP || state.mode == GameMode.SOLO) && state.activeTotalRounds == null && state.roundHistory.isNotEmpty()) {
+                            TextButton(onClick = { viewModel.finishCoopEarlyToSummary() }) {
+                                Text(
+                                    text = "End Game & View Summary",
+                                    color = NurrelsColors.TextSecondary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
@@ -876,7 +977,7 @@ fun PassDeviceScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 4: TEAM GUESS (UNWINDING CASSETTE SPOOL WITH CENTERED NEON TIMER)
+// SCREEN 4: TEAM GUESS (UNWINDING MAGNETIC TAPE DECK + KEYBOARD-SAFE TIMER)
 // -----------------------------------------------------------------------------
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -886,6 +987,7 @@ fun TeamGuessScreen(
 ) {
     var typedGuess by remember { mutableStateOf("") }
     val shakeOffset = remember { Animatable(0f) }
+    val isKeyboardOpen = WindowInsets.isImeVisible
 
     LaunchedEffect(state.wrongGuessShakeTrigger) {
         if (state.wrongGuessShakeTrigger > 0) {
@@ -910,24 +1012,9 @@ fun TeamGuessScreen(
                 .navigationBarsPadding()
                 .imePadding()
         ) {
-            MinimalTopBar(
-                onHomeClick = { viewModel.goHome() },
-                centerContent = {
-                    val badgeText = when {
-                        state.isPassTheBomb -> "💣 DEFUSE THE BOMB"
-                        state.selectedCategory != null -> "${state.selectedCategory.emoji}  ${state.selectedCategory.name.uppercase()}"
-                        else -> null
-                    }
-                    badgeText?.let { txt ->
-                        Text(
-                            text = txt,
-                            color = if (state.isPassTheBomb) NurrelsColors.Gold else (state.selectedCategory?.accentColor ?: NurrelsColors.Cyan),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.5.sp
-                        )
-                    }
-                }
+            GameplayTopHud(
+                state = state,
+                onHomeClick = { viewModel.goHome() }
             )
 
             Column(
@@ -937,6 +1024,29 @@ fun TeamGuessScreen(
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                if (state.isPassTheBomb || state.selectedCategory != null) {
+                    val badgeColor = if (state.isPassTheBomb) NurrelsColors.Gold else (state.selectedCategory?.accentColor ?: NurrelsColors.Cyan)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (state.isPassTheBomb) Icons.Rounded.Bolt else categoryVectorIcon(state.selectedCategory!!.id),
+                            contentDescription = null,
+                            tint = badgeColor,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (state.isPassTheBomb) "DEFUSE THE BOMB" else state.selectedCategory!!.name.uppercase(),
+                            color = badgeColor,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.4.sp
+                        )
+                    }
+                }
+
                 val guessHeadline = when {
                     state.mode == GameMode.SOLO -> "Your Guess"
                     state.mode == GameMode.COOP -> "Everyone's Guess"
@@ -946,16 +1056,17 @@ fun TeamGuessScreen(
                 Text(
                     text = guessHeadline.uppercase(),
                     color = Color.White,
-                    fontSize = 28.sp,
+                    fontSize = 27.sp,
                     fontFamily = SlurDisplayFontFamily,
                     fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 0.6.sp,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 12.dp)
                 )
 
                 if (state.hasKnownPhraseText && state.secretPhrase.isNotBlank()) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
                     val words = state.secretPhrase.trim().split(Regex("\\s+"))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
@@ -977,27 +1088,37 @@ fun TeamGuessScreen(
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
 
-                Text(
-                    text = when {
-                        state.isPassTheBomb && !state.timerRunning ->
-                            "🔄 Flipped forwards — tap Play Audio to start 0:30!"
-                        state.isPassTheBomb ->
-                            "💣 Crack the original phrase to defuse the bomb!"
-                        !state.timerRunning ->
-                            "🔄 Flipped forwards — tap Play Audio to start 0:30!"
-                        else ->
-                            "🔄 Flipped forwards — type your guess below!"
-                    },
-                    color = Color.White.copy(alpha = 0.85f),
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = if (state.isPassTheBomb) Icons.Rounded.Bolt else Icons.Rounded.Replay,
+                        contentDescription = null,
+                        tint = if (state.isPassTheBomb) NurrelsColors.Gold else NurrelsColors.Cyan,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = when {
+                            state.isPassTheBomb && !state.timerRunning ->
+                                "Un-slurred! Tap Play Audio to start 0:30"
+                            state.isPassTheBomb ->
+                                "Crack the original phrase to defuse the bomb!"
+                            !state.timerRunning ->
+                                "Un-slurred! Tap Play Audio to start 0:30"
+                            else ->
+                                "Un-slurred! What did they actually say?"
+                        },
+                        color = Color.White.copy(alpha = 0.88f),
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
                 Spacer(Modifier.height(10.dp))
 
@@ -1013,10 +1134,9 @@ fun TeamGuessScreen(
                     onClick = { viewModel.togglePlayFlippedForTeam() }
                 )
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(14.dp))
 
                 if (state.hasKnownPhraseText && state.secretPhrase.isNotBlank()) {
-                    // CLEAN FLOATING ANSWER INPUT (MIXTAPE / TYPED FREE PLAY)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1049,21 +1169,36 @@ fun TeamGuessScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(10.dp))
 
-                        NeonActionButton(
-                            text = "SUBMIT",
-                            enabled = typedGuess.isNotBlank(),
-                            onClick = {
-                                viewModel.submitTypedGuess(typedGuess)
-                                typedGuess = ""
-                            },
-                            gradient = listOf(NurrelsColors.Cyan, Color(0xFF00B4D8)),
-                            height = 54.dp
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Keep timer visibly pinned beside SUBMIT whenever the keyboard is open!
+                            AnimatedVisibility(visible = isKeyboardOpen) {
+                                CompactTimerBadge(
+                                    secondsLeft = state.timerSecondsLeft,
+                                    isRunning = state.timerRunning
+                                )
+                            }
+
+                            NeonActionButton(
+                                text = "SUBMIT",
+                                enabled = typedGuess.isNotBlank(),
+                                onClick = {
+                                    viewModel.submitTypedGuess(typedGuess)
+                                    typedGuess = ""
+                                },
+                                gradient = listOf(NurrelsColors.Cyan, Color(0xFF00B4D8)),
+                                height = 54.dp,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
 
                         state.lastGuessFeedback?.let { msg ->
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 text = msg,
                                 color = NurrelsColors.Coral,
@@ -1073,11 +1208,11 @@ fun TeamGuessScreen(
                             )
                         }
 
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(6.dp))
 
                         TextButton(onClick = { viewModel.giveUpRound() }) {
                             Text(
-                                text = if (state.isPassTheBomb) "Give up (💣 +1 to ${state.currentTeam.name})" else "Give up",
+                                text = if (state.isPassTheBomb) "Give up (+1 to ${state.currentTeam.name})" else "Give up",
                                 color = Color.White.copy(alpha = 0.65f),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
@@ -1085,7 +1220,6 @@ fun TeamGuessScreen(
                         }
                     }
                 } else {
-                    // SPOKEN FREESTYLE / FREE PLAY: SHOUT GUESSES ALOUD, SETTER JUDGES!
                     Text(
                         text = if (state.isPassTheBomb) {
                             "${state.currentTeam.name} judges their shout!"
@@ -1097,7 +1231,7 @@ fun TeamGuessScreen(
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -1137,21 +1271,20 @@ fun TeamGuessScreen(
                     }
                 }
 
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
 
-                // COUNTDOWN TIMER DEAD-CENTER INSIDE THE UNWINDING CASSETTE SPOOL HUB!
-                CenteredCassetteReel(
-                    isActive = state.timerRunning,
-                    reverse = false,
-                    progress = unwindProgress,
-                    isUrgent = isUrgent,
-                    reelSize = 264.dp,
-                    visibleWhenIdle = true,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                // Full dual-reel Walkman Cassette Deck with physically unwinding magnetic tape (collapses when keyboard opens)
+                AnimatedVisibility(
+                    visible = !isKeyboardOpen,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
                 ) {
-                    NeonSlurTimerText(
+                    CassetteTimerDeck(
                         secondsLeft = state.timerSecondsLeft,
-                        isRunning = state.timerRunning
+                        isRunning = state.timerRunning,
+                        progress = unwindProgress,
+                        isUrgent = isUrgent,
+                        modifier = Modifier.padding(bottom = 12.dp)
                     )
                 }
             }
@@ -1160,16 +1293,21 @@ fun TeamGuessScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 5: GIANT FULL-SCREEN 1.6s ANSWER CELEBRATION SPLASH
+// SCREEN 5: FULL-SCREEN ANSWER SPLASH (SHARED MASCOT + AUTO-ADVANCE PROGRESS BAR)
 // -----------------------------------------------------------------------------
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ResultSplashScreen(
     state: GameUiState,
-    viewModel: GameViewModel
+    viewModel: GameViewModel,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val pop = remember { Animatable(0.75f) }
+    val autoProgress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        pop.animateTo(1.0f, tween(320))
+        launch { pop.animateTo(1.0f, spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium)) }
+        autoProgress.animateTo(1f, tween(1650, easing = LinearEasing))
     }
 
     val accent = if (state.lastRoundWon) NurrelsColors.Lime else Color(0xFFFF2A54)
@@ -1179,13 +1317,18 @@ fun ResultSplashScreen(
             ConfettiOverlay()
         }
 
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
                 .clickable { viewModel.skipResultSplashNow() }
-                .padding(horizontal = 24.dp),
-            contentAlignment = Alignment.Center
+                .padding(horizontal = 24.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
+            Spacer(Modifier.height(12.dp))
+
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.graphicsLayer {
@@ -1193,14 +1336,21 @@ fun ResultSplashScreen(
                     scaleY = pop.value
                 }
             ) {
-                SpriteSheetAnimation(
-                    drawableRes = if (state.lastRoundWon) R.drawable.sprite_correct else R.drawable.sprite_incorrect,
-                    columns = 4,
-                    rows = 4,
-                    fps = 10,
-                    loop = true,
-                    modifier = Modifier.size(188.dp)
-                )
+                with(sharedTransitionScope) {
+                    SpriteSheetAnimation(
+                        drawableRes = if (state.lastRoundWon) R.drawable.sprite_correct else R.drawable.sprite_incorrect,
+                        columns = 4,
+                        rows = 4,
+                        fps = 10,
+                        loop = true,
+                        modifier = Modifier
+                            .size(188.dp)
+                            .sharedElement(
+                                state = rememberSharedContentState(key = "result_mascot"),
+                                animatedVisibilityScope = animatedVisibilityScope
+                            )
+                    )
+                }
 
                 Spacer(Modifier.height(10.dp))
 
@@ -1208,11 +1358,11 @@ fun ResultSplashScreen(
                 val hasPhrase = state.secretPhrase.isNotBlank()
                 val kickerText = when {
                     state.isPassTheBomb && state.bombWasDefused && state.bombPointsEarnedThisRound > 0 ->
-                        "🛡️ DEFUSED! (${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound})"
+                        "DEFUSED! (${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound})"
                     state.isPassTheBomb && state.bombWasDefused ->
-                        "🛡️ BOMB DEFUSED! 0 PTS"
+                        "BOMB DEFUSED! 0 PTS"
                     state.isPassTheBomb ->
-                        "💣 BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}!"
+                        "BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}!"
                     !hasPhrase && isFreePlay -> "FREE PLAY"
                     !hasPhrase -> state.currentGuesserName.uppercase()
                     isFreePlay && state.lastRoundWon -> "NAILED IT!"
@@ -1229,14 +1379,23 @@ fun ResultSplashScreen(
                     else -> "MISSED!"
                 }
 
-                Text(
-                    text = kickerText,
-                    color = accent,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.6.sp,
-                    textAlign = TextAlign.Center
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (state.isPassTheBomb && state.bombWasDefused) {
+                        Icon(Icons.Rounded.Shield, null, tint = accent, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                    } else if (state.isPassTheBomb) {
+                        Icon(Icons.Rounded.Bolt, null, tint = accent, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(
+                        text = kickerText,
+                        color = accent,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.6.sp,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
                 Spacer(Modifier.height(10.dp))
 
@@ -1244,15 +1403,16 @@ fun ResultSplashScreen(
                     text = bigHeadline,
                     color = Color.White,
                     fontSize = when {
-                        bigHeadline.length > 28 -> 34.sp
-                        bigHeadline.length > 16 -> 44.sp
-                        else -> 54.sp
+                        bigHeadline.length > 28 -> 32.sp
+                        bigHeadline.length > 16 -> 42.sp
+                        else -> 52.sp
                     },
                     fontFamily = SlurDisplayFontFamily,
                     fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center,
-                    lineHeight = 56.sp
+                    lineHeight = 54.sp,
+                    modifier = Modifier.padding(horizontal = 14.dp)
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -1264,13 +1424,19 @@ fun ResultSplashScreen(
                             color = NurrelsColors.Cyan.copy(alpha = 0.22f),
                             border = BorderStroke(1.5.dp, NurrelsColors.Cyan)
                         ) {
-                            Text(
-                                text = "⚡ ${String.format("%.1fs", secs)}",
-                                color = NurrelsColors.Cyan,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Black,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.Bolt, null, tint = NurrelsColors.Cyan, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = String.format("%.1fs", secs),
+                                    color = NurrelsColors.Cyan,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
                         }
                     }
                     if (state.streakCount >= 2) {
@@ -1279,28 +1445,67 @@ fun ResultSplashScreen(
                             color = NurrelsColors.Gold.copy(alpha = 0.22f),
                             border = BorderStroke(1.5.dp, NurrelsColors.Gold)
                         ) {
-                            Text(
-                                text = "🔥 ${state.streakCount} STREAK",
-                                color = NurrelsColors.Gold,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Black,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Rounded.LocalFireDepartment, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = "${state.streakCount} STREAK",
+                                    color = NurrelsColors.Gold,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
                         }
                     }
                 }
+            }
+
+            // Visible auto-advance progress bar & tap-to-continue cue so screen never looks frozen
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.56f)
+                        .height(5.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.14f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(autoProgress.value)
+                            .clip(CircleShape)
+                            .background(accent)
+                    )
+                }
+                Text(
+                    text = "TAP FOR REPLAY",
+                    color = NurrelsColors.TextSecondary,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 1.4.sp
+                )
             }
         }
     }
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 6: COMEDY REPLAY (FLOATING MASCOT HERO + BIG REVEAL ANSWER)
+// SCREEN 6: COMEDY REPLAY (SHARED MASCOT HERO + REAL WAVEFORMS + PUNCHY COPY)
 // -----------------------------------------------------------------------------
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ComedyReplayScreen(
     state: GameUiState,
-    viewModel: GameViewModel
+    viewModel: GameViewModel,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
 ) {
     val context = LocalContext.current
     val isPlayingRaw = state.playingTag == "comedy_raw"
@@ -1330,15 +1535,8 @@ fun ComedyReplayScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            ScoreboardBar(
-                mode = state.mode,
-                teams = state.teams,
-                currentTeamIndex = state.currentTeamIndex,
-                targetScore = state.targetScore,
-                coopScore = state.coopScore,
-                streakCount = state.streakCount,
-                roundNumber = state.roundNumber,
-                coopTotalRounds = state.activeTotalRounds,
+            GameplayTopHud(
+                state = state,
                 onHomeClick = { viewModel.goHome() }
             )
 
@@ -1349,7 +1547,7 @@ fun ComedyReplayScreen(
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // OPEN, FLOATING ANIMATED MASCOT + GIANT ANSWER HERO
+                // SHARED-ELEMENT ANIMATED MASCOT + GIANT ANSWER HERO
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1359,27 +1557,34 @@ fun ComedyReplayScreen(
                             ),
                             shape = RoundedCornerShape(32.dp)
                         )
-                        .padding(horizontal = 10.dp, vertical = 12.dp),
+                        .padding(horizontal = 10.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        SpriteSheetAnimation(
-                            drawableRes = if (state.lastRoundWon || state.bombWasDefused) R.drawable.sprite_correct else R.drawable.sprite_incorrect,
-                            columns = 4,
-                            rows = 4,
-                            fps = 9,
-                            loop = true,
-                            modifier = Modifier.size(124.dp)
-                        )
+                        with(sharedTransitionScope) {
+                            SpriteSheetAnimation(
+                                drawableRes = if (state.lastRoundWon || state.bombWasDefused) R.drawable.sprite_correct else R.drawable.sprite_incorrect,
+                                columns = 4,
+                                rows = 4,
+                                fps = 9,
+                                loop = true,
+                                modifier = Modifier
+                                    .size(124.dp)
+                                    .sharedElement(
+                                        state = rememberSharedContentState(key = "result_mascot"),
+                                        animatedVisibilityScope = animatedVisibilityScope
+                                    )
+                            )
+                        }
 
                         val hasPhrase = state.secretPhrase.isNotBlank()
                         val replayKicker = when {
                             state.isPassTheBomb && state.bombWasDefused && state.bombPointsEarnedThisRound > 0 ->
-                                "🛡️ DEFUSED BY ${state.bombDefuserName.uppercase()} • ${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound}"
+                                "DEFUSED BY ${state.bombDefuserName.uppercase()} • ${state.currentTeam.name.uppercase()} +${state.bombPointsEarnedThisRound}"
                             state.isPassTheBomb && state.bombWasDefused ->
-                                "🛡️ DEFUSED BY ${state.bombDefuserName.uppercase()} • 0 PTS"
+                                "DEFUSED BY ${state.bombDefuserName.uppercase()} • 0 PTS"
                             state.isPassTheBomb ->
-                                "💣 BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}"
+                                "BOOM! +${state.bombPointsEarnedThisRound.coerceAtLeast(1)} FOR ${state.currentTeam.name.uppercase()}"
                             !hasPhrase && isFreePlay -> "FREE PLAY"
                             !hasPhrase && state.lastRoundWon -> "${state.currentGuesserName.uppercase()} • +1"
                             !hasPhrase -> state.currentGuesserName.uppercase()
@@ -1419,7 +1624,8 @@ fun ComedyReplayScreen(
                             fontStyle = FontStyle.Italic,
                             fontWeight = FontWeight.Black,
                             textAlign = TextAlign.Center,
-                            lineHeight = 44.sp
+                            lineHeight = 44.sp,
+                            modifier = Modifier.padding(horizontal = 14.dp)
                         )
 
                         if (state.solveTimeSec != null || state.streakCount >= 2) {
@@ -1429,20 +1635,28 @@ fun ComedyReplayScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 state.solveTimeSec?.let { secs ->
-                                    Text(
-                                        text = "⚡ ${String.format("%.1fs", secs)}",
-                                        color = NurrelsColors.Cyan,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Black
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Rounded.Bolt, null, tint = NurrelsColors.Cyan, modifier = Modifier.size(14.dp))
+                                        Spacer(Modifier.width(3.dp))
+                                        Text(
+                                            text = String.format("%.1fs", secs),
+                                            color = NurrelsColors.Cyan,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Black
+                                        )
+                                    }
                                 }
                                 if (state.streakCount >= 2) {
-                                    Text(
-                                        text = "🔥 ${state.streakCount} STREAK",
-                                        color = NurrelsColors.Gold,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Black
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Rounded.LocalFireDepartment, null, tint = NurrelsColors.Gold, modifier = Modifier.size(14.dp))
+                                        Spacer(Modifier.width(3.dp))
+                                        Text(
+                                            text = "${state.streakCount} STREAK",
+                                            color = NurrelsColors.Gold,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Black
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1451,19 +1665,30 @@ fun ComedyReplayScreen(
                             state.hasKnownPhraseText && state.secretPhrase.isNotBlank()
                         ) {
                             Spacer(Modifier.height(10.dp))
+                            val houseInteraction = remember { MutableInteractionSource() }
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 color = NurrelsColors.Lime.copy(alpha = 0.14f),
                                 border = BorderStroke(1.dp, NurrelsColors.Lime.copy(alpha = 0.65f)),
-                                modifier = Modifier.clickable { viewModel.markHouseRuleWin() }
+                                modifier = Modifier
+                                    .springPressScale(houseInteraction)
+                                    .clickable(interactionSource = houseInteraction, indication = null) {
+                                        viewModel.markHouseRuleWin()
+                                    }
                             ) {
-                                Text(
-                                    text = "🤷 Close enough? Count It! (+1)",
-                                    color = NurrelsColors.Lime,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.Black,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Rounded.ThumbUp, null, tint = NurrelsColors.Lime, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(
+                                        text = "Close enough? Give 'em the point (+1)",
+                                        color = NurrelsColors.Lime,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                }
                             }
                         }
                     }
@@ -1471,7 +1696,7 @@ fun ComedyReplayScreen(
 
                 Spacer(Modifier.height(14.dp))
 
-                // TWO IDENTICALLY-SIZED SIDE-BY-SIDE AUDIO TILES
+                // TWO IDENTICALLY-SIZED SIDE-BY-SIDE AUDIO TILES WITH REAL ASYMMETRIC WAVEFORMS
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -1504,10 +1729,12 @@ fun ComedyReplayScreen(
                 Spacer(Modifier.height(14.dp))
 
                 if (usesForwardReveal && state.promptForwardFile != null) {
+                    val revealInteraction = remember { MutableInteractionSource() }
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(66.dp)
+                            .springPressScale(revealInteraction)
                             .shadow(
                                 elevation = if (isPlayingShouldSound) 22.dp else 12.dp,
                                 shape = RoundedCornerShape(20.dp),
@@ -1521,7 +1748,9 @@ fun ComedyReplayScreen(
                                     else listOf(NurrelsColors.Gold, NurrelsColors.Magenta)
                                 )
                             )
-                            .clickable { viewModel.togglePlayHowItShouldHaveSounded() },
+                            .clickable(interactionSource = revealInteraction, indication = null) {
+                                viewModel.togglePlayHowItShouldHaveSounded()
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Row(
@@ -1722,9 +1951,11 @@ private fun EqualReplayTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .height(172.dp)
+            .springPressScale(interactionSource)
             .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.verticalGradient(
@@ -1737,7 +1968,7 @@ private fun EqualReplayTile(
                 color = if (isPlaying) accentColor else Color.White.copy(alpha = 0.12f),
                 shape = RoundedCornerShape(24.dp)
             )
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(14.dp)
     ) {
         Column(
@@ -1830,7 +2061,6 @@ fun VictoryScreen(
             ) {
                 Spacer(Modifier.height(10.dp))
 
-                // Celebrating Cassette Mascot + Confetti Sprite Hero
                 Box(contentAlignment = Alignment.Center) {
                     SpriteSheetAnimation(
                         drawableRes = R.drawable.sprite_correct,
@@ -1863,7 +2093,7 @@ fun VictoryScreen(
                     val targetRounds = state.activeTotalRounds
                     Text(
                         text = when {
-                            isNewRecord -> "🔥 NEW HIGH SCORE!"
+                            isNewRecord -> "NEW HIGH SCORE!"
                             isSolo -> "SOLO COMPLETE"
                             else -> "CO-OP COMPLETE"
                         },
@@ -1880,10 +2110,11 @@ fun VictoryScreen(
                         fontSize = 46.sp,
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(horizontal = 12.dp)
                     )
                     Text(
-                        text = "Best Score: $bestScore PTS • Best Streak: 🔥 $bestStreak ($totalRounds rounds)",
+                        text = "Best Score: $bestScore PTS • Best Streak: $bestStreak ($totalRounds rounds)",
                         color = NurrelsColors.Cyan,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
@@ -1905,20 +2136,29 @@ fun VictoryScreen(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp)
                     )
                     if (state.bestStreak >= 2) {
-                        Text(
-                            text = "Best streak: 🔥 ${state.bestStreak}",
-                            color = NurrelsColors.TextSecondary,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Best streak: ",
+                                color = NurrelsColors.TextSecondary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Icon(Icons.Rounded.LocalFireDepartment, null, tint = NurrelsColors.Gold, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = " ${state.bestStreak}",
+                                color = NurrelsColors.Gold,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
                     }
 
                     Spacer(Modifier.height(14.dp))
 
-                    // Team / Player Final Score Standings
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1955,7 +2195,7 @@ fun VictoryScreen(
                                         )
                                         if (state.roundHistory.isNotEmpty()) {
                                             Text(
-                                                text = "✓ $teamHits   ✕ $teamMisses",
+                                                text = "$teamHits Won  •  $teamMisses Missed",
                                                 color = NurrelsColors.TextSecondary,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
@@ -1974,7 +2214,6 @@ fun VictoryScreen(
                     }
                 }
 
-                // FULL PLAYABLE ROUND HISTORY CHART (SLUR & REWIND PLAYBACK FOR EVERY ROUND!)
                 if (state.roundHistory.isNotEmpty()) {
                     Spacer(Modifier.height(18.dp))
                     Row(
@@ -1991,7 +2230,7 @@ fun VictoryScreen(
                         )
                         val hits = state.roundHistory.count { it.won }
                         Text(
-                            text = "✓ $hits  •  ✕ ${state.roundHistory.size - hits}",
+                            text = "$hits Won  •  ${state.roundHistory.size - hits} Missed",
                             color = NurrelsColors.Cyan,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Black
@@ -2103,15 +2342,23 @@ fun RoundHistoryRow(
 
         if (record.rawFile != null) {
             Spacer(Modifier.width(6.dp))
-            Box(
+            Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (isRawPlaying) NurrelsColors.Gold else NurrelsColors.Gold.copy(alpha = 0.2f))
                     .clickable(onClick = onPlayRaw)
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Icon(
+                    imageVector = Icons.Rounded.PlayArrow,
+                    contentDescription = null,
+                    tint = if (isRawPlaying) Color(0xFF1A0E00) else NurrelsColors.Gold,
+                    modifier = Modifier.size(13.dp)
+                )
+                Spacer(Modifier.width(2.dp))
                 Text(
-                    text = "▶ Slur",
+                    text = "Slur",
                     color = if (isRawPlaying) Color(0xFF1A0E00) else NurrelsColors.Gold,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Black
@@ -2121,15 +2368,23 @@ fun RoundHistoryRow(
 
         if (record.flippedFile != null) {
             Spacer(Modifier.width(6.dp))
-            Box(
+            Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (isFlipPlaying) NurrelsColors.Cyan else NurrelsColors.Cyan.copy(alpha = 0.2f))
                     .clickable(onClick = onPlayFlipped)
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Icon(
+                    imageVector = Icons.Rounded.Replay,
+                    contentDescription = null,
+                    tint = if (isFlipPlaying) Color(0xFF0A0918) else NurrelsColors.Cyan,
+                    modifier = Modifier.size(13.dp)
+                )
+                Spacer(Modifier.width(2.dp))
                 Text(
-                    text = "↻ Rewind",
+                    text = "Flip",
                     color = if (isFlipPlaying) Color(0xFF0A0918) else NurrelsColors.Cyan,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Black
@@ -2169,9 +2424,11 @@ fun AudioPlayCard(
     onSpeedChange: ((Float) -> Unit)? = null,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .springPressScale(interactionSource, pressedScale = 0.98f)
             .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.horizontalGradient(
@@ -2184,7 +2441,7 @@ fun AudioPlayCard(
                 color = if (isPlaying) accentColor else Color.White.copy(alpha = 0.12f),
                 shape = RoundedCornerShape(24.dp)
             )
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2196,7 +2453,7 @@ fun AudioPlayCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = icon,
+                    imageVector = if (isPlaying) Icons.Rounded.GraphicEq else icon,
                     contentDescription = title,
                     tint = Color(0xFF0A0918),
                     modifier = Modifier.size(28.dp)

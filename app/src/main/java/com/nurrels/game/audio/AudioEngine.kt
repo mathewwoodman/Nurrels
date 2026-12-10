@@ -522,7 +522,7 @@ class VoiceRecorder {
                 WavProcessor.writeWav(flippedFile, reversed, sampleRate, channels = 1)
 
                 val rawBars = WavProcessor.computeWaveformBars(normalized, 34)
-                val flippedBars = rawBars.reversed()
+                val flippedBars = WavProcessor.computeWaveformBars(reversed, 34)
                 val durationMs = (normalized.size.toLong() * 1000L) / sampleRate.toLong()
 
                 Result.success(
@@ -608,10 +608,12 @@ class AudioPlayer {
                     } catch (_: Throwable) {
                         break
                     }
-                    _progress.value = (pos.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f)
+                    val mpProgress = (pos.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f)
+                    val wallProgress = (elapsedMs.toFloat() / expectedDurationMs.toFloat()).coerceIn(0f, 1f)
+                    _progress.value = maxOf(mpProgress, wallProgress)
 
                     // Guard against Android MediaPlayer failing to fire OnCompletionListener on short WAV clips
-                    val finishedNaturally = (!stillPlaying && elapsedMs > 120L) ||
+                    val finishedNaturally = (!stillPlaying && elapsedMs > (expectedDurationMs * 0.85f).toLong().coerceAtLeast(180L)) ||
                         (pos >= totalMs - 15 && elapsedMs > 140L) ||
                         (elapsedMs >= expectedDurationMs + 220L)
                     if (finishedNaturally) {
@@ -621,7 +623,7 @@ class AudioPlayer {
                         }
                         break
                     }
-                    delay(25)
+                    delay(16)
                 }
             }
         } catch (_: Throwable) {

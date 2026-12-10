@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slur-v3.1.1-cache';
+const CACHE_NAME = 'slur-v3.2.0-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,10 @@ const ASSETS = [
   './icons/sprite_correct.png',
   './icons/sprite_incorrect.png',
   './icons/sprite_timer.png',
+  './icons/dice_face_1.png',
+  './icons/dice_face_2.png',
+  './icons/dice_face_3.png',
+  './icons/dice_face_4.png',
   './icons/mode_1v1.jpg',
   './icons/mode_teams.jpg',
   './icons/mode_freeplay.jpg',

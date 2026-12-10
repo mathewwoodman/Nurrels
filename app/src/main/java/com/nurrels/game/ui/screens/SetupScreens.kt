@@ -28,6 +28,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import com.nurrels.game.ui.components.springPressScale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
@@ -184,7 +190,7 @@ fun HomeScreen(
                 ) {
                     VisualModeBanner(
                         title = "CO-OP",
-                        subtitle = "Up to 20 rounds. Work together to set a high score.",
+                        subtitle = "Team up. Beat the tape.",
                         artworkRes = R.drawable.mode_1v1,
                         accentColor = NurrelsColors.Gold,
                         bannerHeight = 92.dp,
@@ -193,7 +199,7 @@ fun HomeScreen(
 
                     VisualModeBanner(
                         title = "BATTLE",
-                        subtitle = "Pick Solo, 1v1, Teams, or 60s Blitz.",
+                        subtitle = "Solo, 1v1, Teams, or 60s Blitz.",
                         artworkRes = R.drawable.mode_teams,
                         accentColor = NurrelsColors.Cyan,
                         bannerHeight = 92.dp,
@@ -202,7 +208,7 @@ fun HomeScreen(
 
                     VisualModeBanner(
                         title = "KARAOKE",
-                        subtitle = "Sing forwards, pass backwards, then mix the choir.",
+                        subtitle = "Sing it. Flip it. Harmonize the chaos.",
                         artworkRes = R.drawable.mode_karaoke,
                         accentColor = NurrelsColors.Magenta,
                         bannerHeight = 92.dp,
@@ -215,7 +221,7 @@ fun HomeScreen(
                     ) {
                         CompactVisualModeTile(
                             title = "TAPE ROT",
-                            subtitle = "Backwards telephone chain",
+                            subtitle = "Audio telephone",
                             artworkRes = R.drawable.mode_taperot,
                             accentColor = NurrelsColors.Gold,
                             modifier = Modifier.weight(1f),
@@ -223,7 +229,7 @@ fun HomeScreen(
                         )
                         CompactVisualModeTile(
                             title = "FREE PLAY",
-                            subtitle = "No timer, no points",
+                            subtitle = "No timer. No points.",
                             artworkRes = R.drawable.mode_freeplay,
                             accentColor = NurrelsColors.Purple,
                             modifier = Modifier.weight(1f),
@@ -270,7 +276,8 @@ fun HomeScreen(
                     fontFamily = SlurDisplayFontFamily,
                     fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Black,
-                    fontSize = 24.sp
+                    fontSize = 24.sp,
+                    modifier = Modifier.padding(end = 10.dp)
                 )
             },
             text = {
@@ -293,21 +300,33 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(
-                                text = when (demoStep) {
-                                    1 -> "1/2 • REAL PHRASE: \"ASTON VILLA\""
-                                    2 -> "2/2 • COPY THIS WEIRD SOUND BACKWARDS!"
-                                    else -> "🎧 HEAR A 5-SEC EXAMPLE (\"ASTON VILLA\")"
-                                },
-                                color = if (demoStep > 0) NurrelsColors.Gold else Color.White,
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Headphones,
+                                    contentDescription = null,
+                                    tint = if (demoStep > 0) NurrelsColors.Gold else NurrelsColors.Cyan,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = when (demoStep) {
+                                        1 -> "1/2 • REAL PHRASE: \"ASTON VILLA\""
+                                        2 -> "2/2 • MIMIC THIS BACKWARDS!"
+                                        else -> "HEAR A 5-SEC EXAMPLE (\"ASTON VILLA\")"
+                                    },
+                                    color = if (demoStep > 0) NurrelsColors.Gold else Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Black,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 text = if (demoStep == 0) {
-                                    "Tap to hear forwards → backwards → guess"
+                                    "Tap to hear forwards -> backwards -> guess"
                                 } else {
                                     "Tap to stop • Copy what you hear & we flip it forwards!"
                                 },
@@ -318,10 +337,10 @@ fun HomeScreen(
                         }
                     }
 
-                    RuleStep("1", "Co-op", "Play up to 20 rounds as a group. Every phrase is hidden — copy the reverse audio and crack it together.")
-                    RuleStep("2", "Battle (Solo, 1v1, Teams & 60s Blitz)", "Play Mixtape (our word deck) or Freestyle (your own voice) in Traditional or Pass the Bomb, or race the 60s Blitz clock.")
-                    RuleStep("3", "Backwards Karaoke", "Sing a lyric forwards (max 20s), pass the reversed vocal around endless singers, then mix the whole choir together!")
-                    RuleStep("4", "Tape Rot & Free Play", "Mutate a phrase down a backwards telephone chain in Tape Rot, or test any spoken/typed phrase in Free Play.")
+                    RuleStep("1", "Co-op", "Play up to 20 rounds as a group. Copy the reverse audio and crack it together.")
+                    RuleStep("2", "Battle (Solo, 1v1, Teams & 60s Blitz)", "Mixtape (our word deck) or Freestyle (your own voice) in Traditional, Pass the Bomb, or 60s Blitz.")
+                    RuleStep("3", "Backwards Karaoke", "Sing a lyric forwards (max 20s), pass the reversed vocal around, then mix the choir!")
+                    RuleStep("4", "Tape Rot & Free Play", "Mutate a phrase down a backwards telephone chain in Tape Rot, or test any phrase in Free Play.")
                 }
             },
             confirmButton = {
@@ -346,13 +365,15 @@ fun VisualModeBanner(
     bannerHeight: androidx.compose.ui.unit.Dp = 108.dp,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(bannerHeight)
+            .springPressScale(interactionSource)
             .shadow(14.dp, RoundedCornerShape(24.dp), ambientColor = accentColor, spotColor = accentColor)
             .clip(RoundedCornerShape(24.dp))
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
     ) {
         Image(
             painter = painterResource(id = artworkRes),
@@ -391,7 +412,8 @@ fun VisualModeBanner(
                 fontFamily = SlurDisplayFontFamily,
                 fontStyle = FontStyle.Italic,
                 fontWeight = FontWeight.Black,
-                letterSpacing = 0.6.sp
+                letterSpacing = 0.6.sp,
+                modifier = Modifier.padding(end = 8.dp)
             )
             Spacer(Modifier.height(2.dp))
             Text(
@@ -414,12 +436,14 @@ fun CompactVisualModeTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .height(94.dp)
+            .springPressScale(interactionSource)
             .shadow(12.dp, RoundedCornerShape(22.dp), ambientColor = accentColor, spotColor = accentColor)
             .clip(RoundedCornerShape(22.dp))
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
     ) {
         Image(
             painter = painterResource(id = artworkRes),
@@ -455,7 +479,8 @@ fun CompactVisualModeTile(
                 fontFamily = SlurDisplayFontFamily,
                 fontStyle = FontStyle.Italic,
                 fontWeight = FontWeight.Black,
-                letterSpacing = 0.5.sp
+                letterSpacing = 0.5.sp,
+                modifier = Modifier.padding(end = 8.dp)
             )
             Text(
                 text = subtitle,
@@ -493,7 +518,8 @@ fun SetupSubMenuHeader(
                     fontFamily = SlurDisplayFontFamily,
                     fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Black,
-                    letterSpacing = 0.6.sp
+                    letterSpacing = 0.6.sp,
+                    modifier = Modifier.padding(end = 10.dp)
                 )
                 if (!kicker.isNullOrBlank()) {
                     Text(
@@ -780,15 +806,22 @@ private fun RoundRunSetupBody(
                 onBack = onBack
             )
 
-            Spacer(Modifier.height(22.dp))
-
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)
             ) {
+                Image(
+                    painter = painterResource(id = R.drawable.mascot_plain),
+                    contentDescription = title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth(0.46f)
+                        .aspectRatio(418f / 282f)
+                )
+
                 if (bestScore > 0 || bestStreak > 0) {
                     Row(
                         modifier = Modifier
@@ -805,12 +838,27 @@ private fun RoundRunSetupBody(
                             Spacer(Modifier.width(8.dp))
                             Text("HIGH SCORE", color = NurrelsColors.Gold, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                         }
-                        Text(
-                            text = "$bestScore PTS • 🔥 $bestStreak",
-                            color = Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Black
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "$bestScore PTS  •  ",
+                                color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.LocalFireDepartment,
+                                contentDescription = "Best streak",
+                                tint = NurrelsColors.Gold,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            Text(
+                                text = "$bestStreak",
+                                color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
                     }
                 }
 
@@ -937,7 +985,7 @@ fun BattleSetupScreen(
 ) {
     val formatTag = if (state.battleIsOneOnOne) "1V1" else "TEAMS"
     val sourceTag = if (state.phraseSource == PhraseSource.MIXTAPE) "MIXTAPE" else "FREESTYLE"
-    val ruleTag = if (state.battleRule == BattleRule.PASS_THE_BOMB) "💣 PASS THE BOMB" else "TRADITIONAL"
+    val ruleTag = if (state.battleRule == BattleRule.PASS_THE_BOMB) "PASS THE BOMB" else "TRADITIONAL"
 
     NeonBackground(accentColor = NurrelsColors.Cyan, secondaryAccent = NurrelsColors.Magenta) {
         Column(
@@ -1178,9 +1226,9 @@ fun PassBombComposeScreen(
     onEnsureMicPermission: (() -> Unit) -> Unit
 ) {
     val badge = if (state.isPassTheBomb) {
-        "💣 ${state.currentTeam.name.uppercase()} — RECORD YOUR BOMB PHRASE"
+        "${state.currentTeam.name.uppercase()} — RECORD YOUR BOMB PHRASE"
     } else {
-        "🎙️ ${state.currentTeam.name.uppercase()} — RECORD ANY PHRASE"
+        "${state.currentTeam.name.uppercase()} — RECORD ANY PHRASE"
     }
     CustomPhraseComposeBody(
         title = if (state.isPassTheBomb) "Set the Bomb" else "Freestyle",
@@ -1253,7 +1301,8 @@ private fun CustomPhraseComposeBody(
                         fontFamily = SlurDisplayFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 0.6.sp
+                        letterSpacing = 0.6.sp,
+                        modifier = Modifier.padding(end = 10.dp)
                     )
                 }
             }
@@ -1264,17 +1313,29 @@ private fun CustomPhraseComposeBody(
                     .padding(horizontal = 20.dp)
             ) {
                 if (subtitleBadge != null) {
-                    Text(
-                        text = subtitleBadge,
-                        color = NurrelsColors.Gold,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.sp,
-                        textAlign = TextAlign.Center,
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                    )
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (state.isPassTheBomb) Icons.Rounded.Bolt else Icons.Rounded.Mic,
+                            contentDescription = null,
+                            tint = NurrelsColors.Gold,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = subtitleBadge,
+                            color = NurrelsColors.Gold,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 } else {
                     Spacer(Modifier.height(6.dp))
                 }
@@ -1307,23 +1368,35 @@ private fun CustomPhraseComposeBody(
 
                 if (useVoice) {
                     val cueText = when {
-                        state.isPassTheBomb -> "💣 Say any phrase FORWARDS — don't try to speak backwards!"
-                        !allowTypeTab -> "🗣️ Say any phrase FORWARDS — your team guesses it flipped!"
-                        else -> "🗣️ Speak clearly FORWARDS — we flip it backwards to guess!"
+                        state.isPassTheBomb -> "Say any phrase FORWARDS — don't try to speak backwards!"
+                        !allowTypeTab -> "Say any phrase FORWARDS — your team guesses it flipped!"
+                        else -> "Speak clearly FORWARDS — we flip it backwards to guess!"
                     }
-                    Text(
-                        text = cueText,
-                        color = Color.White.copy(alpha = 0.88f),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(Color.White.copy(alpha = 0.08f))
                             .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 12.dp, vertical = 9.dp)
-                    )
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (state.isPassTheBomb) Icons.Rounded.Bolt else Icons.Rounded.RecordVoiceOver,
+                            contentDescription = null,
+                            tint = NurrelsColors.Cyan,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = cueText,
+                            color = Color.White.copy(alpha = 0.88f),
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
 
                     Column(
@@ -1331,22 +1404,23 @@ private fun CustomPhraseComposeBody(
                             .weight(1f)
                             .fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
                     ) {
                         LiveMicWaveform(
                             bars = state.liveWaveBars,
                             color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.Magenta.copy(alpha = 0.4f),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(54.dp)
+                                .height(46.dp)
                         )
 
                         HoldToRecordButton(
                             isRecording = state.isRecording,
                             isProcessing = state.isProcessingRecording,
-                            buttonSize = 134.dp,
-                            reelSize = 278.dp,
+                            buttonSize = 118.dp,
+                            reelSize = 248.dp,
                             glowColor = NurrelsColors.Magenta,
+                            liveWaveBars = state.liveWaveBars,
                             onEnsureMicPermission = onEnsureMicPermission,
                             onStartRecording = { viewModel.startFfaVoiceRecording() },
                             onCompleteRecording = { viewModel.stopFfaVoiceRecording() },
@@ -1356,7 +1430,7 @@ private fun CustomPhraseComposeBody(
                         Text(
                             text = when {
                                 state.isProcessingRecording -> "REVERSING..."
-                                state.isRecording -> "● ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
+                                state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
                                 else -> "HOLD TO RECORD"
                             },
                             color = if (state.isRecording) NurrelsColors.Coral else Color.White,
@@ -1366,7 +1440,7 @@ private fun CustomPhraseComposeBody(
                         )
 
                         state.recordError?.let { err ->
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(4.dp))
                             Text(err, color = NurrelsColors.Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -1375,18 +1449,30 @@ private fun CustomPhraseComposeBody(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Text(
-                            text = "⌨️ Type any phrase — we'll reverse the voice for a player to mimic.",
-                            color = Color.White.copy(alpha = 0.85f),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(Color.White.copy(alpha = 0.08f))
-                                .padding(horizontal = 12.dp, vertical = 9.dp)
-                        )
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Keyboard,
+                                contentDescription = null,
+                                tint = NurrelsColors.Cyan,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Type any phrase — we'll reverse the voice for a player to mimic.",
+                                color = Color.White.copy(alpha = 0.85f),
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                         OutlinedTextField(
                             value = typedPhrase,
                             onValueChange = { typedPhrase = it },
