@@ -892,6 +892,141 @@
       flex-direction: column;
       gap: 12px;
     }
+    /* v2.7.0 Co-op, Battle, Pass Device & Victory Round Recap */
+    .check-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-card.checked {
+      border-color: var(--cyan);
+      background: rgba(0, 245, 212, 0.10);
+    }
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #061A19;
+      flex-shrink: 0;
+    }
+    .check-card.checked .check-box {
+      background: var(--cyan);
+      border-color: var(--cyan);
+    }
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 16px;
+    }
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .stepper-btn:active { transform: scale(0.93); }
+    .pass-emblem {
+      width: 112px;
+      height: 112px;
+      border-radius: 34px;
+      display: grid;
+      place-items: center;
+      font-size: 54px;
+      border: 2.5px solid var(--cyan);
+      background: radial-gradient(circle, rgba(0, 245, 212, 0.25), rgba(22, 19, 50, 0.9));
+      box-shadow: 0 12px 34px rgba(0, 245, 212, 0.25);
+      animation: passPulse 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes passPulse {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.05); }
+    }
+    .history-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-row {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .history-row.won { border-color: rgba(74, 222, 128, 0.45); }
+    .history-row.lost { border-color: rgba(255, 77, 109, 0.42); }
+    .history-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .history-phrase {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-meta {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--sub);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mini-play-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: #fff;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-play-btn:active { transform: scale(0.95); }
+    .mini-play-btn.slur { border-color: rgba(255, 209, 102, 0.65); color: var(--gold); }
+    .mini-play-btn.rewind { border-color: rgba(0, 245, 212, 0.65); color: var(--cyan); }
+    .mini-play-btn.playing { background: rgba(255, 255, 255, 0.16); color: #fff; }
   </style>
 </head>
 <body>
@@ -918,25 +1053,25 @@
 
         <!-- BOTTOM HALF: 3 Visual Mode Art Banners -->
         <div style="display:flex;flex-direction:column;gap:11px;flex-shrink:0;">
-          <div class="mode-banner" style="height:102px;border-color:rgba(255,209,102,0.5);" onclick="openOneOnOneSetup()">
+          <div class="mode-banner" style="height:102px;border-color:rgba(255,209,102,0.55);" onclick="openCoopSetup()">
             <img src="icons/mode_1v1.jpg" alt="" class="mode-banner-bg" />
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
-              <div class="mode-title">1-on-1</div>
-              <div class="mode-desc" style="color:var(--gold);">Two players, one phone</div>
+              <div class="mode-title">Co-op</div>
+              <div class="mode-desc" style="color:var(--gold);">Up to 20 rounds • Hide &amp; guess together</div>
             </div>
           </div>
 
-          <div class="mode-banner" style="height:102px;border-color:rgba(0,245,212,0.5);" onclick="openTeamSetup()">
+          <div class="mode-banner" style="height:102px;border-color:rgba(0,245,212,0.55);" onclick="openBattleSetup()">
             <img src="icons/mode_teams.jpg" alt="" class="mode-banner-bg" />
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
-              <div class="mode-title">Team Match</div>
-              <div class="mode-desc" style="color:var(--cyan);">2–4 teams head-to-head</div>
+              <div class="mode-title">Battle</div>
+              <div class="mode-desc" style="color:var(--cyan);">1v1 or Teams • Traditional &amp; Pass the Bomb</div>
             </div>
           </div>
 
-          <div class="mode-banner" style="height:102px;border-color:rgba(255,60,172,0.5);" onclick="openFfaSetup()">
+          <div class="mode-banner" style="height:102px;border-color:rgba(255,60,172,0.55);" onclick="openFfaSetup()">
             <img src="icons/mode_freeplay.jpg" alt="" class="mode-banner-bg" />
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
@@ -948,67 +1083,160 @@
       </div>
     </section>
 
-    <!-- 2A. 1-ON-1 SETUP -->
-    <section id="screen-1v1-setup" class="screen">
+    <!-- 2A. CO-OP SETUP -->
+    <section id="screen-coop-setup" class="screen">
       <div class="topbar">
         <button class="icon-btn" onclick="goHome()">←</button>
-        <div style="font-size:24px;font-weight:900;">1-on-1</div>
+        <div style="font-size:24px;font-weight:900;">Co-op</div>
       </div>
       <div class="scroll-body">
-        <div class="chip-row">
-          <div id="chip-coop" class="chip selected" onclick="setOneOnOneStyle(true)">
-            🔥 Co-op
-            <small>Shared score &amp; streak</small>
+        <div id="coop-best-card" class="card" style="display:none;border-color:rgba(255,209,102,0.55);background:rgba(255,209,102,0.10);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1.2px;">🏆 ALL-TIME BEST</span>
+            <span id="coop-best-streak-pill" style="font-size:12px;font-weight:900;color:var(--gold);"></span>
           </div>
-          <div id="chip-vs" class="chip" onclick="setOneOnOneStyle(false)">
-            ⚔️ 1v1
-            <small>Head-to-head</small>
-          </div>
+          <div id="coop-best-score-val" style="font-size:24px;font-weight:900;margin-top:4px;color:#fff;">0 pts</div>
         </div>
 
-        <div class="input-row" style="border-color:rgba(0,245,212,0.55);">
-          <div class="dot" style="background:var(--cyan);"></div>
-          <input id="p1-name" type="text" value="Player 1" placeholder="Player 1" />
-        </div>
-        <div class="input-row" style="border-color:rgba(255,60,172,0.55);">
-          <div class="dot" style="background:var(--magenta);"></div>
-          <input id="p2-name" type="text" value="Player 2" placeholder="Player 2" />
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">ROUNDS</div>
+        <div class="stepper-row">
+          <button class="stepper-btn" onclick="stepCoopRounds(-1)">−</button>
+          <div style="text-align:center;">
+            <div id="coop-rounds-val" style="font-size:30px;font-weight:900;color:var(--gold);">10</div>
+            <div id="coop-rounds-sub" style="font-size:11px;font-weight:800;color:var(--sub);">ROUNDS (MAX 20)</div>
+          </div>
+          <button class="stepper-btn" onclick="stepCoopRounds(1)">+</button>
         </div>
 
-        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">TARGET</div>
-        <div class="chip-row" id="target-1v1">
-          <div class="chip selected" data-val="3" onclick="setTargetScore(3)">🏆 First to 3</div>
-          <div class="chip" data-val="5" onclick="setTargetScore(5)">🏆 First to 5</div>
-          <div class="chip" data-val="0" onclick="setTargetScore(null)">♾️ Endless</div>
+        <div class="chip-row" id="coop-rounds-chips">
+          <div class="chip" data-r="5" onclick="setCoopRounds(5)">5</div>
+          <div class="chip selected" data-r="10" onclick="setCoopRounds(10)">10</div>
+          <div class="chip" data-r="15" onclick="setCoopRounds(15)">15</div>
+          <div class="chip" data-r="20" onclick="setCoopRounds(20)">20</div>
+          <div class="chip" data-r="0" onclick="setCoopRounds(null)">♾️ ∞</div>
+        </div>
+
+        <div class="card" style="border-color:rgba(255,209,102,0.35);background:rgba(255,209,102,0.06);">
+          <div style="font-size:13px;font-weight:800;color:var(--text);line-height:1.45;">
+            🙈 <strong>Blind Group Mode</strong><br>
+            The written answer stays hidden for everyone. One player copies the AI reverse voice, then everyone tries to crack it together!
+          </div>
         </div>
       </div>
       <div style="padding:12px 18px 16px;">
-        <button class="btn btn-gold" onclick="startOneOnOne()">PLAY</button>
+        <button class="btn btn-gold" onclick="startCoopMatch()">PLAY</button>
       </div>
     </section>
 
-    <!-- 2B. TEAM SETUP -->
-    <section id="screen-team-setup" class="screen">
+    <!-- 2B. BATTLE SETUP (1V1 OR TEAMS + TRADITIONAL OR PASS THE BOMB) -->
+    <section id="screen-battle-setup" class="screen">
       <div class="topbar">
         <button class="icon-btn" onclick="goHome()">←</button>
-        <div style="font-size:24px;font-weight:900;">Team Match</div>
+        <div style="font-size:24px;font-weight:900;">Battle</div>
       </div>
       <div class="scroll-body">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span id="team-count-label" style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">TEAMS (2/4)</span>
-          <button id="add-team-btn" class="speed-pill active" onclick="addTeam()">+ Add Team</button>
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">PLAYERS</div>
+        <div class="chip-row">
+          <div id="battle-chip-1v1" class="chip selected" onclick="setBattleOneOnOne(true)">
+            ⚔️ 1v1
+            <small>2 players</small>
+          </div>
+          <div id="battle-chip-teams" class="chip" onclick="setBattleOneOnOne(false)">
+            👥 Teams
+            <small>2–4 squads</small>
+          </div>
         </div>
-        <div id="teams-list" style="display:flex;flex-direction:column;gap:10px;"></div>
 
-        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;margin-top:6px;">TARGET</div>
-        <div class="chip-row" id="target-teams">
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">RULESET</div>
+        <div class="chip-row">
+          <div id="battle-chip-trad" class="chip selected" onclick="setBattleRule('traditional')">
+            🎯 Traditional
+            <small>Standard rounds</small>
+          </div>
+          <div id="battle-chip-bomb" class="chip" onclick="setBattleRule('bomb')">
+            💣 Pass the Bomb
+            <small>Trick opponents</small>
+          </div>
+        </div>
+
+        <div id="battle-rule-hint" class="card" style="padding:12px 14px;border-color:rgba(0,245,212,0.3);background:rgba(0,245,212,0.06);font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.4;"></div>
+
+        <div id="battle-hide-card" class="check-card" style="display:none;" onclick="toggleHideAnswerInTeams()">
+          <div id="battle-hide-box" class="check-box"></div>
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:900;color:#fff;">🙈 Hide Answer from Speaker</div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--sub);">Blind mode like 1v1 — mimic from audio only</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+          <span id="battle-names-label" style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">PLAYERS (2)</span>
+          <button id="battle-add-team-btn" class="speed-pill active" style="display:none;" onclick="addBattleParticipant()">+ Add Team</button>
+        </div>
+        <div id="battle-players-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;margin-top:4px;">TARGET</div>
+        <div class="chip-row" id="target-battle">
           <div class="chip selected" data-val="3" onclick="setTargetScore(3)">🏆 First to 3</div>
           <div class="chip" data-val="5" onclick="setTargetScore(5)">🏆 First to 5</div>
           <div class="chip" data-val="0" onclick="setTargetScore(null)">♾️ Endless</div>
         </div>
       </div>
       <div style="padding:12px 18px 16px;">
-        <button class="btn btn-cyan" onclick="startTeamMatch()">PLAY</button>
+        <button class="btn btn-cyan" onclick="startBattleMatch()">PLAY</button>
+      </div>
+    </section>
+
+    <!-- 2D. PASS THE BOMB COMPOSE (SPEAK OR TYPE + OPTIONAL ANSWER) -->
+    <section id="screen-bomb-compose" class="screen">
+      <div id="bomb-record-aura" class="record-pulse-aura"></div>
+      <div id="topbar-bomb-compose" class="topbar" style="position:relative;z-index:2;"></div>
+      <div class="scroll-body" style="justify-content:space-between;position:relative;z-index:2;">
+        <div style="text-align:center;">
+          <span id="bomb-setter-tag" class="tag" style="background:rgba(255,60,172,0.18);color:var(--magenta);border:1.5px solid var(--magenta);">💣 SET THE BOMB</span>
+        </div>
+        <div class="chip-row">
+          <div id="bomb-tab-voice" class="chip selected" onclick="setBombInput('voice')">🎤 Speak</div>
+          <div id="bomb-tab-type" class="chip" onclick="setBombInput('type')">⌨️ Type</div>
+        </div>
+
+        <div id="bomb-voice-box" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 0;">
+          <div id="bomb-live-wave" class="wave-bars" style="opacity:0;max-width:300px;height:44px;"></div>
+          <div class="cassette-center-wrap">
+            <div id="bomb-record-spool" class="cassette-reel-sprite record-spool"></div>
+            <div id="bomb-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
+          </div>
+          <div id="bomb-rec-status" style="font-size:14px;font-weight:900;letter-spacing:1.4px;color:#fff;text-align:center;">HOLD TO RECORD PHRASE</div>
+          <div class="input-row" style="width:100%;margin-top:8px;">
+            <input id="bomb-voice-label" type="text" placeholder="Secret answer (optional)" />
+          </div>
+        </div>
+
+        <div id="bomb-type-box" style="display:none;flex:1;flex-direction:column;justify-content:center;gap:14px;">
+          <div class="input-row" style="border-color:rgba(255,60,172,0.55);padding:14px 16px;">
+            <input id="bomb-typed-phrase" type="text" placeholder="Enter your bomb phrase..." />
+          </div>
+          <button id="bomb-gen-btn" class="btn btn-magenta" onclick="startBombTyped()">SET THE BOMB</button>
+        </div>
+
+        <div id="bomb-err" style="color:var(--gold);font-size:13px;font-weight:800;text-align:center;min-height:18px;"></div>
+      </div>
+    </section>
+
+    <!-- 2E. DEDICATED PASS TO NEXT PLAYER / TEAM SCREEN -->
+    <section id="screen-pass" class="screen">
+      <div id="topbar-pass" class="topbar"></div>
+      <div class="space-body" style="justify-content:center;gap:22px;padding:24px 22px 28px;text-align:center;">
+        <div id="pass-emblem" class="pass-emblem">🔄</div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <div id="pass-kicker" style="font-size:13px;font-weight:900;letter-spacing:2.2px;color:var(--cyan);">ROUND OVER</div>
+          <div id="pass-target-name" style="font-size:36px;font-weight:900;letter-spacing:-0.5px;color:#fff;">PASS TO NEXT PLAYER</div>
+          <div id="pass-sub" class="subtext" style="max-width:300px;font-size:15px;">Hand the phone over before tapping ready.</div>
+        </div>
+        <div style="width:100%;display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+          <button id="pass-ready-btn" class="btn btn-cyan" onclick="proceedFromPassDevice()">I'M READY</button>
+          <button id="pass-extra-btn" class="btn btn-ghost" style="display:none;color:var(--gold);font-weight:900;" onclick="finishCoopEarlyToSummary()">🏁 FINISH &amp; VIEW SUMMARY</button>
+        </div>
       </div>
     </section>
 
@@ -1234,27 +1462,36 @@
 
         <button class="btn btn-ghost" style="color:var(--magenta);font-weight:900;" onclick="shareRawSlur()">📤 Share Clip</button>
       </div>
-      <div style="padding:10px 18px 16px;">
+      <div style="padding:10px 18px 16px;display:flex;flex-direction:column;gap:6px;">
         <button id="next-turn-btn" class="btn btn-party" onclick="nextTurn()">NEXT ROUND</button>
+        <button id="coop-finish-replay-btn" class="btn btn-ghost" style="display:none;color:var(--gold);font-weight:900;" onclick="finishCoopEarlyToSummary()">🏁 FINISH &amp; VIEW SUMMARY</button>
       </div>
     </section>
 
-    <!-- 9. VICTORY PODIUM -->
+    <!-- 9. VICTORY PODIUM & ROUND RECAP -->
     <section id="screen-victory" class="screen">
-      <div class="space-body" style="padding-top:20px;">
+      <div class="scroll-body" style="align-items:center;padding-top:18px;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+          <img src="icons/mascot-plain.png" alt="" class="mascot-bob" style="width:94px;height:auto;display:block;" />
+          <div id="victory-sprite" class="sprite-4x4" style="width:128px;height:128px;"></div>
+        </div>
         <div style="text-align:center;">
-          <div id="victory-sprite" class="sprite-4x4" style="width:156px;height:156px;"></div>
-          <div id="victory-kicker" style="font-size:13px;font-weight:900;color:var(--gold);letter-spacing:2.4px;margin-top:8px;">WINNERS</div>
-          <div id="victory-name" style="font-size:36px;font-weight:900;margin-top:6px;">Team Neon</div>
-          <div id="victory-sub" style="font-size:15px;color:var(--sub);margin-top:4px;"></div>
+          <div id="victory-kicker" style="font-size:13px;font-weight:900;color:var(--gold);letter-spacing:2.4px;">WINNERS</div>
+          <div id="victory-name" style="font-size:34px;font-weight:900;margin-top:4px;line-height:1.1;">Team Neon</div>
+          <div id="victory-sub" style="font-size:14px;color:var(--sub);margin-top:5px;"></div>
+          <div id="victory-best-badge" style="display:none;margin-top:8px;"></div>
         </div>
 
-        <div id="victory-board" style="width:100%;display:flex;flex-direction:column;gap:10px;"></div>
+        <div id="victory-board" style="width:100%;display:flex;flex-direction:column;gap:8px;"></div>
 
-        <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
-          <button class="btn btn-cyan" onclick="rematch()">REMATCH</button>
-          <button class="btn btn-ghost" onclick="goHome()">Home</button>
+        <div id="victory-history-wrap" style="width:100%;display:none;flex-direction:column;gap:8px;margin-top:4px;">
+          <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.4px;">ROUND RECAP • TAP TO REPLAY CLIPS</div>
+          <div id="victory-history" class="history-wrap"></div>
         </div>
+      </div>
+      <div style="padding:10px 18px 16px;display:flex;flex-direction:column;gap:6px;">
+        <button class="btn btn-cyan" onclick="rematch()">REMATCH</button>
+        <button class="btn btn-ghost" onclick="goHome()">Home</button>
       </div>
     </section>
   </div>
@@ -1264,10 +1501,9 @@
     <div class="modal-card">
       <h3 style="font-size:20px;font-weight:900;">How to Play</h3>
       <p style="font-size:13px;color:var(--sub);line-height:1.5;">
-        <strong>1. Spin &amp; Shake:</strong> Pick a topic and roll 1–4 words.<br><br>
-        <strong>2. Listen &amp; Record:</strong> Hear the phrase in reverse, then hold to mimic it backwards.<br><br>
-        <strong>3. Beat the Clock:</strong> Pass the phone and guess the flipped audio before 30s runs out.<br><br>
-        <strong>4. The Slur:</strong> Replay the raw gibberish and compare it to the AI reverse.
+        <strong>Co-op:</strong> Hidden answer, up to 20 rounds. One speaker mimics the AI reverse, everyone guesses together.<br><br>
+        <strong>Battle (1v1 &amp; Teams):</strong> Play <strong>Traditional</strong> (1v1 stays blind; Teams has optional blind toggle) or <strong>Pass the Bomb</strong> — set your own custom reverse trap; score +1 if every opponent misses!<br><br>
+        <strong>Free Play:</strong> Open backwards audio sandbox with no scores or timers.
       </p>
       <button class="btn btn-cyan" style="height:46px;" onclick="openModal(false)">GOT IT</button>
     </div>
@@ -1966,6 +2202,104 @@
       };
     }
 
+    // ==================== v2.7.0 CO-OP, BATTLE, PASS THE BOMB & ROUND RECAP ====================
+    const COOP_BEST_SCORE_KEY = 'slur_coop_best_score';
+    const COOP_BEST_STREAK_KEY = 'slur_coop_best_streak';
+    Object.assign(state, {
+      coopRounds: 10,
+      battleOneOnOne: true,
+      battleRule: 'traditional',
+      hideAnswerInTeams: false,
+      bombInput: 'voice',
+      bombSetterIdx: 0,
+      bombPassFailedCount: 0,
+      activeGuessTeamIdx: 0,
+      passReason: 'next_player',
+      roundHistory: [],
+      coopBestScore: Number(localStorage.getItem(COOP_BEST_SCORE_KEY) || 0),
+      coopBestStreak: Number(localStorage.getItem(COOP_BEST_STREAK_KEY) || 0),
+      isNewCoopBest: false
+    });
+
+    function shouldHideAnswer() {
+      if (state.mode === 'coop') return true;
+      if (state.mode === 'battle_1v1' && state.battleRule === 'traditional') return true;
+      if (state.mode === 'battle_teams' && state.battleRule === 'traditional' && state.hideAnswerInTeams) return true;
+      return false;
+    }
+
+    function syncBlindDiceButton() {
+      const sec = document.getElementById('screen-dice');
+      if (!sec) return;
+      sec.querySelectorAll('button').forEach((b) => {
+        const oc = b.getAttribute('onclick') || '';
+        const tx = (b.textContent || '').trim();
+        if (oc.includes('openPromptAndRecord') || tx.includes('HIDE SCREEN') || tx === 'START') {
+          b.innerHTML = shouldHideAnswer() ? 'START' : '🙈 HIDE SCREEN';
+        }
+      });
+    }
+
+    (function observeBlindDiceButton() {
+      const sec = document.getElementById('screen-dice');
+      if (!sec || typeof MutationObserver === 'undefined') return;
+      const obs = new MutationObserver(() => {
+        if (state.screen === 'dice' && shouldHideAnswer()) {
+          sec.querySelectorAll('button').forEach((b) => {
+            if ((b.textContent || '').includes('HIDE SCREEN')) {
+              b.textContent = 'START';
+            }
+          });
+        }
+      });
+      obs.observe(sec, { childList: true, subtree: true, characterData: true });
+    })();
+
+    function applyBlindPromptUi() {
+      const hero = document.getElementById('prompt-hero-card');
+      if (!hero) return;
+      const hidden = shouldHideAnswer();
+      let blindDots = document.getElementById('prompt-blind-dots');
+      const phrase = (state.phrase || '').trim();
+      const children = Array.from(hero.children);
+      children.forEach((el) => {
+        if (el.id === 'prompt-cat-pill' || el.id === 'prompt-blind-dots') return;
+        const txt = (el.textContent || '').trim();
+        const isPhraseEl = el.id === 'prompt-word-text' || el.id === 'prompt-phrase' || (phrase && txt.toLowerCase() === phrase.toLowerCase());
+        if (isPhraseEl) {
+          el.style.display = hidden ? 'none' : '';
+        }
+      });
+      if (hidden && phrase) {
+        if (!blindDots) {
+          blindDots = document.createElement('div');
+          blindDots.id = 'prompt-blind-dots';
+          blindDots.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;';
+          hero.appendChild(blindDots);
+        }
+        const words = phrase.split(/\s+/);
+        blindDots.style.display = 'flex';
+        blindDots.innerHTML = `
+          <div style="font-size:26px;font-weight:900;letter-spacing:1px;color:#fff;">🙈 LISTEN &amp; MIMIC</div>
+          <div class="slots-wrap" style="margin:0;">${words.map((w) => `<div class="slot-pill">${'●'.repeat(Math.max(3, Math.min(9, w.length)))}</div>`).join('')}</div>
+        `;
+      } else if (blindDots) {
+        blindDots.style.display = 'none';
+      }
+    }
+
+    function playHistoryClip(idx, which, btnEl) {
+      ensureAudioCtx();
+      vibe(16);
+      const rec = state.roundHistory[idx];
+      if (!rec) return;
+      const buf = which === 'raw' ? rec.rawBuf : rec.flippedBuf;
+      if (!buf) return;
+      document.querySelectorAll('.mini-play-btn.playing').forEach((b) => b.classList.remove('playing'));
+      if (btnEl) btnEl.classList.add('playing');
+      playBuffer(buf, `hist-${idx}-${which}`, 1.0, '', [], which === 'raw' ? '#FFD166' : '#00F5D4');
+    }
+
     // ==================== FUZZY PHRASE MATCHER ====================
     function normalizePhrase(s) {
       return s.toLowerCase().replace(/&/g, ' and ').replace(/'/g, '').replace(/-/g, ' ')
@@ -2053,46 +2387,63 @@
       const target = document.getElementById('screen-' + id);
       if (target) target.classList.add('active');
       state.screen = id;
-      if (prev && prev !== id && id !== 'splash' && id !== 'result-splash') {
+      if (prev && prev !== id && id !== 'splash' && id !== 'result-splash' && id !== 'pass') {
         vibe(20);
       }
       if (id !== 'result-splash' && id !== 'replay' && id !== 'victory') {
         confettiActive = false;
       }
       renderTopbars();
+      if (id === 'dice') syncBlindDiceButton();
+      if (id === 'prompt') applyBlindPromptUi();
+      const tbBomb = document.getElementById('topbar-bomb-compose');
+      if (tbBomb) tbBomb.innerHTML = buildTopbarHtml(false);
+      const tbPass = document.getElementById('topbar-pass');
+      if (tbPass) tbPass.innerHTML = buildTopbarHtml(false);
     }
 
     function speakerName() {
-      if (state.mode === '1v1_coop') return state.round % 2 === 1 ? state.p1 : state.p2;
-      if (state.mode === '1v1_vs' || state.mode === 'team') return state.teams[state.currentTeamIdx].name;
+      if (state.mode === 'coop') return 'Speaker';
+      if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') {
+        if (state.battleRule === 'bomb') return state.teams[state.bombSetterIdx]?.name || 'Setter';
+        return state.teams[state.currentTeamIdx]?.name || 'Player';
+      }
       return 'Speaker';
     }
     function guesserName() {
-      if (state.mode === '1v1_coop') return state.round % 2 === 1 ? state.p2 : state.p1;
-      if (state.mode === '1v1_vs') return state.teams[(state.currentTeamIdx + 1) % state.teams.length].name;
-      if (state.mode === 'team') return state.teams[state.currentTeamIdx].name;
+      if (state.mode === 'coop') return 'Everyone';
+      if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') {
+        if (state.battleRule === 'bomb') return state.teams[state.activeGuessTeamIdx]?.name || 'Opponents';
+        return state.teams[state.currentTeamIdx]?.name || 'Player';
+      }
       return 'Everyone';
     }
 
     function buildTopbarHtml(isGuess = false) {
       let mid = '';
       if (isGuess) {
-        if (state.category) {
+        if (state.mode !== 'ffa' && state.battleRule === 'bomb') {
+          mid = `<div style="flex:1;text-align:center;font-size:13px;font-weight:900;letter-spacing:1.6px;color:var(--magenta);">💣 PASS THE BOMB</div>`;
+        } else if (state.category) {
           mid = `<div style="flex:1;text-align:center;font-size:13px;font-weight:900;letter-spacing:1.6px;color:${state.category.accent};">${state.category.emoji} ${state.category.name.toUpperCase()}</div>`;
         } else {
           mid = `<div style="flex:1;"></div>`;
         }
-      } else if (state.mode === 'team' || state.mode === '1v1_vs') {
+      } else if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') {
+        const activeIdx = (state.battleRule === 'bomb' && (state.screen === 'pass' || state.screen === 'guess'))
+          ? state.activeGuessTeamIdx
+          : state.currentTeamIdx;
         mid = '<div class="scores-row">' + state.teams.map((t, i) => `
-          <div class="score-pill ${i === state.currentTeamIdx ? 'active' : ''}" style="${i === state.currentTeamIdx ? `border-color:${t.color};background:${t.color}22;` : ''}">
+          <div class="score-pill ${i === activeIdx ? 'active' : ''}" style="${i === activeIdx ? `border-color:${t.color};background:${t.color}22;` : ''}">
             <span class="name">${escapeHtml(t.name)}</span>
             <span class="pts" style="color:${t.color};">${state.targetScore ? `${t.score}/${state.targetScore}` : t.score}</span>
           </div>
         `).join('') + '</div>';
-      } else if (state.mode === '1v1_coop') {
-        mid = `<div class="score-pill active" style="border-color:var(--cyan);">
-          <span class="name" style="color:var(--cyan);">CO-OP ${state.targetScore ? `${state.coopScore}/${state.targetScore}` : `${state.coopScore} PTS`}</span>
-          ${state.streak >= 2 ? `<span class="pts" style="color:var(--gold);">🔥 ${state.streak}</span>` : ''}
+      } else if (state.mode === 'coop') {
+        const rText = state.coopRounds ? `R${state.round}/${state.coopRounds}` : `R${state.round}`;
+        mid = `<div class="score-pill active" style="border-color:var(--gold);background:rgba(255,209,102,0.12);">
+          <span class="name" style="color:var(--gold);">CO-OP • ${rText}</span>
+          <span class="pts" style="color:#fff;">${state.coopScore} PTS</span>
         </div>`;
       } else {
         mid = `<div class="score-pill" style="justify-content:center;"><span class="pts" style="color:var(--gold);font-size:12px;letter-spacing:1.2px;">FREE PLAY</span></div>`;
@@ -2101,7 +2452,9 @@
       let right = '';
       if (isGuess) {
         right = `<div style="width:42px;"></div>`;
-      } else if (state.streak >= 2 && state.mode !== '1v1_coop') {
+      } else if (state.mode === 'coop' && state.roundHistory.length > 0 && state.screen !== 'victory') {
+        right = `<button class="icon-btn" style="width:38px;height:38px;font-size:16px;border-color:var(--gold);color:var(--gold);" onclick="finishCoopEarlyToSummary()" title="Finish Co-op">🏁</button>`;
+      } else if (state.streak >= 2 && state.mode !== 'ffa') {
         right = `<div class="streak-pill">🔥${state.streak}</div>`;
       }
 
@@ -2192,76 +2545,414 @@
     }
     function syncTargetChips() {
       const v = state.targetScore === null ? '0' : String(state.targetScore);
-      document.querySelectorAll('#target-1v1 .chip, #target-teams .chip').forEach((el) => {
+      document.querySelectorAll('#target-battle .chip').forEach((el) => {
         el.classList.toggle('selected', el.dataset.val === v);
       });
     }
-    function startOneOnOne() {
+
+    // --- Co-op Setup ---
+    function openCoopSetup() {
       ensureAudioCtx();
-      state.p1 = (document.getElementById('p1-name').value || 'Player 1').trim();
-      state.p2 = (document.getElementById('p2-name').value || 'Player 2').trim();
-      state.mode = state.oneOnOneCoop ? '1v1_coop' : '1v1_vs';
-      state.teams = [
-        { name: state.p1, color: TEAM_COLORS[0], score: 0 },
-        { name: state.p2, color: TEAM_COLORS[1], score: 0 }
-      ];
+      renderCoopSetup();
+      showScreen('coop-setup');
+    }
+    function stepCoopRounds(delta) {
+      vibe(16);
+      if (state.coopRounds === null) {
+        state.coopRounds = 20;
+      } else {
+        state.coopRounds = Math.max(1, Math.min(20, state.coopRounds + delta));
+      }
+      renderCoopSetup();
+    }
+    function setCoopRounds(val) {
+      vibe(16);
+      state.coopRounds = val;
+      renderCoopSetup();
+    }
+    function renderCoopSetup() {
+      const bestCard = document.getElementById('coop-best-card');
+      if (state.coopBestScore > 0 || state.coopBestStreak > 0) {
+        bestCard.style.display = 'block';
+        document.getElementById('coop-best-score-val').textContent = `${state.coopBestScore} pts`;
+        document.getElementById('coop-best-streak-pill').textContent = state.coopBestStreak >= 2 ? `🔥 ${state.coopBestStreak} Best Streak` : '';
+      } else {
+        bestCard.style.display = 'none';
+      }
+      const valEl = document.getElementById('coop-rounds-val');
+      const subEl = document.getElementById('coop-rounds-sub');
+      valEl.textContent = state.coopRounds === null ? '∞' : String(state.coopRounds);
+      subEl.textContent = state.coopRounds === null ? 'ENDLESS • FINISH ANYTIME' : (state.coopRounds === 1 ? 'ROUND' : 'ROUNDS (MAX 20)');
+      const targetStr = state.coopRounds === null ? '0' : String(state.coopRounds);
+      document.querySelectorAll('#coop-rounds-chips .chip').forEach((c) => {
+        c.classList.toggle('selected', c.dataset.r === targetStr);
+      });
+    }
+    function startCoopMatch() {
+      ensureAudioCtx();
+      state.mode = 'coop';
+      state.battleRule = 'traditional';
       state.coopScore = 0;
       state.streak = 0;
       state.bestStreak = 0;
       state.currentTeamIdx = 0;
       state.round = 1;
+      state.isNewCoopBest = false;
+      state.roundHistory = [];
       state.usedPhrases.clear();
       state.winner = null;
       openTopicWheel();
     }
 
-    function openTeamSetup() {
+    // --- Battle Setup (1v1 / Teams + Traditional / Pass the Bomb) ---
+    function openBattleSetup() {
       ensureAudioCtx();
-      if (state.teams.length < 2) {
-        state.teams = [
+      if (!state.battleRoster1v1) {
+        state.battleRoster1v1 = [
+          { name: 'Player 1', color: TEAM_COLORS[0], score: 0 },
+          { name: 'Player 2', color: TEAM_COLORS[1], score: 0 }
+        ];
+      }
+      if (!state.battleRosterTeams) {
+        state.battleRosterTeams = [
           { name: 'Team Neon', color: TEAM_COLORS[0], score: 0 },
           { name: 'Team Chaos', color: TEAM_COLORS[1], score: 0 }
         ];
       }
-      renderTeamInputs();
+      renderBattleSetup();
       syncTargetChips();
-      showScreen('team-setup');
+      showScreen('battle-setup');
     }
-    function renderTeamInputs() {
-      document.getElementById('team-count-label').textContent = `TEAMS (${state.teams.length}/4)`;
-      document.getElementById('add-team-btn').style.display = state.teams.length < 4 ? '' : 'none';
-      document.getElementById('teams-list').innerHTML = state.teams.map((t, i) => `
-        <div class="input-row" style="border-color:${t.color}88;">
-          <div class="dot" style="background:${t.color};"></div>
-          <input type="text" value="${escapeHtml(t.name)}" oninput="state.teams[${i}].name=this.value" placeholder="Team ${i + 1}" />
-          ${state.teams.length > 2 ? `<button class="icon-btn" style="width:32px;height:32px;font-size:14px;" onclick="removeTeam(${i})">✕</button>` : ''}
+    function setBattleOneOnOne(is1v1) {
+      vibe(16);
+      state.battleOneOnOne = is1v1;
+      renderBattleSetup();
+    }
+    function setBattleRule(rule) {
+      vibe(16);
+      state.battleRule = rule;
+      renderBattleSetup();
+    }
+    function toggleHideAnswerInTeams() {
+      vibe(16);
+      state.hideAnswerInTeams = !state.hideAnswerInTeams;
+      renderBattleSetup();
+    }
+    function renderBattleSetup() {
+      document.getElementById('battle-chip-1v1').classList.toggle('selected', state.battleOneOnOne);
+      document.getElementById('battle-chip-teams').classList.toggle('selected', !state.battleOneOnOne);
+      document.getElementById('battle-chip-trad').classList.toggle('selected', state.battleRule === 'traditional');
+      document.getElementById('battle-chip-bomb').classList.toggle('selected', state.battleRule === 'bomb');
+
+      const hintEl = document.getElementById('battle-rule-hint');
+      if (state.battleRule === 'bomb') {
+        hintEl.innerHTML = state.battleOneOnOne
+          ? '💣 <strong>Pass the Bomb:</strong> Record or type a custom reverse trap, then pass to your rival. Score +1 if they fail to defuse it!'
+          : '💣 <strong>Pass the Bomb:</strong> Record or type a custom reverse trap and pass it around. Score +1 if <em>every</em> opposing team fails to defuse it!';
+      } else if (state.battleOneOnOne) {
+        hintEl.innerHTML = '🙈 <strong>Blind 1v1:</strong> The phrase stays hidden — listen to the AI reverse, mimic it, then guess your own flipped clip!';
+      } else {
+        hintEl.innerHTML = state.hideAnswerInTeams
+          ? '🙈 <strong>Blind Teams:</strong> The phrase stays hidden from the speaker too — copy by ear, then your team races the clock!'
+          : '🎯 <strong>Team Match:</strong> The speaker sees the phrase, mimics it backwards, and their team races the 30s clock!';
+      }
+
+      const hideCard = document.getElementById('battle-hide-card');
+      hideCard.style.display = (!state.battleOneOnOne && state.battleRule === 'traditional') ? 'flex' : 'none';
+      hideCard.classList.toggle('checked', state.hideAnswerInTeams);
+      document.getElementById('battle-hide-box').textContent = state.hideAnswerInTeams ? '✓' : '';
+
+      const roster = state.battleOneOnOne ? state.battleRoster1v1 : state.battleRosterTeams;
+      document.getElementById('battle-names-label').textContent = state.battleOneOnOne
+        ? 'PLAYERS (2)'
+        : `TEAMS (${roster.length}/4)`;
+      document.getElementById('battle-add-team-btn').style.display = (!state.battleOneOnOne && roster.length < 4) ? '' : 'none';
+
+      document.getElementById('battle-players-list').innerHTML = roster.map((p, i) => `
+        <div class="input-row" style="border-color:${p.color}88;">
+          <div class="dot" style="background:${p.color};"></div>
+          <input type="text" value="${escapeHtml(p.name)}" oninput="(state.battleOneOnOne?state.battleRoster1v1:state.battleRosterTeams)[${i}].name=this.value" placeholder="${state.battleOneOnOne ? `Player ${i + 1}` : `Team ${i + 1}`}" />
+          ${(!state.battleOneOnOne && roster.length > 2) ? `<button class="icon-btn" style="width:32px;height:32px;font-size:14px;" onclick="removeBattleParticipant(${i})">✕</button>` : ''}
         </div>
       `).join('');
     }
-    function addTeam() {
+    function addBattleParticipant() {
       vibe(16);
-      if (state.teams.length >= 4) return;
+      if (state.battleOneOnOne || state.battleRosterTeams.length >= 4) return;
       const names = ['Team Neon', 'Team Chaos', 'Team Turbo', 'Team Slur'];
-      state.teams.push({ name: names[state.teams.length] || `Team ${state.teams.length + 1}`, color: TEAM_COLORS[state.teams.length % 4], score: 0 });
-      renderTeamInputs();
+      const len = state.battleRosterTeams.length;
+      state.battleRosterTeams.push({ name: names[len] || `Team ${len + 1}`, color: TEAM_COLORS[len % 4], score: 0 });
+      renderBattleSetup();
     }
-    function removeTeam(idx) {
+    function removeBattleParticipant(idx) {
       vibe(16);
-      if (state.teams.length <= 2) return;
-      state.teams.splice(idx, 1);
-      renderTeamInputs();
+      if (state.battleOneOnOne || state.battleRosterTeams.length <= 2) return;
+      state.battleRosterTeams.splice(idx, 1);
+      renderBattleSetup();
     }
-    function startTeamMatch() {
+    function startBattleMatch() {
       ensureAudioCtx();
-      state.mode = 'team';
-      state.teams = state.teams.map((t, i) => ({ ...t, name: (t.name || `Team ${i + 1}`).trim(), score: 0 }));
+      const roster = state.battleOneOnOne ? state.battleRoster1v1 : state.battleRosterTeams;
+      state.mode = state.battleOneOnOne ? 'battle_1v1' : 'battle_teams';
+      state.teams = roster.map((p, i) => ({
+        name: (p.name || (state.battleOneOnOne ? `Player ${i + 1}` : `Team ${i + 1}`)).trim(),
+        color: TEAM_COLORS[i % 4],
+        score: 0
+      }));
       state.streak = 0;
       state.bestStreak = 0;
       state.currentTeamIdx = 0;
+      state.bombSetterIdx = 0;
+      state.bombPassFailedCount = 0;
+      state.activeGuessTeamIdx = 1 % state.teams.length;
       state.round = 1;
+      state.roundHistory = [];
       state.usedPhrases.clear();
       state.winner = null;
-      openTopicWheel();
+      if (state.battleRule === 'bomb') openBombCompose();
+      else openTopicWheel();
+    }
+
+    // --- Pass the Bomb Compose ---
+    function openBombCompose() {
+      ensureAudioCtx();
+      state.category = null;
+      state.bombSetterIdx = state.currentTeamIdx;
+      document.getElementById('bomb-setter-tag').textContent = `💣 ${speakerName().toUpperCase()} — SET BOMB`;
+      document.getElementById('bomb-err').textContent = '';
+      document.getElementById('bomb-voice-label').value = '';
+      document.getElementById('bomb-typed-phrase').value = '';
+      document.getElementById('bomb-live-wave').style.opacity = '0';
+      document.getElementById('bomb-rec-status').textContent = 'HOLD TO RECORD PHRASE';
+      document.getElementById('bomb-rec-status').style.color = '#fff';
+      renderWave('bomb-live-wave', [], 0, '#FF3CAC', false);
+      setBombInput('voice');
+      showScreen('bomb-compose');
+    }
+    function setBombInput(mode) {
+      vibe(16);
+      state.bombInput = mode;
+      document.getElementById('bomb-tab-voice').classList.toggle('selected', mode === 'voice');
+      document.getElementById('bomb-tab-type').classList.toggle('selected', mode === 'type');
+      document.getElementById('bomb-voice-box').style.display = mode === 'voice' ? 'flex' : 'none';
+      document.getElementById('bomb-type-box').style.display = mode === 'type' ? 'flex' : 'none';
+    }
+    (function setupBombHoldMic() {
+      const btn = document.getElementById('bomb-mic-btn');
+      if (!btn) return;
+      let holding = false;
+      let draggedOff = false;
+      let activePointerId = null;
+      let timerInt = null;
+
+      const resetVisuals = () => {
+        btn.classList.remove('recording', 'cancel-hover');
+        btn.innerHTML = SVG_MIC;
+        document.getElementById('bomb-live-wave').style.opacity = '0';
+        const status = document.getElementById('bomb-rec-status');
+        status.style.color = '#fff';
+        status.textContent = 'HOLD TO RECORD PHRASE';
+      };
+
+      const setCancelVisual = (outside) => {
+        draggedOff = outside;
+        btn.classList.toggle('cancel-hover', outside);
+        btn.innerHTML = outside ? SVG_CLOSE : SVG_MIC;
+        const spool = document.getElementById('bomb-record-spool');
+        if (spool) spool.classList.toggle('active', !outside && holding);
+      };
+
+      btn.addEventListener('pointerdown', async (e) => {
+        e.preventDefault();
+        ensureAudioCtx();
+        if (holding) return;
+        holding = true;
+        draggedOff = false;
+        activePointerId = e.pointerId;
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        document.getElementById('bomb-err').textContent = '';
+        btn.classList.add('recording');
+        btn.innerHTML = SVG_MIC;
+        document.getElementById('bomb-live-wave').style.opacity = '1';
+        const status = document.getElementById('bomb-rec-status');
+        status.style.color = 'var(--coral)';
+        status.textContent = '● 0.0s — RELEASE';
+        vibe(42);
+        startReverseRecordSpool('bomb');
+
+        try {
+          await new Promise((r) => setTimeout(r, 75));
+          if (!holding) return;
+          await startMicCapture('bomb-live-wave');
+          if (!holding) { cancelMicCapture(); return; }
+          timerInt = setInterval(() => {
+            if (!holding) return;
+            const secs = ((Date.now() - micStartedAt) / 1000).toFixed(1);
+            status.textContent = `● ${secs}s — RELEASE`;
+          }, 100);
+        } catch (err) {
+          holding = false;
+          draggedOff = false;
+          activePointerId = null;
+          cancelMicCapture();
+          resetVisuals();
+          document.getElementById('bomb-err').textContent = 'Allow microphone access to record';
+        }
+      });
+
+      btn.addEventListener('pointermove', (e) => {
+        if (!holding || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+        const rect = btn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+        const outside = dist > rect.width * 0.72;
+        if (outside !== draggedOff) setCancelVisual(outside);
+      });
+
+      const finish = (forceCancel) => {
+        if (!holding) return;
+        const shouldCancel = forceCancel || draggedOff;
+        holding = false;
+        draggedOff = false;
+        activePointerId = null;
+        clearInterval(timerInt);
+        resetVisuals();
+
+        if (shouldCancel) {
+          cancelMicCapture();
+          vibe(14);
+          return;
+        }
+
+        const res = stopMicCapture();
+        vibe(26);
+        if (!res || res.error) {
+          document.getElementById('bomb-err').textContent = res?.error || 'Hold while speaking';
+          return;
+        }
+        SFX.pop();
+        const label = document.getElementById('bomb-voice-label').value.trim();
+        state.phrase = label;
+        state.hasKnownPhrase = label.length > 0;
+        state.voiceLabel = speakerName();
+        state.promptFwdBuf = res.rawBuf;
+        state.promptRevBuf = res.flippedBuf;
+        state.promptRevBars = res.flippedBars;
+        openPromptAndRecord();
+      };
+
+      btn.addEventListener('pointerup', () => finish(false));
+      btn.addEventListener('pointercancel', () => finish(true));
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    })();
+
+    async function startBombTyped() {
+      ensureAudioCtx();
+      vibe(18);
+      const txt = document.getElementById('bomb-typed-phrase').value.trim();
+      if (!txt) return;
+      const btn = document.getElementById('bomb-gen-btn');
+      btn.disabled = true;
+      btn.textContent = 'GENERATING...';
+      state.phrase = txt;
+      state.hasKnownPhrase = true;
+      await synthesizePhrase(txt);
+      btn.disabled = false;
+      btn.textContent = 'SET THE BOMB';
+      openPromptAndRecord();
+    }
+
+    // --- Dedicated Pass Device Screen ---
+    function openPassDevice(reason) {
+      stopGuessTimer();
+      stopPlayback();
+      state.passReason = reason;
+      SFX.pop();
+      vibe([25, 40, 35]);
+
+      const emblem = document.getElementById('pass-emblem');
+      const kicker = document.getElementById('pass-kicker');
+      const target = document.getElementById('pass-target-name');
+      const sub = document.getElementById('pass-sub');
+      const btn = document.getElementById('pass-ready-btn');
+      const extraBtn = document.getElementById('pass-extra-btn');
+
+      let accent = '#00F5D4';
+      let icon = '🔄';
+      let kText = 'TURN OVER';
+      let tText = 'PASS TO NEXT PLAYER';
+      let sText = 'Hand the phone over before tapping ready.';
+
+      if (reason === 'coop_next_player') {
+        accent = '#FFD166';
+        icon = '🔄';
+        kText = `ROUND ${Math.max(1, state.round - 1)} COMPLETE`;
+        tText = 'PASS TO NEXT PLAYER';
+        sText = 'Pass the phone to someone new to mimic the next phrase!';
+      } else if (reason === 'next_player' || reason === 'next_team') {
+        const nextTeam = state.teams[state.currentTeamIdx];
+        accent = nextTeam.color;
+        icon = '🔄';
+        kText = 'TURN OVER';
+        tText = `PASS TO ${nextTeam.name.toUpperCase()}`;
+        sText = state.mode === 'battle_1v1'
+          ? `Hand the phone to ${nextTeam.name} — prompt stays hidden!`
+          : `Hand the phone to ${nextTeam.name} to take their turn.`;
+      } else if (reason === 'bomb_next_setter') {
+        const nextSetter = state.teams[state.currentTeamIdx];
+        accent = nextSetter.color;
+        icon = '💣';
+        kText = 'NEXT BOMB ROUND';
+        tText = `PASS TO ${nextSetter.name.toUpperCase()}`;
+        sText = `${nextSetter.name} sets the next backwards trap!`;
+      } else if (reason === 'bomb_to_opponent') {
+        const opp = state.teams[state.activeGuessTeamIdx];
+        accent = opp.color;
+        icon = '💣';
+        kText = 'BOMB ARMED!';
+        tText = `PASS BOMB TO ${opp.name.toUpperCase()}`;
+        sText = `Hand the phone to ${opp.name} — can they defuse it?`;
+      } else if (reason === 'bomb_next_opponent') {
+        const opp = state.teams[state.activeGuessTeamIdx];
+        accent = opp.color;
+        icon = '💥';
+        kText = 'MISSED! STILL TICKING';
+        tText = `PASS BOMB TO ${opp.name.toUpperCase()}`;
+        sText = `One miss down! ${opp.name} gets a shot to defuse.`;
+      }
+
+      emblem.textContent = icon;
+      emblem.style.borderColor = accent;
+      emblem.style.boxShadow = `0 12px 34px ${accent}40`;
+      emblem.style.background = `radial-gradient(circle, ${accent}38, rgba(22, 19, 50, 0.92))`;
+      kicker.textContent = kText;
+      kicker.style.color = accent;
+      target.textContent = tText;
+      sub.textContent = sText;
+      btn.style.background = `linear-gradient(90deg, ${accent}, #9B5DE5)`;
+      btn.style.color = '#0B091A';
+      extraBtn.style.display = (state.mode === 'coop' && state.roundHistory.length > 0) ? 'block' : 'none';
+
+      showScreen('pass');
+    }
+
+    function proceedFromPassDevice() {
+      ensureAudioCtx();
+      vibe(20);
+      if (state.passReason === 'bomb_to_opponent' || state.passReason === 'bomb_next_opponent') {
+        openGuessScreen();
+      } else if (state.passReason === 'bomb_next_setter') {
+        openBombCompose();
+      } else {
+        openTopicWheel();
+      }
+    }
+
+    function finishCoopEarlyToSummary() {
+      stopGuessTimer();
+      stopPlayback();
+      openVictory();
     }
 
     // Free Play Setup (Unified Hold-to-Record + Single Pre-Mic Haptic + Reverse Cassette Spool!)
@@ -2422,8 +3113,8 @@
       wheelLanded = false;
       document.getElementById('spin-btn').style.display = '';
       document.getElementById('wheel-landed-pill').style.display = 'none';
-      const banner = state.mode === '1v1_coop'
-        ? `${speakerName().toUpperCase()} → ${guesserName().toUpperCase()}`
+      const banner = state.mode === 'coop'
+        ? 'EVERYONE GUESSES'
         : speakerName().toUpperCase();
       document.getElementById('wheel-turn-tag').textContent = banner;
       showScreen('wheel');
@@ -2899,12 +3590,40 @@
         state.rawBars = res.rawBars;
         state.flippedBuf = res.flippedBuf;
         state.flippedBars = res.flippedBars;
-        openGuessScreen();
+        if (state.mode !== 'ffa' && state.battleRule === 'bomb') {
+          state.bombSetterIdx = state.currentTeamIdx;
+          state.bombPassFailedCount = 0;
+          state.activeGuessTeamIdx = (state.bombSetterIdx + 1) % state.teams.length;
+          openPassDevice('bomb_to_opponent');
+        } else {
+          openGuessScreen();
+        }
       };
 
       btn.addEventListener('pointerup', () => finish(false));
       btn.addEventListener('pointercancel', () => finish(true));
       btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    })();
+
+    (function hookBlindPrompt() {
+      if (typeof openPromptAndRecord === 'function') {
+        const origOpenPrompt = openPromptAndRecord;
+        openPromptAndRecord = function () {
+          origOpenPrompt.apply(this, arguments);
+          applyBlindPromptUi();
+        };
+      }
+      const hero = document.getElementById('prompt-hero-card');
+      if (hero && typeof MutationObserver !== 'undefined') {
+        let mutating = false;
+        const obs = new MutationObserver(() => {
+          if (mutating || state.screen !== 'prompt' || !shouldHideAnswer()) return;
+          mutating = true;
+          applyBlindPromptUi();
+          mutating = false;
+        });
+        obs.observe(hero, { childList: true, subtree: true, characterData: true });
+      }
     })();
 
     // ==================== SCREEN 6: TEAM GUESS (FAST-SPINNING CASSETTE SPOOL 30s TIMER) ====================
@@ -2916,7 +3635,10 @@
       guessSpoolPhase = 0;
       syncSpeedPills();
 
-      document.getElementById('guess-banner').textContent = `${guesserName()}'s Guess`;
+      const isBomb = (state.mode === 'battle_1v1' || state.mode === 'battle_teams') && state.battleRule === 'bomb';
+      document.getElementById('guess-banner').textContent = state.mode === 'coop'
+        ? "Everyone's Guess"
+        : (isBomb ? `💣 ${guesserName()} — Defuse!` : `${guesserName()}'s Guess`);
 
       const slotsEl = document.getElementById('guess-slots');
       if (state.hasKnownPhrase && state.phrase) {
@@ -2930,8 +3652,10 @@
 
       document.getElementById('guess-input').value = '';
       document.getElementById('guess-feedback').textContent = '';
-      document.getElementById('ffa-manual-judge').style.display = state.hasKnownPhrase ? 'none' : 'flex';
-      document.getElementById('give-up-btn').style.display = state.hasKnownPhrase ? '' : 'none';
+      document.getElementById('ffa-manual-judge').style.display = (state.hasKnownPhrase && state.phrase) ? 'none' : 'flex';
+      const giveUpBtn = document.getElementById('give-up-btn');
+      giveUpBtn.style.display = (state.hasKnownPhrase && state.phrase) ? '' : 'none';
+      giveUpBtn.textContent = isBomb ? '💥 GIVE UP' : 'GIVE UP';
 
       renderWave('guess-wave', state.flippedBars, 0, '#00F5D4', false);
       showScreen('guess');
@@ -3017,34 +3741,127 @@
       stopGuessTimer();
       stopPlayback();
 
-      state.lastWon = won;
-      state.timedOut = timedOut;
-      state.solveTimeSec = elapsed;
-      state.streak = won ? state.streak + 1 : 0;
-      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      const isBomb = (state.mode === 'battle_1v1' || state.mode === 'battle_teams') && state.battleRule === 'bomb';
+      state.lastBombStatus = null;
+      state.lastBombOwner = '';
 
-      if (won) {
-        SFX.win();
-        vibe([28, 45, 38, 45, 70]);
-        if (state.mode === '1v1_coop') state.coopScore += 1;
-        else if (state.mode === 'team' || state.mode === '1v1_vs') state.teams[state.currentTeamIdx].score += 1;
+      if (isBomb) {
+        if (!won) {
+          state.bombPassFailedCount += 1;
+          const oppCount = state.teams.length - 1;
+          if (state.bombPassFailedCount < oppCount) {
+            state.activeGuessTeamIdx = (state.activeGuessTeamIdx + 1) % state.teams.length;
+            SFX.fail();
+            vibe([48, 45, 65]);
+            openPassDevice('bomb_next_opponent');
+            return;
+          }
+          const setter = state.teams[state.bombSetterIdx];
+          setter.score += 1;
+          state.lastWon = true;
+          state.timedOut = timedOut;
+          state.solveTimeSec = null;
+          state.lastBombStatus = 'boom';
+          state.lastBombOwner = setter.name;
+          state.streak = 0;
+          state.winner = (state.targetScore && setter.score >= state.targetScore) ? setter : null;
+          state.roundHistory.push({
+            round: state.round,
+            phrase: state.phrase || '(Voice Bomb)',
+            ownerName: `${setter.name} • 💣 BOOM`,
+            teamIdx: state.bombSetterIdx,
+            won: true,
+            solveTimeSec: null,
+            rawBuf: state.rawBuf,
+            flippedBuf: state.flippedBuf
+          });
+          SFX.win();
+          vibe([28, 45, 38, 45, 70]);
+        } else {
+          const defuser = state.teams[state.activeGuessTeamIdx];
+          state.lastWon = true;
+          state.timedOut = false;
+          state.solveTimeSec = elapsed;
+          state.lastBombStatus = 'defused';
+          state.lastBombOwner = defuser.name;
+          state.streak = 0;
+          state.winner = null;
+          state.roundHistory.push({
+            round: state.round,
+            phrase: state.phrase || '(Voice Bomb)',
+            ownerName: `${defuser.name} • 🛡️ DEFUSED`,
+            teamIdx: state.activeGuessTeamIdx,
+            won: true,
+            solveTimeSec: elapsed,
+            rawBuf: state.rawBuf,
+            flippedBuf: state.flippedBuf
+          });
+          SFX.win();
+          vibe([28, 45, 38, 45, 70]);
+        }
       } else {
-        SFX.fail();
-        vibe([48, 45, 65]);
-      }
+        state.lastWon = won;
+        state.timedOut = timedOut;
+        state.solveTimeSec = elapsed;
+        state.streak = won ? state.streak + 1 : 0;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
 
-      state.winner = null;
-      if (state.targetScore) {
-        if (state.mode === '1v1_coop' && state.coopScore >= state.targetScore) {
-          state.winner = { name: `${state.p1} & ${state.p2}`, score: state.coopScore };
-        } else if (state.mode === 'team' || state.mode === '1v1_vs') {
+        if (won) {
+          SFX.win();
+          vibe([28, 45, 38, 45, 70]);
+          if (state.mode === 'coop') state.coopScore += 1;
+          else if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') state.teams[state.currentTeamIdx].score += 1;
+        } else {
+          SFX.fail();
+          vibe([48, 45, 65]);
+        }
+
+        if (state.mode === 'coop') {
+          if (state.coopScore > state.coopBestScore) {
+            state.coopBestScore = state.coopScore;
+            state.isNewCoopBest = true;
+            try { localStorage.setItem(COOP_BEST_SCORE_KEY, String(state.coopBestScore)); } catch (_) {}
+          }
+          if (state.bestStreak > state.coopBestStreak) {
+            state.coopBestStreak = state.bestStreak;
+            try { localStorage.setItem(COOP_BEST_STREAK_KEY, String(state.coopBestStreak)); } catch (_) {}
+          }
+        }
+
+        state.winner = null;
+        if (state.mode === 'coop') {
+          if (state.coopRounds && state.round >= state.coopRounds) {
+            state.winner = { name: 'Co-op Squad', score: state.coopScore };
+          }
+        } else if (state.targetScore && (state.mode === 'battle_1v1' || state.mode === 'battle_teams')) {
           state.winner = state.teams.find((t) => t.score >= state.targetScore) || null;
+        }
+
+        if (state.mode !== 'ffa') {
+          state.roundHistory.push({
+            round: state.round,
+            phrase: state.phrase || '(Voice Clip)',
+            ownerName: state.mode === 'coop' ? 'Squad' : state.teams[state.currentTeamIdx].name,
+            teamIdx: state.mode === 'coop' ? -1 : state.currentTeamIdx,
+            won: won,
+            solveTimeSec: elapsed,
+            rawBuf: state.rawBuf,
+            flippedBuf: state.flippedBuf
+          });
         }
       }
 
       const stEl = document.getElementById('splash-status');
-      stEl.textContent = won ? 'NAILED IT! +1' : (timedOut ? 'TIME\'S UP' : 'MISSED');
-      stEl.style.color = won ? 'var(--lime)' : '#FF4D6D';
+      if (state.lastBombStatus === 'boom') {
+        stEl.textContent = `💣💥 BOOM! ${state.lastBombOwner.toUpperCase()} +1`;
+        stEl.style.color = 'var(--gold)';
+      } else if (state.lastBombStatus === 'defused') {
+        stEl.textContent = '🛡️ BOMB DEFUSED! (0 PTS)';
+        stEl.style.color = 'var(--cyan)';
+      } else {
+        stEl.textContent = state.lastWon ? 'NAILED IT! +1' : (timedOut ? 'TIME\'S UP' : 'MISSED');
+        stEl.style.color = state.lastWon ? 'var(--lime)' : '#FF4D6D';
+      }
       document.getElementById('splash-giant-answer').textContent = (state.phrase || 'DONE').toUpperCase();
 
       let badges = '';
@@ -3053,8 +3870,8 @@
       document.getElementById('splash-badges').innerHTML = badges;
 
       showScreen('result-splash');
-      startMascotSprite('splash-sprite', won ? 'icons/sprite_correct.png' : 'icons/sprite_incorrect.png', 10);
-      if (won) launchConfetti();
+      startMascotSprite('splash-sprite', state.lastWon ? 'icons/sprite_correct.png' : 'icons/sprite_incorrect.png', 10);
+      if (state.lastWon) launchConfetti();
 
       autoTimer = setTimeout(() => openReplayScreen(), 1750);
     }
@@ -3067,8 +3884,16 @@
       const hero = document.getElementById('replay-hero');
       hero.classList.toggle('miss', !state.lastWon);
       const st = document.getElementById('replay-status');
-      st.textContent = state.lastWon ? 'CORRECT • +1' : (state.timedOut ? 'TIME\'S UP' : 'MISSED');
-      st.style.color = state.lastWon ? 'var(--lime)' : '#FF4D6D';
+      if (state.lastBombStatus === 'boom') {
+        st.textContent = `💣 BOOM • ${state.lastBombOwner.toUpperCase()} +1`;
+        st.style.color = 'var(--gold)';
+      } else if (state.lastBombStatus === 'defused') {
+        st.textContent = '🛡️ BOMB DEFUSED • 0 PTS';
+        st.style.color = 'var(--cyan)';
+      } else {
+        st.textContent = state.lastWon ? 'CORRECT • +1' : (state.timedOut ? 'TIME\'S UP' : 'MISSED');
+        st.style.color = state.lastWon ? 'var(--lime)' : '#FF4D6D';
+      }
       document.getElementById('replay-answer').textContent = (state.phrase || 'DONE').toUpperCase();
 
       let meta = '';
@@ -3090,9 +3915,15 @@
       renderWave('tile-flipped-wave', state.flippedBars, 0, '#00F5D4', false);
 
       const nextBtn = document.getElementById('next-turn-btn');
-      nextBtn.textContent = isFreePlay
-        ? 'PLAY AGAIN'
-        : (state.winner ? 'SEE WINNER' : 'NEXT ROUND');
+      if (isFreePlay) nextBtn.textContent = 'PLAY AGAIN';
+      else if (state.winner) nextBtn.textContent = state.mode === 'coop' ? 'SEE SUMMARY' : 'SEE WINNER';
+      else if (state.mode === 'coop') nextBtn.textContent = 'PASS TO NEXT PLAYER';
+      else nextBtn.textContent = 'PASS TURN';
+
+      const finishCoopBtn = document.getElementById('coop-finish-replay-btn');
+      if (finishCoopBtn) {
+        finishCoopBtn.style.display = (state.mode === 'coop' && !state.winner) ? 'block' : 'none';
+      }
 
       showScreen('replay');
       startMascotSprite('replay-sprite', state.lastWon ? 'icons/sprite_correct.png' : 'icons/sprite_incorrect.png', 9);
@@ -3132,43 +3963,94 @@
     function nextTurn() {
       if (state.mode === 'ffa') { openFfaSetup(); return; }
       if (state.winner) { openVictory(); return; }
-      state.currentTeamIdx = (state.currentTeamIdx + 1) % state.teams.length;
-      if (state.mode === '1v1_coop' || state.currentTeamIdx === 0) state.round += 1;
-      openTopicWheel();
+      if (state.mode === 'coop') {
+        state.round += 1;
+        openPassDevice('coop_next_player');
+        return;
+      }
+      const baseIdx = state.battleRule === 'bomb' ? state.bombSetterIdx : state.currentTeamIdx;
+      state.currentTeamIdx = (baseIdx + 1) % state.teams.length;
+      if (state.currentTeamIdx === 0) state.round += 1;
+      openPassDevice(
+        state.battleRule === 'bomb'
+          ? 'bomb_next_setter'
+          : (state.mode === 'battle_1v1' ? 'next_player' : 'next_team')
+      );
     }
 
-    // ==================== SCREEN 9: VICTORY ====================
+    // ==================== SCREEN 9: VICTORY & PLAYABLE ROUND RECAP ====================
     function openVictory() {
       SFX.win();
-      document.getElementById('victory-kicker').textContent = state.mode === '1v1_coop' ? 'CO-OP VICTORY!' : 'SLUR CHAMPIONS!';
-      document.getElementById('victory-name').textContent = state.winner ? state.winner.name : state.teams[0].name;
+      document.getElementById('victory-kicker').textContent = state.mode === 'coop' ? 'CO-OP COMPLETE!' : 'SLUR CHAMPIONS!';
+      document.getElementById('victory-name').textContent = state.mode === 'coop'
+        ? `${state.coopScore} POINTS`
+        : (state.winner ? state.winner.name : [...state.teams].sort((a, b) => b.score - a.score)[0].name);
       document.getElementById('victory-sub').textContent = state.bestStreak >= 2
         ? `Best Streak: 🔥 ${state.bestStreak} in a row!`
-        : 'Masters of the Backwards Slur!';
+        : (state.mode === 'coop' ? `${state.roundHistory.length} rounds played` : 'Masters of the Backwards Slur!');
+
+      const badgeEl = document.getElementById('victory-best-badge');
+      if (state.mode === 'coop' && (state.isNewCoopBest || state.coopBestScore > 0)) {
+        badgeEl.style.display = 'inline-block';
+        badgeEl.innerHTML = state.isNewCoopBest
+          ? `<span class="tag" style="background:rgba(255,209,102,0.22);color:var(--gold);border:1.5px solid var(--gold);">🔥 NEW HIGH SCORE!</span>`
+          : `<span class="tag" style="background:rgba(255,255,255,0.08);color:var(--sub);border:1px solid var(--border);">🏆 ALL-TIME BEST: ${state.coopBestScore} PTS</span>`;
+      } else {
+        badgeEl.style.display = 'none';
+      }
 
       const board = document.getElementById('victory-board');
-      if (state.mode === '1v1_coop') {
-        board.innerHTML = `<div class="card" style="text-align:center;border-color:var(--cyan);">
-          <div style="font-size:12px;font-weight:900;color:var(--cyan);">FINAL CO-OP SCORE</div>
-          <div style="font-size:34px;font-weight:900;margin-top:6px;">${state.coopScore} POINTS</div>
+      if (state.mode === 'coop') {
+        const wins = state.roundHistory.filter((r) => r.won).length;
+        const losses = state.roundHistory.length - wins;
+        board.innerHTML = `<div class="card" style="text-align:center;border-color:var(--gold);background:rgba(255,209,102,0.08);">
+          <div style="display:flex;justify-content:space-around;align-items:center;">
+            <div><div style="font-size:24px;font-weight:900;color:var(--lime);">✓ ${wins}</div><div style="font-size:11px;font-weight:800;color:var(--sub);">CORRECT</div></div>
+            <div><div style="font-size:24px;font-weight:900;color:#FF4D6D;">✕ ${losses}</div><div style="font-size:11px;font-weight:800;color:var(--sub);">MISSED</div></div>
+          </div>
         </div>`;
       } else {
         const sorted = [...state.teams].sort((a, b) => b.score - a.score);
         board.innerHTML = sorted.map((t, r) => `
-          <div class="input-row" style="justify-content:space-between;padding:14px 18px;border-color:${r === 0 ? t.color : 'var(--border)'};background:${r === 0 ? t.color + '26' : 'var(--surface)'};">
-            <span style="font-size:18px;font-weight:900;"><span style="color:${r === 0 ? 'var(--gold)' : 'var(--muted)'};margin-right:10px;">#${r + 1}</span>${escapeHtml(t.name)}</span>
-            <span style="font-size:18px;font-weight:900;color:${t.color};">${t.score} pts</span>
+          <div class="input-row" style="justify-content:space-between;padding:12px 16px;border-color:${r === 0 ? t.color : 'var(--border)'};background:${r === 0 ? t.color + '26' : 'var(--surface)'};">
+            <span style="font-size:17px;font-weight:900;"><span style="color:${r === 0 ? 'var(--gold)' : 'var(--muted)'};margin-right:10px;">#${r + 1}</span>${escapeHtml(t.name)}</span>
+            <span style="font-size:17px;font-weight:900;color:${t.color};">${t.score} pts</span>
           </div>
         `).join('');
       }
+
+      const histWrap = document.getElementById('victory-history-wrap');
+      const histEl = document.getElementById('victory-history');
+      if (state.roundHistory.length > 0) {
+        histWrap.style.display = 'flex';
+        histEl.innerHTML = state.roundHistory.map((rec, i) => `
+          <div class="history-row ${rec.won ? 'won' : 'lost'}">
+            <div class="history-info">
+              <div class="history-phrase">${rec.won ? '✅' : '❌'} R${rec.round}: ${escapeHtml(rec.phrase)}</div>
+              <div class="history-meta">
+                <span>${escapeHtml(rec.ownerName)}</span>
+                ${rec.solveTimeSec ? `<span style="color:var(--cyan);">⚡ ${rec.solveTimeSec.toFixed(1)}s</span>` : ''}
+              </div>
+            </div>
+            <div class="history-btns">
+              ${rec.rawBuf ? `<button class="mini-play-btn slur" onclick="playHistoryClip(${i}, 'raw', this)">▶ Slur</button>` : ''}
+              ${rec.flippedBuf ? `<button class="mini-play-btn rewind" onclick="playHistoryClip(${i}, 'flipped', this)">↻ Rewind</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        histWrap.style.display = 'none';
+        histEl.innerHTML = '';
+      }
+
       showScreen('victory');
       startMascotSprite('victory-sprite', 'icons/sprite_correct.png', 10);
       launchConfetti();
     }
 
     function rematch() {
-      if (state.mode === '1v1_coop' || state.mode === '1v1_vs') startOneOnOne();
-      else if (state.mode === 'team') startTeamMatch();
+      if (state.mode === 'coop') startCoopMatch();
+      else if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') startBattleMatch();
       else openFfaSetup();
     }
 

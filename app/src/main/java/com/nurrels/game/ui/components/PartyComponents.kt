@@ -199,6 +199,8 @@ fun ScoreboardBar(
     targetScore: Int?,
     coopScore: Int,
     streakCount: Int,
+    roundNumber: Int = 1,
+    coopTotalRounds: Int? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     onHomeClick: () -> Unit
 ) {
@@ -227,7 +229,7 @@ fun ScoreboardBar(
         Spacer(Modifier.width(10.dp))
 
         when (mode) {
-            GameMode.COMPETITIVE, GameMode.ONE_ON_ONE_VS -> {
+            GameMode.BATTLE_TEAMS, GameMode.BATTLE_1V1 -> {
                 Row(
                     modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -270,7 +272,7 @@ fun ScoreboardBar(
                 }
             }
 
-            GameMode.ONE_ON_ONE_COOP -> {
+            GameMode.COOP -> {
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
@@ -282,8 +284,9 @@ fun ScoreboardBar(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
+                        val roundText = if (coopTotalRounds != null) "R$roundNumber/$coopTotalRounds" else "R$roundNumber"
                         Text(
-                            text = if (targetScore != null) "CO-OP  $coopScore/$targetScore" else "CO-OP  $coopScore PTS",
+                            text = "CO-OP $roundText  •  $coopScore PTS",
                             color = NurrelsColors.Cyan,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Black,
@@ -301,7 +304,7 @@ fun ScoreboardBar(
                 }
             }
 
-            GameMode.FREE_FOR_ALL -> {
+            GameMode.FREE_PLAY -> {
                 Surface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
@@ -327,7 +330,7 @@ fun ScoreboardBar(
         if (trailingContent != null) {
             Spacer(Modifier.width(8.dp))
             trailingContent()
-        } else if (streakCount >= 2 && mode != GameMode.ONE_ON_ONE_COOP) {
+        } else if (streakCount >= 2 && mode != GameMode.COOP) {
             Spacer(Modifier.width(8.dp))
             Surface(
                 shape = RoundedCornerShape(12.dp),

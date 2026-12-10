@@ -26,15 +26,19 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 
+import android.content.Context
+
 enum class GameScreen {
     SPLASH,
     HOME,
-    ONE_ON_ONE_SETUP,
-    COMPETITIVE_SETUP,
-    FREE_FOR_ALL_SETUP,
+    COOP_SETUP,
+    BATTLE_SETUP,
+    FREE_PLAY_SETUP,
     TOPIC_WHEEL,
     DICE_ROLL,
+    PASS_BOMB_COMPOSE,
     PROMPT_AND_RECORD,
+    PASS_DEVICE,
     TEAM_GUESS,
     RESULT_SPLASH,
     COMEDY_REPLAY,
@@ -42,15 +46,21 @@ enum class GameScreen {
 }
 
 enum class GameMode {
-    ONE_ON_ONE_COOP,
-    ONE_ON_ONE_VS,
-    COMPETITIVE,
-    FREE_FOR_ALL
+    COOP,
+    BATTLE_1V1,
+    BATTLE_TEAMS,
+    FREE_PLAY
 }
 
-enum class FreeForAllStyle {
-    MIMIC_AND_FLIP,
-    DIRECT_REVERSE
+enum class BattleRule {
+    TRADITIONAL,
+    PASS_THE_BOMB
+}
+
+enum class PassReason {
+    NEXT_PLAYER_COOP,
+    NEXT_TURN_BATTLE,
+    PASS_BOMB_TO_OPPONENT
 }
 
 data class Team(
@@ -60,34 +70,58 @@ data class Team(
     val score: Int = 0
 )
 
+data class RoundRecord(
+    val roundNumber: Int,
+    val teamId: Int,
+    val ownerName: String,
+    val ownerColor: Color,
+    val phrase: String,
+    val won: Boolean,
+    val solveTimeSec: Float?,
+    val rawFile: File?,
+    val flippedFile: File?
+)
+
 data class GameUiState(
     val screen: GameScreen = GameScreen.SPLASH,
-    val mode: GameMode = GameMode.COMPETITIVE,
+    val mode: GameMode = GameMode.BATTLE_TEAMS,
 
-    // 1-on-1 setup preferences
-    val oneOnOneCoopSelected: Boolean = true,
-    val playerOneName: String = "Player 1",
-    val playerTwoName: String = "Player 2",
+    // Co-op setup & persisted bests
+    val coopTotalRounds: Int? = 10, // 1..20 or null (Endless)
     val coopScore: Int = 0,
+    val coopBestScore: Int = 0,
+    val coopBestStreak: Int = 0,
+    val isNewCoopRecord: Boolean = false,
     val streakCount: Int = 0,
     val bestStreak: Int = 0,
 
-    // Teams & match state
+    // Battle setup (1v1 & Teams, Traditional & Pass the Bomb)
+    val battleIsOneOnOne: Boolean = true,
+    val battleRule: BattleRule = BattleRule.TRADITIONAL,
+    val hideAnswerInTeams: Boolean = false,
+    val playerOneName: String = "Player 1",
+    val playerTwoName: String = "Player 2",
     val teams: List<Team> = defaultTeams(),
     val targetScore: Int? = 3, // 3, 5, or null (Endless)
     val currentTeamIndex: Int = 0,
     val roundNumber: Int = 1,
     val usedPhrases: Set<String> = emptySet(),
 
+    // Pass the Bomb sub-round tracking
+    val bombGuesserTeamIndex: Int = 1,
+    val bombAttemptsUsed: Int = 0,
+    val bombWasDefused: Boolean = false,
+    val passReason: PassReason = PassReason.NEXT_PLAYER_COOP,
+    val passSubtitle: String = "",
+
     // Current turn data
     val selectedCategory: GameCategory? = null,
-    val rolledWordCount: Int? = null, // 1..6 words
+    val rolledWordCount: Int? = null, // 1..4 words
     val secretPhrase: String = "",
     val hasKnownPhraseText: Boolean = true,
     val activeVoiceLabel: String = "",
 
-    // Free-For-All options
-    val ffaStyle: FreeForAllStyle = FreeForAllStyle.MIMIC_AND_FLIP,
+    // Compose / Free Play input toggle
     val ffaUseVoiceInput: Boolean = true,
 
     // Audio synthesis & recording state
@@ -119,25 +153,43 @@ data class GameUiState(
     val wrongGuessShakeTrigger: Int = 0,
     val lastRoundWon: Boolean = false,
     val timedOut: Boolean = false,
-    val winnerTeam: Team? = null
+    val winnerTeam: Team? = null,
+    val roundHistory: List<RoundRecord> = emptyList()
 ) {
     val currentTeam: Team
         get() = teams.getOrElse(currentTeamIndex) { teams.first() }
 
+    val bombGuesserTeam: Team
+        get() = teams.getOrElse(bombGuesserTeamIndex) { teams.last() }
+
+    val isPassTheBomb: Boolean
+        get() = (mode == GameMode.BATTLE_1V1 || mode == GameMode.BATTLE_TEAMS) &&
+            battleRule == BattleRule.PASS_THE_BOMB
+
+    /**
+     * When true, the speaker does NOT see the secret phrase on Prompt & Record —
+     * they only hear the AI reverse clip and copy it backwards (Co-op, 1v1 Traditional, or Teams + Hide Answer).
+     */
+    val shouldHideAnswerOnPrompt: Boolean
+        get() = when (mode) {
+            GameMode.COOP -> true
+            GameMode.BATTLE_1V1 -> battleRule == BattleRule.TRADITIONAL
+            GameMode.BATTLE_TEAMS -> battleRule == BattleRule.TRADITIONAL && hideAnswerInTeams
+            GameMode.FREE_PLAY -> false
+        }
+
     val currentSpeakerName: String
         get() = when (mode) {
-            GameMode.ONE_ON_ONE_COOP -> if (roundNumber % 2 == 1) playerOneName else playerTwoName
-            GameMode.ONE_ON_ONE_VS -> currentTeam.name
-            GameMode.COMPETITIVE -> currentTeam.name
-            GameMode.FREE_FOR_ALL -> "Speaker"
+            GameMode.COOP -> "Player"
+            GameMode.BATTLE_1V1, GameMode.BATTLE_TEAMS -> currentTeam.name
+            GameMode.FREE_PLAY -> "Speaker"
         }
 
     val currentGuesserName: String
-        get() = when (mode) {
-            GameMode.ONE_ON_ONE_COOP -> if (roundNumber % 2 == 1) playerTwoName else playerOneName
-            GameMode.ONE_ON_ONE_VS -> teams.getOrElse((currentTeamIndex + 1) % teams.size) { currentTeam }.name
-            GameMode.COMPETITIVE -> currentTeam.name
-            GameMode.FREE_FOR_ALL -> "Everyone"
+        get() = when {
+            mode == GameMode.COOP -> "Everyone"
+            isPassTheBomb -> bombGuesserTeam.name
+            else -> currentTeam.name
         }
 }
 
@@ -155,14 +207,21 @@ val TEAM_PALETTE = listOf(
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val prefs = application.getSharedPreferences("slur_prefs", Context.MODE_PRIVATE)
     private val audioDir = File(application.cacheDir, "audio").apply { mkdirs() }
+    private val historyDir = File(audioDir, "history").apply { mkdirs() }
     private val ttsManager = TtsManager(application)
     private val voiceRecorder = VoiceRecorder()
     private val audioPlayer = AudioPlayer()
     val soundEffects = SoundEffects()
     val haptics = HapticEngine(application)
 
-    private val _uiState = MutableStateFlow(GameUiState())
+    private val _uiState = MutableStateFlow(
+        GameUiState(
+            coopBestScore = prefs.getInt("coop_best_score", 0),
+            coopBestStreak = prefs.getInt("coop_best_streak", 0)
+        )
+    )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
@@ -212,47 +271,51 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             GameUiState(
                 screen = GameScreen.HOME,
+                coopTotalRounds = it.coopTotalRounds,
+                coopBestScore = it.coopBestScore,
+                coopBestStreak = it.coopBestStreak,
+                battleIsOneOnOne = it.battleIsOneOnOne,
+                battleRule = it.battleRule,
+                hideAnswerInTeams = it.hideAnswerInTeams,
                 teams = it.teams.map { t -> t.copy(score = 0) },
                 targetScore = it.targetScore,
                 playerOneName = it.playerOneName,
-                playerTwoName = it.playerTwoName,
-                oneOnOneCoopSelected = it.oneOnOneCoopSelected
+                playerTwoName = it.playerTwoName
             )
         }
     }
 
-    fun openOneOnOneSetup() {
+    fun openCoopSetup() {
         stopAllAudioAndTimers()
         haptics.pageTransition()
         _uiState.update {
             it.copy(
-                screen = GameScreen.ONE_ON_ONE_SETUP,
+                screen = GameScreen.COOP_SETUP,
                 winnerTeam = null
             )
         }
     }
 
-    fun openCompetitiveSetup() {
+    fun openBattleSetup() {
         stopAllAudioAndTimers()
         haptics.pageTransition()
         _uiState.update {
             it.copy(
-                screen = GameScreen.COMPETITIVE_SETUP,
-                mode = GameMode.COMPETITIVE,
+                screen = GameScreen.BATTLE_SETUP,
                 teams = it.teams.map { t -> t.copy(score = 0) },
                 winnerTeam = null
             )
         }
     }
 
-    fun openFreeForAllSetup() {
+    fun openFreePlaySetup() {
         stopAllAudioAndTimers()
         clearTurnAudioState()
         haptics.pageTransition()
         _uiState.update {
             it.copy(
-                screen = GameScreen.FREE_FOR_ALL_SETUP,
-                mode = GameMode.FREE_FOR_ALL,
+                screen = GameScreen.FREE_PLAY_SETUP,
+                mode = GameMode.FREE_PLAY,
                 selectedCategory = null,
                 rolledWordCount = null,
                 secretPhrase = "",
@@ -263,11 +326,53 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- 1-on-1 Setup ---
+    // --- Co-op Setup ---
 
-    fun setOneOnOneCoop(coop: Boolean) {
+    fun setCoopTotalRounds(rounds: Int?) {
         haptics.tap()
-        _uiState.update { it.copy(oneOnOneCoopSelected = coop) }
+        val clamped = rounds?.coerceIn(1, 20)
+        _uiState.update { it.copy(coopTotalRounds = clamped) }
+    }
+
+    fun startCoopMatch() {
+        stopAllAudioAndTimers()
+        clearTurnAudioState()
+        clearHistoryFiles()
+        haptics.pageTransition()
+        _uiState.update { state ->
+            state.copy(
+                mode = GameMode.COOP,
+                coopScore = 0,
+                isNewCoopRecord = false,
+                streakCount = 0,
+                bestStreak = 0,
+                currentTeamIndex = 0,
+                roundNumber = 1,
+                usedPhrases = emptySet(),
+                winnerTeam = null,
+                selectedCategory = null,
+                rolledWordCount = null,
+                roundHistory = emptyList(),
+                screen = GameScreen.TOPIC_WHEEL
+            )
+        }
+    }
+
+    // --- Battle Setup ---
+
+    fun setBattleFormat(oneOnOne: Boolean) {
+        haptics.tap()
+        _uiState.update { it.copy(battleIsOneOnOne = oneOnOne) }
+    }
+
+    fun setBattleRule(rule: BattleRule) {
+        haptics.tap()
+        _uiState.update { it.copy(battleRule = rule) }
+    }
+
+    fun setHideAnswerInTeams(hide: Boolean) {
+        haptics.tap()
+        _uiState.update { it.copy(hideAnswerInTeams = hide) }
     }
 
     fun updatePlayerOneName(name: String) {
@@ -277,39 +382,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun updatePlayerTwoName(name: String) {
         _uiState.update { it.copy(playerTwoName = name) }
     }
-
-    fun startOneOnOneMatch() {
-        stopAllAudioAndTimers()
-        clearTurnAudioState()
-        haptics.pageTransition()
-        _uiState.update { state ->
-            val p1 = state.playerOneName.trim().ifEmpty { "Player 1" }
-            val p2 = state.playerTwoName.trim().ifEmpty { "Player 2" }
-            val chosenMode = if (state.oneOnOneCoopSelected) GameMode.ONE_ON_ONE_COOP else GameMode.ONE_ON_ONE_VS
-            val soloTeams = listOf(
-                Team(0, p1, Color(0xFF00F5D4), 0),
-                Team(1, p2, Color(0xFFFF3CAC), 0)
-            )
-            state.copy(
-                mode = chosenMode,
-                playerOneName = p1,
-                playerTwoName = p2,
-                teams = soloTeams,
-                coopScore = 0,
-                streakCount = 0,
-                bestStreak = 0,
-                currentTeamIndex = 0,
-                roundNumber = 1,
-                usedPhrases = emptySet(),
-                winnerTeam = null,
-                selectedCategory = null,
-                rolledWordCount = null,
-                screen = GameScreen.TOPIC_WHEEL
-            )
-        }
-    }
-
-    // --- Competitive Setup ---
 
     fun updateTeamName(teamId: Int, name: String) {
         _uiState.update { state ->
@@ -344,29 +416,51 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(targetScore = target) }
     }
 
-    fun startCompetitiveMatch() {
+    fun startBattleMatch() {
         stopAllAudioAndTimers()
         clearTurnAudioState()
+        clearHistoryFiles()
         haptics.pageTransition()
         _uiState.update { state ->
-            val cleanTeams = state.teams.mapIndexed { idx, team ->
-                team.copy(
-                    name = team.name.trim().ifEmpty { "Team ${idx + 1}" },
-                    score = 0
+            val chosenTeams = if (state.battleIsOneOnOne) {
+                val p1 = state.playerOneName.trim().ifEmpty { "Player 1" }
+                val p2 = state.playerTwoName.trim().ifEmpty { "Player 2" }
+                listOf(
+                    Team(0, p1, Color(0xFF00F5D4), 0),
+                    Team(1, p2, Color(0xFFFF3CAC), 0)
                 )
+            } else {
+                state.teams.mapIndexed { idx, team ->
+                    team.copy(
+                        name = team.name.trim().ifEmpty { "Team ${idx + 1}" },
+                        score = 0
+                    )
+                }
+            }
+            val chosenMode = if (state.battleIsOneOnOne) GameMode.BATTLE_1V1 else GameMode.BATTLE_TEAMS
+            val firstScreen = if (state.battleRule == BattleRule.PASS_THE_BOMB) {
+                GameScreen.PASS_BOMB_COMPOSE
+            } else {
+                GameScreen.TOPIC_WHEEL
             }
             state.copy(
-                mode = GameMode.COMPETITIVE,
-                teams = cleanTeams,
+                mode = chosenMode,
+                teams = chosenTeams,
                 streakCount = 0,
                 bestStreak = 0,
                 currentTeamIndex = 0,
+                bombGuesserTeamIndex = 1 % chosenTeams.size,
+                bombAttemptsUsed = 0,
+                bombWasDefused = false,
                 roundNumber = 1,
                 usedPhrases = emptySet(),
                 winnerTeam = null,
                 selectedCategory = null,
                 rolledWordCount = null,
-                screen = GameScreen.TOPIC_WHEEL
+                secretPhrase = "",
+                hasKnownPhraseText = false,
+                roundHistory = emptyList(),
+                screen = firstScreen
             )
         }
     }
@@ -640,31 +734,62 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
         _uiState.update { it.copy(isProcessingRecording = true) }
         viewModelScope.launch {
+            val snapshot = _uiState.value
+            val useHistoryDir = snapshot.mode != GameMode.FREE_PLAY
+            val tagNum = snapshot.roundHistory.size + 1
+            val targetDir = if (useHistoryDir) historyDir else audioDir
+            val rawName = if (useHistoryDir) "round_${tagNum}_slur.wav" else "player_slur_raw.wav"
+            val flipName = if (useHistoryDir) "round_${tagNum}_flipped.wav" else "player_flipped_forward.wav"
+
             val res = voiceRecorder.stopAndProcess(
-                outputDir = audioDir,
-                rawFileName = "player_slur_raw.wav",
-                flippedFileName = "player_flipped_forward.wav"
+                outputDir = targetDir,
+                rawFileName = rawName,
+                flippedFileName = flipName
             )
             haptics.recordStop()
             res.fold(
                 onSuccess = { rec ->
                     soundEffects.playPop()
                     haptics.pageTransition()
-                    _uiState.update {
-                        it.copy(
-                            isProcessingRecording = false,
-                            recordedAudio = rec,
-                            recordError = null,
-                            timerSecondsLeft = 30,
-                            timerRunning = false,
-                            timerStartedAtMs = 0L,
-                            solveTimeSec = null,
-                            lastGuessFeedback = null,
-                            lastRoundWon = false,
-                            timedOut = false,
-                            playbackSpeed = 1.0f,
-                            screen = GameScreen.TEAM_GUESS
-                        )
+                    _uiState.update { state ->
+                        if (state.isPassTheBomb) {
+                            val firstGuesserIdx = (state.currentTeamIndex + 1) % state.teams.size
+                            val guesserTeam = state.teams[firstGuesserIdx]
+                            state.copy(
+                                isProcessingRecording = false,
+                                recordedAudio = rec,
+                                recordError = null,
+                                bombGuesserTeamIndex = firstGuesserIdx,
+                                bombAttemptsUsed = 0,
+                                bombWasDefused = false,
+                                passReason = PassReason.PASS_BOMB_TO_OPPONENT,
+                                passSubtitle = "${state.currentTeam.name} set the bomb — defuse it in 30s!",
+                                timerSecondsLeft = 30,
+                                timerRunning = false,
+                                timerStartedAtMs = 0L,
+                                solveTimeSec = null,
+                                lastGuessFeedback = null,
+                                lastRoundWon = false,
+                                timedOut = false,
+                                playbackSpeed = 1.0f,
+                                screen = GameScreen.PASS_DEVICE
+                            )
+                        } else {
+                            state.copy(
+                                isProcessingRecording = false,
+                                recordedAudio = rec,
+                                recordError = null,
+                                timerSecondsLeft = 30,
+                                timerRunning = false,
+                                timerStartedAtMs = 0L,
+                                solveTimeSec = null,
+                                lastGuessFeedback = null,
+                                lastRoundWon = false,
+                                timedOut = false,
+                                playbackSpeed = 1.0f,
+                                screen = GameScreen.TEAM_GUESS
+                            )
+                        }
                     }
                 },
                 onFailure = { err ->
@@ -711,9 +836,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePlayHowItShouldHaveSounded() {
         haptics.tap()
         val state = _uiState.value
-        // Free Play -> REVEAL ANSWER plays the original forward recording;
-        // Competitive / 1-on-1 -> HOW IT SHOULD HAVE SOUNDED plays the AI reversed clip!
-        val file = if (state.mode == GameMode.FREE_FOR_ALL) {
+        // Free Play & Pass the Bomb -> REVEAL ANSWER plays the original forward recording;
+        // Co-op & Traditional Battle -> HOW IT SHOULD HAVE SOUNDED plays the AI reversed clip!
+        val file = if (state.mode == GameMode.FREE_PLAY || state.isPassTheBomb) {
             state.promptForwardFile
         } else {
             state.promptReverseFile
@@ -724,7 +849,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePlayFlippedForTeam() {
         haptics.tap()
         val state = _uiState.value
-        // Start the 30-second countdown the very first time they tap Play on the Guess screen!
         if (state.screen == GameScreen.TEAM_GUESS && !state.timerRunning) {
             startGuessTimer()
         }
@@ -739,6 +863,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         state.recordedAudio?.rawFile?.let { file ->
             audioPlayer.play(file, "comedy_raw", speed = 1.0f)
         }
+    }
+
+    fun playSavedClip(file: File?, tag: String) {
+        haptics.tap()
+        if (file == null || !file.exists()) return
+        audioPlayer.play(file, tag, speed = 1.0f)
     }
 
     // --- 30-Second Guess Timer & Typed Guessing ---
@@ -765,7 +895,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             if (isActive && _uiState.value.screen == GameScreen.TEAM_GUESS) {
-                resolveRound(won = false, timedOut = true)
+                handleGuessOutcome(guessSucceeded = false, timedOut = true)
             }
         }
     }
@@ -785,7 +915,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
         val match = PhraseMatcher.matchGuess(state.secretPhrase, listOf(clean))
         if (match.isMatch) {
-            resolveRound(won = true, timedOut = false)
+            handleGuessOutcome(guessSucceeded = true, timedOut = false)
         } else {
             soundEffects.playFailBuzzer()
             haptics.wrongBuzz()
@@ -799,21 +929,63 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun giveUpRound() {
-        resolveRound(won = false, timedOut = false)
+        handleGuessOutcome(guessSucceeded = false, timedOut = false)
     }
 
     fun judgeRoundManually(won: Boolean) {
-        resolveRound(won = won, timedOut = false)
+        handleGuessOutcome(guessSucceeded = won, timedOut = false)
     }
 
-    private fun resolveRound(won: Boolean, timedOut: Boolean) {
+    private fun handleGuessOutcome(guessSucceeded: Boolean, timedOut: Boolean) {
+        val state = _uiState.value
+        if (state.isPassTheBomb) {
+            if (guessSucceeded) {
+                // An opposing team defused the bomb! Bomb setter scores 0 pts.
+                resolveRound(ownerWon = false, timedOut = false, bombDefused = true)
+            } else {
+                val totalOpponents = (state.teams.size - 1).coerceAtLeast(1)
+                if (state.bombAttemptsUsed + 1 < totalOpponents) {
+                    // Pass bomb to the next opposing team!
+                    stopAllAudioAndTimers()
+                    soundEffects.playFailBuzzer()
+                    haptics.pageTransition()
+                    val failedTeamName = state.bombGuesserTeam.name
+                    var nextGuesser = (state.bombGuesserTeamIndex + 1) % state.teams.size
+                    if (nextGuesser == state.currentTeamIndex) {
+                        nextGuesser = (nextGuesser + 1) % state.teams.size
+                    }
+                    _uiState.update {
+                        it.copy(
+                            bombGuesserTeamIndex = nextGuesser,
+                            bombAttemptsUsed = it.bombAttemptsUsed + 1,
+                            timerSecondsLeft = 30,
+                            timerRunning = false,
+                            timerStartedAtMs = 0L,
+                            lastGuessFeedback = null,
+                            playbackSpeed = 1.0f,
+                            passReason = PassReason.PASS_BOMB_TO_OPPONENT,
+                            passSubtitle = "$failedTeamName couldn't crack it — your shot!",
+                            screen = GameScreen.PASS_DEVICE
+                        )
+                    }
+                } else {
+                    // Nobody defused the bomb — Bomb Setter scores +1!
+                    resolveRound(ownerWon = true, timedOut = timedOut, bombDefused = false)
+                }
+            }
+        } else {
+            resolveRound(ownerWon = guessSucceeded, timedOut = timedOut, bombDefused = false)
+        }
+    }
+
+    private fun resolveRound(ownerWon: Boolean, timedOut: Boolean, bombDefused: Boolean) {
         val stateBefore = _uiState.value
-        val elapsedSec = if (won && stateBefore.timerStartedAtMs > 0L) {
+        val elapsedSec = if (stateBefore.timerStartedAtMs > 0L && (ownerWon || bombDefused)) {
             ((System.currentTimeMillis() - stateBefore.timerStartedAtMs) / 1000f).coerceIn(0.4f, 30.0f)
         } else null
 
         stopAllAudioAndTimers()
-        if (won) {
+        if (ownerWon) {
             soundEffects.playSuccessFanfare()
             haptics.winCelebration()
         } else {
@@ -822,15 +994,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         _uiState.update { state ->
-            val nextStreak = if (won) state.streakCount + 1 else 0
+            val nextStreak = if (ownerWon) state.streakCount + 1 else 0
             val nextBest = maxOf(state.bestStreak, nextStreak)
-            val nextCoopScore = if (won && state.mode == GameMode.ONE_ON_ONE_COOP) {
+            val nextCoopScore = if (ownerWon && state.mode == GameMode.COOP) {
                 state.coopScore + 1
             } else {
                 state.coopScore
             }
 
-            val updatedTeams = if (won && (state.mode == GameMode.COMPETITIVE || state.mode == GameMode.ONE_ON_ONE_VS)) {
+            val updatedTeams = if (ownerWon && (state.mode == GameMode.BATTLE_1V1 || state.mode == GameMode.BATTLE_TEAMS)) {
                 state.teams.mapIndexed { idx, team ->
                     if (idx == state.currentTeamIndex) team.copy(score = team.score + 1) else team
                 }
@@ -838,24 +1010,78 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 state.teams
             }
 
+            val isCoopFinished = state.mode == GameMode.COOP &&
+                state.coopTotalRounds != null &&
+                state.roundNumber >= state.coopTotalRounds
+
+            val battleWinner = if (
+                state.targetScore != null &&
+                (state.mode == GameMode.BATTLE_1V1 || state.mode == GameMode.BATTLE_TEAMS)
+            ) {
+                updatedTeams.firstOrNull { it.score >= state.targetScore }
+            } else null
+
+            var newBestScore = state.coopBestScore
+            var newBestStreak = state.coopBestStreak
+            var newRecord = state.isNewCoopRecord
+            if (state.mode == GameMode.COOP) {
+                if (nextCoopScore > state.coopBestScore) {
+                    newBestScore = nextCoopScore
+                    newRecord = true
+                    prefs.edit().putInt("coop_best_score", newBestScore).apply()
+                }
+                if (nextBest > state.coopBestStreak) {
+                    newBestStreak = nextBest
+                    prefs.edit().putInt("coop_best_streak", newBestStreak).apply()
+                }
+            }
+
+            val updatedHistory = if (state.mode != GameMode.FREE_PLAY) {
+                val ownerTeam = state.currentTeam
+                val ownerName = if (state.mode == GameMode.COOP) {
+                    "Round ${state.roundNumber}"
+                } else {
+                    ownerTeam.name
+                }
+                val ownerColor = if (state.mode == GameMode.COOP) {
+                    Color(0xFF00F5D4)
+                } else {
+                    ownerTeam.color
+                }
+                state.roundHistory + RoundRecord(
+                    roundNumber = state.roundNumber,
+                    teamId = if (state.mode == GameMode.COOP) 0 else ownerTeam.id,
+                    ownerName = ownerName,
+                    ownerColor = ownerColor,
+                    phrase = state.secretPhrase.ifBlank { "Custom Recording" },
+                    won = ownerWon,
+                    solveTimeSec = elapsedSec,
+                    rawFile = state.recordedAudio?.rawFile,
+                    flippedFile = state.recordedAudio?.flippedFile
+                )
+            } else {
+                state.roundHistory
+            }
+
             val winner = when {
-                state.targetScore == null -> null
-                state.mode == GameMode.ONE_ON_ONE_COOP && nextCoopScore >= state.targetScore ->
-                    Team(0, "${state.playerOneName} & ${state.playerTwoName}", Color(0xFF00F5D4), nextCoopScore)
-                (state.mode == GameMode.COMPETITIVE || state.mode == GameMode.ONE_ON_ONE_VS) ->
-                    updatedTeams.firstOrNull { it.score >= state.targetScore }
-                else -> null
+                isCoopFinished -> Team(0, "Group Co-op", Color(0xFF00F5D4), nextCoopScore)
+                else -> battleWinner
             }
 
             state.copy(
                 teams = updatedTeams,
                 coopScore = nextCoopScore,
+                coopBestScore = newBestScore,
+                coopBestStreak = newBestStreak,
+                isNewCoopRecord = newRecord,
                 streakCount = nextStreak,
                 bestStreak = nextBest,
                 solveTimeSec = elapsedSec,
-                lastRoundWon = won,
+                lastRoundWon = ownerWon,
+                bombWasDefused = bombDefused,
                 timedOut = timedOut,
                 winnerTeam = winner,
+                roundHistory = updatedHistory,
                 playbackSpeed = 1.0f,
                 screen = GameScreen.RESULT_SPLASH
             )
@@ -880,7 +1106,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Comedy Replay & Next Turn ---
+    // --- Comedy Replay & Dedicated Pass-to-Next-Player/Team ---
 
     fun buildShareSlurIntent(): Intent? {
         haptics.tap()
@@ -896,41 +1122,104 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun finishCoopEarlyToSummary() {
+        stopAllAudioAndTimers()
+        soundEffects.playSuccessFanfare()
+        haptics.winCelebration()
+        _uiState.update {
+            it.copy(
+                winnerTeam = Team(0, "Group Co-op", Color(0xFF00F5D4), it.coopScore),
+                screen = GameScreen.VICTORY
+            )
+        }
+    }
+
     fun nextTurn() {
         stopAllAudioAndTimers()
         val state = _uiState.value
 
-        if (state.mode == GameMode.FREE_FOR_ALL) {
-            openFreeForAllSetup()
+        if (state.mode == GameMode.FREE_PLAY) {
+            openFreePlaySetup()
             return
         }
 
-        if (state.winnerTeam != null) {
+        val coopDone = state.mode == GameMode.COOP &&
+            state.coopTotalRounds != null &&
+            state.roundNumber >= state.coopTotalRounds
+
+        if (coopDone || state.winnerTeam != null) {
             soundEffects.playSuccessFanfare()
             haptics.winCelebration()
             _uiState.update { it.copy(screen = GameScreen.VICTORY) }
             return
         }
 
-        haptics.pageTransition()
         clearTurnAudioState()
-        val nextIdx = (state.currentTeamIndex + 1) % state.teams.size
-        val nextRound = if (state.mode == GameMode.ONE_ON_ONE_COOP) {
-            state.roundNumber + 1
-        } else if (nextIdx == 0) {
-            state.roundNumber + 1
-        } else {
-            state.roundNumber
-        }
+        soundEffects.playPop()
+        haptics.pageTransition()
 
+        if (state.mode == GameMode.COOP) {
+            val nextRound = state.roundNumber + 1
+            val roundInfo = if (state.coopTotalRounds != null) {
+                "Round $nextRound of ${state.coopTotalRounds}"
+            } else {
+                "Round $nextRound • Score ${state.coopScore}"
+            }
+            _uiState.update {
+                it.copy(
+                    roundNumber = nextRound,
+                    selectedCategory = null,
+                    rolledWordCount = null,
+                    secretPhrase = "",
+                    passReason = PassReason.NEXT_PLAYER_COOP,
+                    passSubtitle = roundInfo,
+                    screen = GameScreen.PASS_DEVICE
+                )
+            }
+        } else {
+            val nextIdx = (state.currentTeamIndex + 1) % state.teams.size
+            val nextRound = if (nextIdx == 0) state.roundNumber + 1 else state.roundNumber
+            val nextTeam = state.teams[nextIdx]
+            _uiState.update {
+                it.copy(
+                    currentTeamIndex = nextIdx,
+                    bombGuesserTeamIndex = (nextIdx + 1) % state.teams.size,
+                    bombAttemptsUsed = 0,
+                    bombWasDefused = false,
+                    roundNumber = nextRound,
+                    selectedCategory = null,
+                    rolledWordCount = null,
+                    secretPhrase = "",
+                    hasKnownPhraseText = false,
+                    passReason = PassReason.NEXT_TURN_BATTLE,
+                    passSubtitle = if (state.isPassTheBomb) {
+                        "Your turn to set a backwards bomb!"
+                    } else {
+                        "Your turn — spin & take the mic!"
+                    },
+                    screen = GameScreen.PASS_DEVICE
+                )
+            }
+        }
+    }
+
+    fun proceedFromPassDevice() {
+        stopAllAudioAndTimers()
+        haptics.pageTransition()
+        val state = _uiState.value
+        val nextScreen = when {
+            state.passReason == PassReason.PASS_BOMB_TO_OPPONENT -> GameScreen.TEAM_GUESS
+            state.isPassTheBomb -> GameScreen.PASS_BOMB_COMPOSE
+            else -> GameScreen.TOPIC_WHEEL
+        }
         _uiState.update {
             it.copy(
-                currentTeamIndex = nextIdx,
-                roundNumber = nextRound,
-                selectedCategory = null,
-                rolledWordCount = null,
-                secretPhrase = "",
-                screen = GameScreen.TOPIC_WHEEL
+                timerSecondsLeft = 30,
+                timerRunning = false,
+                timerStartedAtMs = 0L,
+                lastGuessFeedback = null,
+                playbackSpeed = 1.0f,
+                screen = nextScreen
             )
         }
     }
@@ -938,9 +1227,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun rematch() {
         haptics.tap()
         when (_uiState.value.mode) {
-            GameMode.ONE_ON_ONE_COOP, GameMode.ONE_ON_ONE_VS -> startOneOnOneMatch()
-            GameMode.COMPETITIVE -> startCompetitiveMatch()
-            GameMode.FREE_FOR_ALL -> openFreeForAllSetup()
+            GameMode.COOP -> startCoopMatch()
+            GameMode.BATTLE_1V1, GameMode.BATTLE_TEAMS -> startBattleMatch()
+            GameMode.FREE_PLAY -> openFreePlaySetup()
         }
     }
 
@@ -975,6 +1264,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 isProcessingRecording = false,
                 activeVoiceLabel = ""
             )
+        }
+    }
+
+    private fun clearHistoryFiles() {
+        try {
+            historyDir.listFiles()?.forEach { it.delete() }
+        } catch (_: Throwable) {
         }
     }
 

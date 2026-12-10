@@ -26,12 +26,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nurrels.game.ui.screens.BattleSetupScreen
 import com.nurrels.game.ui.screens.ComedyReplayScreen
-import com.nurrels.game.ui.screens.CompetitiveSetupScreen
+import com.nurrels.game.ui.screens.CoopSetupScreen
 import com.nurrels.game.ui.screens.DiceRollScreen
-import com.nurrels.game.ui.screens.FreeForAllSetupScreen
+import com.nurrels.game.ui.screens.FreePlaySetupScreen
 import com.nurrels.game.ui.screens.HomeScreen
-import com.nurrels.game.ui.screens.OneOnOneSetupScreen
+import com.nurrels.game.ui.screens.PassBombComposeScreen
+import com.nurrels.game.ui.screens.PassDeviceScreen
 import com.nurrels.game.ui.screens.PromptAndRecordScreen
 import com.nurrels.game.ui.screens.ResultSplashScreen
 import com.nurrels.game.ui.screens.SplashScreen
@@ -108,23 +110,29 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
             GameScreen.SPLASH -> SplashScreen()
 
             GameScreen.HOME -> HomeScreen(
-                onPlayOneOnOne = { viewModel.openOneOnOneSetup() },
-                onPlayCompetitive = { viewModel.openCompetitiveSetup() },
-                onPlayFreeForAll = { viewModel.openFreeForAllSetup() },
+                onPlayCoop = { viewModel.openCoopSetup() },
+                onPlayBattle = { viewModel.openBattleSetup() },
+                onPlayFreePlay = { viewModel.openFreePlaySetup() },
                 onHapticTap = { viewModel.haptics.tap() }
             )
 
-            GameScreen.ONE_ON_ONE_SETUP -> OneOnOneSetupScreen(
+            GameScreen.COOP_SETUP -> CoopSetupScreen(
                 state = state,
                 viewModel = viewModel
             )
 
-            GameScreen.COMPETITIVE_SETUP -> CompetitiveSetupScreen(
+            GameScreen.BATTLE_SETUP -> BattleSetupScreen(
                 state = state,
                 viewModel = viewModel
             )
 
-            GameScreen.FREE_FOR_ALL_SETUP -> FreeForAllSetupScreen(
+            GameScreen.FREE_PLAY_SETUP -> FreePlaySetupScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+
+            GameScreen.PASS_BOMB_COMPOSE -> PassBombComposeScreen(
                 state = state,
                 viewModel = viewModel,
                 onEnsureMicPermission = ::ensureMicPermission
@@ -144,6 +152,11 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
                 state = state,
                 viewModel = viewModel,
                 onEnsureMicPermission = ::ensureMicPermission
+            )
+
+            GameScreen.PASS_DEVICE -> PassDeviceScreen(
+                state = state,
+                viewModel = viewModel
             )
 
             GameScreen.TEAM_GUESS -> TeamGuessScreen(
