@@ -241,7 +241,10 @@ data class GameUiState(
     val blitzSkipped: Int = 0,
     val blitzBestScore: Int = 0,
     val isNewBlitzRecord: Boolean = false,
-    val blitzHasRecordedCurrent: Boolean = false
+    val blitzHasRecordedCurrent: Boolean = false,
+
+    // Interactive 6-second Rules Audio Demo (0 = idle, 1 = forwards, 2 = backwards)
+    val demoStep: Int = 0
 ) {
     val currentTeam: Team
         get() = teams.getOrElse(currentTeamIndex) { teams.first() }
@@ -313,8 +316,29 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     val soundEffects = SoundEffects()
     val haptics = HapticEngine(application)
 
+    private fun loadSavedTeams(): List<Team> {
+        val raw = prefs.getString("saved_teams", null)?.trim()
+        if (raw.isNullOrEmpty()) return defaultTeams()
+        val names = raw.split("||").map { it.trim() }.filter { it.isNotEmpty() }.take(4)
+        if (names.size < 2) return defaultTeams()
+        return names.mapIndexed { idx, name ->
+            Team(id = idx, name = name, color = TEAM_PALETTE[idx % TEAM_PALETTE.size], score = 0)
+        }
+    }
+
+    private fun saveSquadPrefs(p1: String, p2: String, teams: List<Team>) {
+        prefs.edit()
+            .putString("saved_p1", p1.ifBlank { "Player 1" })
+            .putString("saved_p2", p2.ifBlank { "Player 2" })
+            .putString("saved_teams", teams.joinToString("||") { it.name.trim().ifEmpty { "Team" } })
+            .apply()
+    }
+
     private val _uiState = MutableStateFlow(
         GameUiState(
+            playerOneName = prefs.getString("saved_p1", null)?.takeIf { it.isNotBlank() } ?: "Player 1",
+            playerTwoName = prefs.getString("saved_p2", null)?.takeIf { it.isNotBlank() } ?: "Player 2",
+            teams = loadSavedTeams(),
             soloBestScore = prefs.getInt("solo_best_score", 0),
             soloBestStreak = prefs.getInt("solo_best_streak", 0),
             coopBestScore = prefs.getInt("coop_best_score", 0),
@@ -326,7 +350,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private var timerJob: Job? = null
     private var autoAdvanceJob: Job? = null
-    private var recordStartJob: Job? = null
+    private var demoJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -577,18 +601,24 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     // --- Battle Roster & Target Setup ---
 
     fun updatePlayerOneName(name: String) {
-        _uiState.update { it.copy(playerOneName = name) }
+        _uiState.update { state ->
+            saveSquadPrefs(name, state.playerTwoName, state.teams)
+            state.copy(playerOneName = name)
+        }
     }
 
     fun updatePlayerTwoName(name: String) {
-        _uiState.update { it.copy(playerTwoName = name) }
+        _uiState.update { state ->
+            saveSquadPrefs(state.playerOneName, name, state.teams)
+            state.copy(playerTwoName = name)
+        }
     }
 
     fun updateTeamName(teamId: Int, name: String) {
         _uiState.update { state ->
-            state.copy(
-                teams = state.teams.map { if (it.id == teamId) it.copy(name = name) else it }
-            )
+            val updated = state.teams.map { if (it.id == teamId) it.copy(name = name) else it }
+            saveSquadPrefs(state.playerOneName, state.playerTwoName, updated)
+            state.copy(teams = updated)
         }
     }
 
@@ -600,7 +630,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             val defaultNames = listOf("Team Neon", "Team Chaos", "Team Turbo", "Team Slur")
             val nextColor = TEAM_PALETTE[state.teams.size % TEAM_PALETTE.size]
             val nextName = defaultNames.getOrElse(state.teams.size) { "Team ${state.teams.size + 1}" }
-            state.copy(teams = state.teams + Team(nextId, nextName, nextColor))
+            val updated = state.teams + Team(nextId, nextName, nextColor)
+            saveSquadPrefs(state.playerOneName, state.playerTwoName, updated)
+            state.copy(teams = updated)
         }
     }
 
@@ -608,7 +640,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         haptics.tap()
         _uiState.update { state ->
             if (state.teams.size <= 2) return@update state
-            state.copy(teams = state.teams.filterNot { it.id == teamId })
+            val updated = state.teams.filterNot { it.id == teamId }
+            saveSquadPrefs(state.playerOneName, state.playerTwoName, updated)
+            state.copy(teams = updated)
         }
     }
 
@@ -623,20 +657,23 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         clearHistoryFiles()
         haptics.pageTransition()
         _uiState.update { state ->
+            val p1 = state.playerOneName.trim().ifEmpty { "Player 1" }
+            val p2 = state.playerTwoName.trim().ifEmpty { "Player 2" }
+            val persistedTeams = if (state.battleIsOneOnOne) {
+                state.teams
+            } else {
+                state.teams.mapIndexed { idx, team ->
+                    team.copy(name = team.name.trim().ifEmpty { "Team ${idx + 1}" }, score = 0)
+                }
+            }
+            saveSquadPrefs(p1, p2, persistedTeams)
             val chosenTeams = if (state.battleIsOneOnOne) {
-                val p1 = state.playerOneName.trim().ifEmpty { "Player 1" }
-                val p2 = state.playerTwoName.trim().ifEmpty { "Player 2" }
                 listOf(
                     Team(0, p1, Color(0xFF00F5D4), 0),
                     Team(1, p2, Color(0xFFFF3CAC), 0)
                 )
             } else {
-                state.teams.mapIndexed { idx, team ->
-                    team.copy(
-                        name = team.name.trim().ifEmpty { "Team ${idx + 1}" },
-                        score = 0
-                    )
-                }
+                persistedTeams
             }
             val chosenMode = if (state.battleIsOneOnOne) GameMode.BATTLE_1V1 else GameMode.BATTLE_TEAMS
             val effectiveRule = if (state.battleIsOneOnOne && state.phraseSource == PhraseSource.FREESTYLE) {
@@ -873,28 +910,17 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startFfaVoiceRecording() {
-        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording || recordStartJob?.isActive == true) return
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
         stopAllAudioAndTimers()
         _uiState.update { it.copy(recordError = null) }
-        // Fire ONE strong crisp pulse BEFORE opening the mic, then let motor settle 75ms so ZERO buzz enters audio!
         haptics.recordStart()
-        recordStartJob = viewModelScope.launch {
-            delay(75L)
-            if (!voiceRecorder.startRecording()) {
-                _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
-            }
+        if (!voiceRecorder.startRecording()) {
+            _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
         }
     }
 
     fun stopFfaVoiceRecording() {
-        val wasWaitingToStart = recordStartJob?.isActive == true
-        recordStartJob?.cancel()
-        recordStartJob = null
         if (!_uiState.value.isRecording) {
-            if (wasWaitingToStart) {
-                haptics.wrongBuzz()
-                _uiState.update { it.copy(recordError = "Hold while speaking!") }
-            }
             return
         }
         _uiState.update { it.copy(isProcessingRecording = true) }
@@ -965,28 +991,17 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     // --- Hold-to-Record on Merged Prompt + Record Screen ---
 
     fun startHoldRecordBackwards() {
-        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording || recordStartJob?.isActive == true) return
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
         audioPlayer.stop()
         _uiState.update { it.copy(recordError = null) }
-        // Fire ONE strong crisp pulse BEFORE opening the mic, then let motor settle 75ms so ZERO buzz enters audio!
         haptics.recordStart()
-        recordStartJob = viewModelScope.launch {
-            delay(75L)
-            if (!voiceRecorder.startRecording()) {
-                _uiState.update { it.copy(recordError = "Microphone could not start. Check audio permission.") }
-            }
+        if (!voiceRecorder.startRecording()) {
+            _uiState.update { it.copy(recordError = "Microphone could not start. Check audio permission.") }
         }
     }
 
     fun releaseHoldRecordBackwards() {
-        val wasWaitingToStart = recordStartJob?.isActive == true
-        recordStartJob?.cancel()
-        recordStartJob = null
         if (!_uiState.value.isRecording) {
-            if (wasWaitingToStart) {
-                haptics.wrongBuzz()
-                _uiState.update { it.copy(recordError = "Hold while speaking!") }
-            }
             return
         }
         _uiState.update { it.copy(isProcessingRecording = true) }
@@ -1039,8 +1054,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun cancelActiveRecording() {
-        recordStartJob?.cancel()
-        recordStartJob = null
         voiceRecorder.cancelRecording()
         haptics.tap()
         _uiState.update {
@@ -1070,13 +1083,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         haptics.tap()
         val state = _uiState.value
         // Free Play & Freestyle Battle -> REVEAL ANSWER plays the original forward voice recording;
-        // Mixtape modes -> HOW IT SHOULD HAVE SOUNDED plays the AI reversed clip!
+        // Mixtape modes -> plays the AI reversed clip!
         val file = if (state.mode == GameMode.FREE_PLAY || state.isFreestyleBattle) {
             state.promptForwardFile
         } else {
             state.promptReverseFile
         }
         file?.let { audioPlayer.play(it, "should_sound", speed = 1.0f) }
+    }
+
+    fun togglePlayPromptForwardReplay() {
+        haptics.tap()
+        _uiState.value.promptForwardFile?.let { file ->
+            audioPlayer.play(file, "should_sound_fwd", speed = 1.0f)
+        }
     }
 
     fun togglePlayFlippedForTeam() {
@@ -1405,6 +1425,108 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /**
+     * Retroactively awards the point on a Missed round ("Count It! • House Rules")
+     * so mobile typos or strict phrasing never ruin a funny round at a party.
+     */
+    fun markHouseRuleWin() {
+        val stateBefore = _uiState.value
+        if (stateBefore.lastRoundWon || stateBefore.isPassTheBomb || stateBefore.mode == GameMode.FREE_PLAY) return
+        if (!stateBefore.hasKnownPhraseText || stateBefore.secretPhrase.isBlank()) return
+
+        soundEffects.playSuccessFanfare()
+        haptics.winCelebration()
+
+        _uiState.update { state ->
+            val nextStreak = state.streakCount + 1
+            val nextBest = maxOf(state.bestStreak, nextStreak)
+            val nextCoopScore = if (state.mode == GameMode.COOP || state.mode == GameMode.SOLO) {
+                state.coopScore + 1
+            } else state.coopScore
+
+            val updatedTeams = if (state.mode == GameMode.BATTLE_1V1 || state.mode == GameMode.BATTLE_TEAMS) {
+                state.teams.mapIndexed { idx, team ->
+                    if (idx == state.currentTeamIndex) team.copy(score = team.score + 1) else team
+                }
+            } else state.teams
+
+            var newSoloBestScore = state.soloBestScore
+            var newSoloBestStreak = state.soloBestStreak
+            var newSoloRecord = state.isNewSoloRecord
+            if (state.mode == GameMode.SOLO) {
+                if (nextCoopScore > state.soloBestScore) {
+                    newSoloBestScore = nextCoopScore
+                    newSoloRecord = true
+                    prefs.edit().putInt("solo_best_score", newSoloBestScore).apply()
+                }
+                if (nextBest > state.soloBestStreak) {
+                    newSoloBestStreak = nextBest
+                    prefs.edit().putInt("solo_best_streak", newSoloBestStreak).apply()
+                }
+            }
+
+            var newCoopBestScore = state.coopBestScore
+            var newCoopBestStreak = state.coopBestStreak
+            var newCoopRecord = state.isNewCoopRecord
+            if (state.mode == GameMode.COOP) {
+                if (nextCoopScore > state.coopBestScore) {
+                    newCoopBestScore = nextCoopScore
+                    newCoopRecord = true
+                    prefs.edit().putInt("coop_best_score", newCoopBestScore).apply()
+                }
+                if (nextBest > state.coopBestStreak) {
+                    newCoopBestStreak = nextBest
+                    prefs.edit().putInt("coop_best_streak", newCoopBestStreak).apply()
+                }
+            }
+
+            val updatedHistory = if (state.roundHistory.isNotEmpty()) {
+                val lastIdx = state.roundHistory.lastIndex
+                state.roundHistory.mapIndexed { idx, rec ->
+                    if (idx == lastIdx) rec.copy(won = true) else rec
+                }
+            } else state.roundHistory
+
+            val isSoloFinished = state.mode == GameMode.SOLO &&
+                state.soloTotalRounds != null &&
+                state.roundNumber >= state.soloTotalRounds
+
+            val isCoopFinished = state.mode == GameMode.COOP &&
+                state.coopTotalRounds != null &&
+                state.roundNumber >= state.coopTotalRounds
+
+            val battleWinner = if (
+                state.targetScore != null &&
+                (state.mode == GameMode.BATTLE_1V1 || state.mode == GameMode.BATTLE_TEAMS)
+            ) {
+                updatedTeams.firstOrNull { it.score >= state.targetScore }
+            } else null
+
+            val winner = when {
+                isSoloFinished -> Team(0, "Solo Run", Color(0xFFFFD166), nextCoopScore)
+                isCoopFinished -> Team(0, "Group Co-op", Color(0xFF00F5D4), nextCoopScore)
+                else -> battleWinner
+            }
+
+            state.copy(
+                teams = updatedTeams,
+                coopScore = nextCoopScore,
+                soloBestScore = newSoloBestScore,
+                soloBestStreak = newSoloBestStreak,
+                isNewSoloRecord = newSoloRecord,
+                coopBestScore = newCoopBestScore,
+                coopBestStreak = newCoopBestStreak,
+                isNewCoopRecord = newCoopRecord,
+                streakCount = nextStreak,
+                bestStreak = nextBest,
+                lastRoundWon = true,
+                timedOut = false,
+                winnerTeam = winner,
+                roundHistory = updatedHistory
+            )
+        }
+    }
+
     // --- Comedy Replay & Dedicated Pass-to-Next-Player/Team ---
 
     fun buildShareSlurIntent(): Intent? {
@@ -1629,23 +1751,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startKaraokeRecord(isLead: Boolean) {
-        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording || recordStartJob?.isActive == true) return
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
         audioPlayer.stop()
         _uiState.update { it.copy(recordError = null) }
         haptics.recordStart()
-        recordStartJob = viewModelScope.launch {
-            delay(75L)
-            if (!voiceRecorder.startRecording()) {
-                _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
-                return@launch
-            }
-            // Enforce crisp 20-second Karaoke cap!
-            maxRecCapJob?.cancel()
-            maxRecCapJob = viewModelScope.launch {
-                delay(20_000L)
-                if (_uiState.value.isRecording) {
-                    if (isLead) stopKaraokeLeadRecord() else stopKaraokeSingerRecord()
-                }
+        if (!voiceRecorder.startRecording()) {
+            _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
+            return
+        }
+        // Enforce crisp 20-second Karaoke cap!
+        maxRecCapJob?.cancel()
+        maxRecCapJob = viewModelScope.launch {
+            delay(20_000L)
+            if (_uiState.value.isRecording) {
+                if (isLead) stopKaraokeLeadRecord() else stopKaraokeSingerRecord()
             }
         }
     }
@@ -1653,14 +1772,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun stopKaraokeLeadRecord() {
         maxRecCapJob?.cancel()
         maxRecCapJob = null
-        val wasWaiting = recordStartJob?.isActive == true
-        recordStartJob?.cancel()
-        recordStartJob = null
         if (!_uiState.value.isRecording) {
-            if (wasWaiting) {
-                haptics.wrongBuzz()
-                _uiState.update { it.copy(recordError = "Hold while singing!") }
-            }
             return
         }
         _uiState.update { it.copy(isProcessingRecording = true) }
@@ -1727,14 +1839,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun stopKaraokeSingerRecord(customName: String = "") {
         maxRecCapJob?.cancel()
         maxRecCapJob = null
-        val wasWaiting = recordStartJob?.isActive == true
-        recordStartJob?.cancel()
-        recordStartJob = null
         if (!_uiState.value.isRecording) {
-            if (wasWaiting) {
-                haptics.wrongBuzz()
-                _uiState.update { it.copy(recordError = "Hold while singing!") }
-            }
             return
         }
         _uiState.update { it.copy(isProcessingRecording = true) }
@@ -1911,14 +2016,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun stopTapeRotOriginRecord() {
-        val wasWaiting = recordStartJob?.isActive == true
-        recordStartJob?.cancel()
-        recordStartJob = null
         if (!_uiState.value.isRecording) {
-            if (wasWaiting) {
-                haptics.wrongBuzz()
-                _uiState.update { it.copy(recordError = "Hold while speaking!") }
-            }
             return
         }
         _uiState.update { it.copy(isProcessingRecording = true) }
@@ -1979,14 +2077,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun stopTapeRotMimicRecord() {
-        val wasWaiting = recordStartJob?.isActive == true
-        recordStartJob?.cancel()
-        recordStartJob = null
         if (!_uiState.value.isRecording) {
-            if (wasWaiting) {
-                haptics.wrongBuzz()
-                _uiState.update { it.copy(recordError = "Hold while speaking!") }
-            }
             return
         }
         _uiState.update { it.copy(isProcessingRecording = true) }
@@ -2137,14 +2228,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun releaseBlitzRecordBackwards() {
-        val wasWaiting = recordStartJob?.isActive == true
-        recordStartJob?.cancel()
-        recordStartJob = null
         if (!_uiState.value.isRecording) {
-            if (wasWaiting) {
-                haptics.wrongBuzz()
-                _uiState.update { it.copy(recordError = "Hold while speaking!") }
-            }
             return
         }
         _uiState.update { it.copy(isProcessingRecording = true) }
@@ -2273,13 +2357,52 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun stopDemoExample() {
+        demoJob?.cancel()
+        demoJob = null
+        audioPlayer.stop()
+        _uiState.update { it.copy(demoStep = 0) }
+    }
+
+    fun playDemoExample() {
+        if (_uiState.value.demoStep != 0) {
+            stopDemoExample()
+            return
+        }
+        haptics.tap()
+        demoJob?.cancel()
+        demoJob = viewModelScope.launch {
+            _uiState.update { it.copy(demoStep = 1) }
+            val demoDir = File(audioDir, "demo")
+            val res = ttsManager.synthesizePhrase("Aston Villa", demoDir)
+            val synth = res.getOrNull()
+            if (synth == null) {
+                _uiState.update { it.copy(demoStep = 0) }
+                return@launch
+            }
+            val step1Done = kotlinx.coroutines.CompletableDeferred<Unit>()
+            audioPlayer.play(synth.forwardFile, "demo_fwd", speed = 1.0f) {
+                step1Done.complete(Unit)
+            }
+            step1Done.await()
+            delay(450L)
+            _uiState.update { it.copy(demoStep = 2) }
+            val step2Done = kotlinx.coroutines.CompletableDeferred<Unit>()
+            audioPlayer.play(synth.reverseFile, "demo_rev", speed = 1.0f) {
+                step2Done.complete(Unit)
+            }
+            step2Done.await()
+            _uiState.update { it.copy(demoStep = 0) }
+        }
+    }
+
     fun stopAllAudioAndTimers() {
         timerJob?.cancel()
         timerJob = null
         autoAdvanceJob?.cancel()
         autoAdvanceJob = null
-        recordStartJob?.cancel()
-        recordStartJob = null
+        demoJob?.cancel()
+        demoJob = null
         maxRecCapJob?.cancel()
         maxRecCapJob = null
         haptics.cancelAll()
@@ -2287,7 +2410,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (voiceRecorder.isRecording.value) {
             voiceRecorder.cancelRecording()
         }
-        _uiState.update { it.copy(timerRunning = false) }
+        _uiState.update { it.copy(timerRunning = false, demoStep = 0) }
     }
 
     private fun clearTurnAudioState() {

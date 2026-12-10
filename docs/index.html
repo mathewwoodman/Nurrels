@@ -921,18 +921,30 @@
       box-shadow: 0 0 24px rgba(0, 245, 212, 0.3);
     }
 
+    .ai-compare-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
     .original-bar {
       width: 100%;
       background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 20px;
-      padding: 14px 16px;
+      padding: 12px 12px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       cursor: pointer;
     }
     .original-bar.playing {
       background: rgba(155, 93, 229, 0.28);
+      border: 1.5px solid var(--purple);
+    }
+    .original-bar.fwd.playing {
+      background: rgba(255, 60, 172, 0.24);
+      border: 1.5px solid var(--magenta);
     }
     .reveal-answer-cta {
       width: 100%;
@@ -1154,7 +1166,7 @@
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
               <div class="mode-title">CO-OP</div>
-              <div class="mode-desc" style="color:var(--gold);">Work together. Beat the high score. Try not to laugh.</div>
+              <div class="mode-desc" style="color:var(--gold);">Up to 20 rounds. Work together to set a high score.</div>
             </div>
           </div>
 
@@ -1163,7 +1175,7 @@
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
               <div class="mode-title">BATTLE</div>
-              <div class="mode-desc" style="color:var(--cyan);">Solo, 1v1, Teams &amp; 60s Blitz</div>
+              <div class="mode-desc" style="color:var(--cyan);">Pick Solo, 1v1, Teams, or 60s Blitz.</div>
             </div>
           </div>
 
@@ -1172,7 +1184,7 @@
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
               <div class="mode-title">KARAOKE</div>
-              <div class="mode-desc" style="color:var(--magenta);">Sing it backwards. Build a cursed choir.</div>
+              <div class="mode-desc" style="color:var(--magenta);">Sing forwards, pass backwards, then mix the choir.</div>
             </div>
           </div>
 
@@ -1182,7 +1194,7 @@
               <div class="compact-tile-scrim"></div>
               <div style="position:relative;z-index:2;">
                 <div class="mode-title" style="font-size:20px;">TAPE ROT</div>
-                <div class="mode-desc" style="font-size:11px;color:var(--gold);">Backwards telephone</div>
+                <div class="mode-desc" style="font-size:11px;color:var(--gold);">Backwards telephone chain</div>
               </div>
             </div>
             <div class="compact-tile" style="border-color:rgba(155,93,229,0.65);" onclick="openFfaSetup()">
@@ -1190,7 +1202,7 @@
               <div class="compact-tile-scrim"></div>
               <div style="position:relative;z-index:2;">
                 <div class="mode-title" style="font-size:20px;">FREE PLAY</div>
-                <div class="mode-desc" style="font-size:11px;color:#C77DFF;">Pure gibberish</div>
+                <div class="mode-desc" style="font-size:11px;color:#C77DFF;">No timer, no points</div>
               </div>
             </div>
           </div>
@@ -1254,7 +1266,7 @@
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
             <div class="mode-title">SOLO</div>
-            <div class="mode-desc" style="color:var(--gold);">Just you, your dignity, and a high score.</div>
+            <div class="mode-desc" style="color:var(--gold);">Listen backwards, mimic it, and beat your best score.</div>
           </div>
         </div>
 
@@ -1263,7 +1275,7 @@
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
             <div class="mode-title">1V1</div>
-            <div class="mode-desc" style="color:var(--cyan);">Two players. One phone. Zero mercy.</div>
+            <div class="mode-desc" style="color:var(--cyan);">Head-to-head on one phone — take turns cracking phrases.</div>
           </div>
         </div>
 
@@ -1272,7 +1284,7 @@
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
             <div class="mode-title">TEAMS</div>
-            <div class="mode-desc" style="color:var(--magenta);">2–4 squads. Maximum chaos.</div>
+            <div class="mode-desc" style="color:var(--magenta);">2–4 teams race round-by-round to a target score.</div>
           </div>
         </div>
 
@@ -1281,7 +1293,7 @@
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
             <div class="mode-title">60S BLITZ</div>
-            <div class="mode-desc" style="color:#FF8C42;">Rapid-fire 1–2 word sprint against the clock.</div>
+            <div class="mode-desc" style="color:#FF8C42;">Rapid-fire 1–2 word sprint against one clock.</div>
           </div>
         </div>
       </div>
@@ -1643,6 +1655,7 @@
           <div id="replay-status" style="font-size:14px;font-weight:900;letter-spacing:1.6px;color:var(--lime);">CORRECT • +1</div>
           <div id="replay-answer" class="hero-answer-text">ASTON VILLA</div>
           <div id="replay-meta" style="display:flex;gap:14px;justify-content:center;margin-top:6px;flex-wrap:wrap;font-size:13px;font-weight:900;"></div>
+          <button id="replay-house-rule-btn" onclick="markHouseRuleWin()" style="display:none;margin:10px auto 0;padding:7px 14px;border-radius:14px;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.65);color:var(--lime);font-size:12.5px;font-weight:900;cursor:pointer;">🤷 Close enough? Count It! (+1)</button>
         </div>
 
         <!-- Two Identically-Sized Side-by-Side Audio Tiles -->
@@ -1672,12 +1685,21 @@
           <span id="reveal-answer-text">REVEAL ANSWER</span>
         </div>
 
-        <!-- 1-on-1 / Team Match: How It Should Have Sounded (AI Reversed Audio!) -->
-        <div id="original-bar" class="original-bar" onclick="togglePlayOriginal()">
-          <div id="original-icon" class="play-circle" style="background:var(--purple);color:#fff;width:44px;height:44px;">🔊</div>
-          <div style="flex:1;">
-            <div id="original-title" style="font-size:15px;font-weight:900;">HOW IT SHOULD HAVE SOUNDED</div>
-            <div id="original-sub" style="font-size:12px;color:var(--sub);">AI reverse</div>
+        <!-- 1-on-1 / Team Match: AI Backwards vs AI Forwards Reference Pair -->
+        <div id="original-pair" class="ai-compare-pair">
+          <div id="orig-rev-bar" class="original-bar" onclick="togglePlayOriginalRev()">
+            <div id="orig-rev-icon" class="play-circle" style="background:var(--purple);color:#fff;width:38px;height:38px;flex-shrink:0;">⏪</div>
+            <div style="min-width:0;">
+              <div style="font-size:12.5px;font-weight:900;white-space:nowrap;">AI BACKWARDS</div>
+              <div style="font-size:11px;color:var(--sub);white-space:nowrap;">Target sound</div>
+            </div>
+          </div>
+          <div id="orig-fwd-bar" class="original-bar fwd" onclick="togglePlayOriginalFwd()">
+            <div id="orig-fwd-icon" class="play-circle" style="background:var(--magenta);color:#fff;width:38px;height:38px;flex-shrink:0;">🔊</div>
+            <div style="min-width:0;">
+              <div style="font-size:12.5px;font-weight:900;white-space:nowrap;">AI FORWARDS</div>
+              <div id="orig-fwd-sub" style="font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Real phrase</div>
+            </div>
           </div>
         </div>
 
@@ -2081,11 +2103,15 @@
   <div id="rules-modal" class="modal-backdrop" onclick="if(event.target===this) openModal(false)">
     <div class="modal-card">
       <h3 class="slur-title" style="font-size:24px;">HOW TO PLAY</h3>
+      <button id="demo-example-btn" onclick="playDemoExample()" style="width:100%;padding:11px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(0,245,212,0.22),rgba(255,60,172,0.22));border:1.5px solid var(--cyan);color:#fff;font-size:12.5px;font-weight:900;text-align:center;cursor:pointer;margin:4px 0 8px;">
+        <div id="demo-example-title">🎧 HEAR A 5-SEC EXAMPLE ("ASTON VILLA")</div>
+        <div id="demo-example-sub" style="font-size:11px;font-weight:700;color:var(--sub);margin-top:2px;">Tap to hear forwards → backwards → guess</div>
+      </button>
       <p style="font-size:13px;color:var(--sub);line-height:1.5;">
-        <strong>Co-op:</strong> Hidden answers, up to 20 rounds. Copy the reverse tape and crack it together.<br><br>
-        <strong>Battle (Solo, 1v1, Teams &amp; 60s Blitz):</strong> Play Mixtape or Freestyle in Traditional or Pass the Bomb, or race the clock in 60s Blitz.<br><br>
-        <strong>Backwards Karaoke:</strong> Sing a lyric up to 20s, pass the reversed vocal around endless singers, then mix the whole cursed choir together!<br><br>
-        <strong>Tape Rot &amp; Free Play:</strong> Mutate a phrase down an endless backwards telephone chain in Tape Rot, or mess around freely in Free Play.
+        <strong>Co-op:</strong> Hidden answers, up to 20 rounds. Copy the reverse audio and crack it together.<br><br>
+        <strong>Battle (Solo, 1v1, Teams &amp; 60s Blitz):</strong> Play Mixtape (our word deck) or Freestyle (your voice) in Traditional or Pass the Bomb, or race the 60s Blitz clock.<br><br>
+        <strong>Backwards Karaoke:</strong> Sing a lyric forwards (max 20s), pass the reversed vocal around endless singers, then mix the whole choir together!<br><br>
+        <strong>Tape Rot &amp; Free Play:</strong> Mutate a phrase down a backwards telephone chain in Tape Rot, or test any spoken/typed phrase in Free Play.
       </p>
       <button class="btn btn-cyan" style="height:46px;" onclick="openModal(false)">GOT IT</button>
     </div>
@@ -2583,7 +2609,8 @@
       setIcon('guess-play-icon', SVG_PLAY);
       setIcon('tile-slur-icon', SVG_PLAY);
       setIcon('tile-flipped-icon', SVG_REFRESH);
-      setIcon('original-icon', SVG_VOLUME);
+      setIcon('orig-rev-icon', SVG_REWIND);
+      setIcon('orig-fwd-icon', SVG_VOLUME);
       setIcon('reveal-answer-icon', SVG_VOLUME);
 
       const revTxt = document.getElementById('reveal-answer-text');
@@ -2597,7 +2624,8 @@
       toggleCls('guess-audio-card', 'flipped');
       toggleCls('tile-slur', 'slur');
       toggleCls('tile-flipped', 'flipped');
-      toggleCls('original-bar', 'original');
+      toggleCls('orig-rev-bar', 'orig_rev');
+      toggleCls('orig-fwd-bar', 'orig_fwd');
       toggleCls('reveal-answer-btn', 'original');
     }
 
@@ -2814,6 +2842,15 @@
       const merged = new Float32Array(totalLen);
       let offset = 0;
       for (const c of micChunks) { merged.set(c, offset); offset += c.length; }
+
+      let peak = 0;
+      for (let i = 0; i < merged.length; i++) {
+        const a = Math.abs(merged[i]);
+        if (a > peak) peak = a;
+      }
+      if (peak < 0.015) {
+        return { error: "Didn't catch your voice — speak closer & hold!" };
+      }
 
       const cleaned = trimAndNormalize(merged, micSampleRate);
       const flipped = reverseFloatArray(cleaned);
@@ -3175,7 +3212,58 @@
       return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
+    let demoPlayRunId = 0;
+    function setDemoButtonUi(step) {
+      const title = document.getElementById('demo-example-title');
+      const sub = document.getElementById('demo-example-sub');
+      const btn = document.getElementById('demo-example-btn');
+      if (!title || !sub || !btn) return;
+      if (step === 1) {
+        title.textContent = '1/2 • REAL PHRASE: "ASTON VILLA"';
+        sub.textContent = 'Tap to stop • Listen forwards first...';
+        btn.style.borderColor = 'var(--gold)';
+      } else if (step === 2) {
+        title.textContent = '2/2 • COPY THIS WEIRD SOUND BACKWARDS!';
+        sub.textContent = 'Tap to stop • Copy what you hear & we flip it forwards!';
+        btn.style.borderColor = 'var(--magenta)';
+      } else {
+        title.textContent = '🎧 HEAR A 5-SEC EXAMPLE ("ASTON VILLA")';
+        sub.textContent = 'Tap to hear forwards → backwards → guess';
+        btn.style.borderColor = 'var(--cyan)';
+      }
+    }
+    function stopDemoExample() {
+      demoPlayRunId++;
+      stopPlayback();
+      setDemoButtonUi(0);
+    }
+    async function playDemoExample() {
+      ensureAudioCtx();
+      vibe(16);
+      if (activeTag === 'demo_fwd' || activeTag === 'demo_rev') {
+        stopDemoExample();
+        return;
+      }
+      const myRun = ++demoPlayRunId;
+      setDemoButtonUi(1);
+      const ok = await synthesizePhrase('Aston Villa');
+      if (!ok || myRun !== demoPlayRunId || !state.promptFwdBuf || !state.promptRevBuf) {
+        if (myRun === demoPlayRunId) setDemoButtonUi(0);
+        return;
+      }
+      playBuffer(state.promptFwdBuf, 'demo_fwd', 1.0, '', [], '#00F5D4');
+      const fwdDurMs = Math.round((state.promptFwdBuf.duration || 1.2) * 1000);
+      await new Promise((r) => setTimeout(r, fwdDurMs + 420));
+      if (myRun !== demoPlayRunId) return;
+      setDemoButtonUi(2);
+      playBuffer(state.promptRevBuf, 'demo_rev', 1.0, '', [], '#FF3CAC');
+      const revDurMs = Math.round((state.promptRevBuf.duration || 1.2) * 1000);
+      await new Promise((r) => setTimeout(r, revDurMs + 120));
+      if (myRun === demoPlayRunId) setDemoButtonUi(0);
+    }
+
     function openModal(open) {
+      if (!open) stopDemoExample();
       document.getElementById('rules-modal').classList.toggle('open', open);
     }
 
@@ -3267,17 +3355,35 @@
     // --- Battle Hub, Solo, Phrase Source, Scoring & Lineup ---
     function ensureBattleRosters() {
       if (!state.battleRoster1v1) {
-        state.battleRoster1v1 = [
-          { name: 'Player 1', color: TEAM_COLORS[0], score: 0 },
-          { name: 'Player 2', color: TEAM_COLORS[1], score: 0 }
-        ];
+        let saved1v1 = null;
+        try { saved1v1 = JSON.parse(localStorage.getItem('slur_roster_1v1') || 'null'); } catch (_) {}
+        state.battleRoster1v1 = (Array.isArray(saved1v1) && saved1v1.length === 2)
+          ? saved1v1.map((n, i) => ({ name: String(n || `Player ${i + 1}`), color: TEAM_COLORS[i], score: 0 }))
+          : [
+              { name: 'Player 1', color: TEAM_COLORS[0], score: 0 },
+              { name: 'Player 2', color: TEAM_COLORS[1], score: 0 }
+            ];
       }
       if (!state.battleRosterTeams) {
-        state.battleRosterTeams = [
-          { name: 'Team Neon', color: TEAM_COLORS[0], score: 0 },
-          { name: 'Team Chaos', color: TEAM_COLORS[1], score: 0 }
-        ];
+        let savedTeams = null;
+        try { savedTeams = JSON.parse(localStorage.getItem('slur_roster_teams') || 'null'); } catch (_) {}
+        state.battleRosterTeams = (Array.isArray(savedTeams) && savedTeams.length >= 2 && savedTeams.length <= 4)
+          ? savedTeams.map((n, i) => ({ name: String(n || `Team ${i + 1}`), color: TEAM_COLORS[i % 4], score: 0 }))
+          : [
+              { name: 'Team Neon', color: TEAM_COLORS[0], score: 0 },
+              { name: 'Team Chaos', color: TEAM_COLORS[1], score: 0 }
+            ];
       }
+    }
+    function saveBattleRosters() {
+      try {
+        if (state.battleRoster1v1) {
+          localStorage.setItem('slur_roster_1v1', JSON.stringify(state.battleRoster1v1.map((p) => p.name)));
+        }
+        if (state.battleRosterTeams) {
+          localStorage.setItem('slur_roster_teams', JSON.stringify(state.battleRosterTeams.map((t) => t.name)));
+        }
+      } catch (_) {}
     }
     function openBattleHub() {
       ensureAudioCtx();
@@ -3401,7 +3507,7 @@
       document.getElementById('battle-players-list').innerHTML = roster.map((p, i) => `
         <div class="input-row" style="border-color:${p.color}88;">
           <div class="dot" style="background:${p.color};"></div>
-          <input type="text" value="${escapeHtml(p.name)}" oninput="(state.battleOneOnOne?state.battleRoster1v1:state.battleRosterTeams)[${i}].name=this.value" placeholder="${state.battleOneOnOne ? `Player ${i + 1}` : `Team ${i + 1}`}" />
+          <input type="text" value="${escapeHtml(p.name)}" oninput="(state.battleOneOnOne?state.battleRoster1v1:state.battleRosterTeams)[${i}].name=this.value;saveBattleRosters()" placeholder="${state.battleOneOnOne ? `Player ${i + 1}` : `Team ${i + 1}`}" />
           ${(!state.battleOneOnOne && roster.length > 2) ? `<button class="icon-btn" style="width:32px;height:32px;font-size:14px;" onclick="removeBattleParticipant(${i})">✕</button>` : ''}
         </div>
       `).join('');
@@ -3412,17 +3518,20 @@
       const names = ['Team Neon', 'Team Chaos', 'Team Turbo', 'Team Slur'];
       const len = state.battleRosterTeams.length;
       state.battleRosterTeams.push({ name: names[len] || `Team ${len + 1}`, color: TEAM_COLORS[len % 4], score: 0 });
+      saveBattleRosters();
       renderBattleSetup();
     }
     function removeBattleParticipant(idx) {
       vibe(16);
       if (state.battleOneOnOne || state.battleRosterTeams.length <= 2) return;
       state.battleRosterTeams.splice(idx, 1);
+      saveBattleRosters();
       renderBattleSetup();
     }
     function startBattleMatch() {
       ensureAudioCtx();
       ensureBattleRosters();
+      saveBattleRosters();
       const roster = state.battleOneOnOne ? state.battleRoster1v1 : state.battleRosterTeams;
       state.mode = state.battleOneOnOne ? 'battle_1v1' : 'battle_teams';
       if (state.battleOneOnOne && state.phraseSource === 'freestyle') {
@@ -3512,11 +3621,10 @@
         const status = document.getElementById('bomb-rec-status');
         status.style.color = 'var(--coral)';
         status.textContent = '● 0.0s — RELEASE';
-        vibe(42);
+        vibe(10);
         startReverseRecordSpool('bomb');
 
         try {
-          await new Promise((r) => setTimeout(r, 75));
           if (!holding) return;
           await startMicCapture('bomb-live-wave');
           if (!holding) { cancelMicCapture(); return; }
@@ -3749,11 +3857,10 @@
         const status = document.getElementById('ffa-rec-status');
         status.style.color = 'var(--coral)';
         status.textContent = '● 0.0s — RELEASE';
-        vibe(42);
+        vibe(10);
         startReverseRecordSpool('ffa');
 
         try {
-          await new Promise((r) => setTimeout(r, 75));
           if (!holding) return;
           await startMicCapture('ffa-live-wave');
           if (!holding) { cancelMicCapture(); return; }
@@ -4265,11 +4372,10 @@
         label.style.color = 'var(--coral)';
         label.textContent = '● 0.0s — RELEASE';
         // Single strong haptic BEFORE opening mic + reverse-spinning cassette visual!
-        vibe(42);
+        vibe(10);
         startReverseRecordSpool('prompt');
 
         try {
-          await new Promise((r) => setTimeout(r, 75));
           if (!holding) return;
           await startMicCapture('hold-live-wave');
           if (!holding) { cancelMicCapture(); return; }
@@ -4371,6 +4477,10 @@
       document.getElementById('guess-play-title').textContent = 'PLAY AUDIO';
       document.getElementById('guess-input').value = '';
       document.getElementById('guess-feedback').textContent = '';
+      const guessCue = document.getElementById('guess-cue');
+      if (guessCue) {
+        guessCue.textContent = '🔄 Flipped forwards — tap Play Audio to start 0:30!';
+      }
 
       document.getElementById('guess-type-card').style.display = hasKnown ? 'flex' : 'none';
       const judgeHint = document.getElementById('ffa-judge-hint');
@@ -4395,6 +4505,12 @@
       state.timerRunning = true;
       state.timerStartMs = Date.now();
       state.timerLeft = 30;
+      const guessCue = document.getElementById('guess-cue');
+      if (guessCue) {
+        guessCue.textContent = isPassTheBomb()
+          ? '💣 Crack the original phrase to defuse the bomb!'
+          : '🔄 Flipped forwards — type your guess below!';
+      }
       updateGuessTimerVisuals();
       startGuessSpoolSpin(false);
 
@@ -4658,6 +4774,12 @@
       if (state.streak >= 2) meta += `<span style="color:var(--gold);">🔥 ${state.streak} STREAK</span>`;
       document.getElementById('replay-meta').innerHTML = meta;
 
+      const hrBtn = document.getElementById('replay-house-rule-btn');
+      if (hrBtn) {
+        const showHr = !state.lastWon && !isPassTheBomb() && state.mode !== 'ffa' && state.hasKnownPhrase && state.phrase;
+        hrBtn.style.display = showHr ? 'inline-block' : 'none';
+      }
+
       document.getElementById('tile-slur-title').textContent = 'THE SLUR';
       document.getElementById('tile-slur-sub').textContent = 'Your recording';
       document.getElementById('tile-flipped-title').textContent = 'FLIPPED';
@@ -4666,8 +4788,12 @@
       const isFreePlay = state.mode === 'ffa';
       const usesForwardReveal = isFreePlay || isFreestyleBattle();
       document.getElementById('reveal-answer-btn').style.display = (usesForwardReveal && state.promptFwdBuf) ? 'flex' : 'none';
-      document.getElementById('original-bar').style.display = (!usesForwardReveal && state.promptRevBuf) ? 'flex' : 'none';
-      document.getElementById('original-sub').textContent = state.voiceLabel ? `AI reverse • ${state.voiceLabel}` : 'AI reverse';
+      const origPair = document.getElementById('original-pair');
+      if (origPair) {
+        origPair.style.display = (!usesForwardReveal && (state.promptRevBuf || state.promptFwdBuf)) ? 'grid' : 'none';
+      }
+      const fwdSub = document.getElementById('orig-fwd-sub');
+      if (fwdSub) fwdSub.textContent = state.voiceLabel || 'Real phrase';
 
       renderWave('tile-slur-wave', state.rawBars, 0, '#FFD166', false);
       renderWave('tile-flipped-wave', state.flippedBars, 0, '#00F5D4', false);
@@ -4689,6 +4815,55 @@
       if (state.lastWon) launchConfetti();
     }
 
+    function markHouseRuleWin() {
+      if (state.lastWon || isPassTheBomb() || state.mode === 'ffa' || !state.hasKnownPhrase || !state.phrase) return;
+      state.lastWon = true;
+      state.timedOut = false;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      if (state.mode === 'coop' || state.mode === 'solo') state.coopScore += 1;
+      else if (state.mode === 'battle_1v1' || state.mode === 'battle_teams') state.teams[state.currentTeamIdx].score += 1;
+
+      if (state.mode === 'solo') {
+        if (state.coopScore > state.soloBestScore) {
+          state.soloBestScore = state.coopScore;
+          state.isNewSoloBest = true;
+          try { localStorage.setItem(SOLO_BEST_SCORE_KEY, String(state.soloBestScore)); } catch (_) {}
+        }
+        if (state.bestStreak > state.soloBestStreak) {
+          state.soloBestStreak = state.bestStreak;
+          try { localStorage.setItem(SOLO_BEST_STREAK_KEY, String(state.soloBestStreak)); } catch (_) {}
+        }
+      } else if (state.mode === 'coop') {
+        if (state.coopScore > state.coopBestScore) {
+          state.coopBestScore = state.coopScore;
+          state.isNewCoopBest = true;
+          try { localStorage.setItem(COOP_BEST_SCORE_KEY, String(state.coopBestScore)); } catch (_) {}
+        }
+        if (state.bestStreak > state.coopBestStreak) {
+          state.coopBestStreak = state.bestStreak;
+          try { localStorage.setItem(COOP_BEST_STREAK_KEY, String(state.coopBestStreak)); } catch (_) {}
+        }
+      }
+
+      if (state.roundHistory.length > 0) {
+        state.roundHistory[state.roundHistory.length - 1].won = true;
+      }
+
+      if (state.mode === 'solo' && state.soloRounds && state.round >= state.soloRounds) {
+        state.winner = { name: 'Solo Run', score: state.coopScore };
+      } else if (state.mode === 'coop' && state.coopRounds && state.round >= state.coopRounds) {
+        state.winner = { name: 'Co-op Squad', score: state.coopScore };
+      } else if (state.targetScore && (state.mode === 'battle_1v1' || state.mode === 'battle_teams')) {
+        state.winner = state.teams.find((t) => t.score >= state.targetScore) || null;
+      }
+
+      SFX.win();
+      vibe([28, 45, 38, 45, 70]);
+      renderTopbar('topbar-replay');
+      openReplayScreen();
+    }
+
     function togglePlayRawSlur() {
       ensureAudioCtx();
       vibe(16);
@@ -4701,6 +4876,18 @@
       const targetBuf = usesFwd ? state.promptFwdBuf : state.promptRevBuf;
       if (!targetBuf) return;
       playBuffer(targetBuf, 'original', 1.0, '', [], usesFwd ? '#FFD166' : '#9B5DE5');
+    }
+    function togglePlayOriginalRev() {
+      ensureAudioCtx();
+      vibe(16);
+      if (!state.promptRevBuf) return;
+      playBuffer(state.promptRevBuf, 'orig_rev', 1.0, '', [], '#9B5DE5');
+    }
+    function togglePlayOriginalFwd() {
+      ensureAudioCtx();
+      vibe(16);
+      if (!state.promptFwdBuf) return;
+      playBuffer(state.promptFwdBuf, 'orig_fwd', 1.0, '', [], '#FF3CAC');
     }
 
     async function shareRawSlur() {
@@ -4982,11 +5169,10 @@
           statusEl().style.color = 'var(--coral)';
           statusEl().textContent = cfg.maxSec ? `● 0.0s / ${cfg.maxSec}.0s — RELEASE` : '● 0.0s — RELEASE';
         }
-        vibe(42);
+        vibe(10);
         startReverseRecordSpool(cfg.spoolPrefix);
 
         try {
-          await new Promise((r) => setTimeout(r, 75));
           if (!holding) return;
           await startMicCapture(cfg.liveWaveId || '');
           if (!holding) { cancelMicCapture(); return; }

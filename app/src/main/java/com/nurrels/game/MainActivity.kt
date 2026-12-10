@@ -128,6 +128,9 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
             GameScreen.SPLASH -> SplashScreen()
 
             GameScreen.HOME -> HomeScreen(
+                demoStep = state.demoStep,
+                onPlayDemo = { viewModel.playDemoExample() },
+                onStopDemo = { viewModel.stopDemoExample() },
                 onPlayCoop = { viewModel.openCoopSetup() },
                 onPlayBattle = { viewModel.openBattleHub() },
                 onPlayKaraoke = { viewModel.openKaraokeSource() },

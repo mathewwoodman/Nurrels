@@ -499,6 +499,17 @@ class VoiceRecorder {
                 val bb = ByteBuffer.wrap(rawBytes).order(ByteOrder.LITTLE_ENDIAN)
                 val rawSamples = ShortArray(sampleCount) { bb.getShort() }
 
+                var rawPeak = 0
+                for (s in rawSamples) {
+                    val a = kotlin.math.abs(s.toInt())
+                    if (a > rawPeak) rawPeak = a
+                }
+                if (rawPeak < 280) {
+                    return@withContext Result.failure(
+                        IllegalStateException("Didn't catch your voice — speak closer & hold!")
+                    )
+                }
+
                 val trimmed = WavProcessor.trimSilence(rawSamples, sampleRate, channels = 1)
                 val normalized = WavProcessor.normalizePeak(trimmed)
                 val reversed = WavProcessor.reverseSamples(normalized, channels = 1)

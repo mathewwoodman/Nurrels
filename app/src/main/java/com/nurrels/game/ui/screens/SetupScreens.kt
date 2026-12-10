@@ -109,6 +109,9 @@ fun SplashScreen() {
 
 @Composable
 fun HomeScreen(
+    demoStep: Int = 0,
+    onPlayDemo: () -> Unit = {},
+    onStopDemo: () -> Unit = {},
     onPlayCoop: () -> Unit,
     onPlayBattle: () -> Unit,
     onPlayKaraoke: () -> Unit,
@@ -181,7 +184,7 @@ fun HomeScreen(
                 ) {
                     VisualModeBanner(
                         title = "CO-OP",
-                        subtitle = "Work together. Beat the high score. Try not to laugh.",
+                        subtitle = "Up to 20 rounds. Work together to set a high score.",
                         artworkRes = R.drawable.mode_1v1,
                         accentColor = NurrelsColors.Gold,
                         bannerHeight = 92.dp,
@@ -190,7 +193,7 @@ fun HomeScreen(
 
                     VisualModeBanner(
                         title = "BATTLE",
-                        subtitle = "Solo, 1v1, Teams & 60s Blitz",
+                        subtitle = "Pick Solo, 1v1, Teams, or 60s Blitz.",
                         artworkRes = R.drawable.mode_teams,
                         accentColor = NurrelsColors.Cyan,
                         bannerHeight = 92.dp,
@@ -199,7 +202,7 @@ fun HomeScreen(
 
                     VisualModeBanner(
                         title = "KARAOKE",
-                        subtitle = "Sing it backwards. Build a cursed choir.",
+                        subtitle = "Sing forwards, pass backwards, then mix the choir.",
                         artworkRes = R.drawable.mode_karaoke,
                         accentColor = NurrelsColors.Magenta,
                         bannerHeight = 92.dp,
@@ -212,7 +215,7 @@ fun HomeScreen(
                     ) {
                         CompactVisualModeTile(
                             title = "TAPE ROT",
-                            subtitle = "Backwards telephone",
+                            subtitle = "Backwards telephone chain",
                             artworkRes = R.drawable.mode_taperot,
                             accentColor = NurrelsColors.Gold,
                             modifier = Modifier.weight(1f),
@@ -220,7 +223,7 @@ fun HomeScreen(
                         )
                         CompactVisualModeTile(
                             title = "FREE PLAY",
-                            subtitle = "Pure gibberish",
+                            subtitle = "No timer, no points",
                             artworkRes = R.drawable.mode_freeplay,
                             accentColor = NurrelsColors.Purple,
                             modifier = Modifier.weight(1f),
@@ -254,7 +257,10 @@ fun HomeScreen(
 
     if (showRules) {
         AlertDialog(
-            onDismissRequest = { showRules = false },
+            onDismissRequest = {
+                onStopDemo()
+                showRules = false
+            },
             containerColor = NurrelsColors.Surface,
             titleContentColor = Color.White,
             textContentColor = NurrelsColors.TextSecondary,
@@ -269,14 +275,58 @@ fun HomeScreen(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                Brush.horizontalGradient(
+                                    if (demoStep > 0) listOf(NurrelsColors.Magenta.copy(alpha = 0.35f), NurrelsColors.Cyan.copy(alpha = 0.35f))
+                                    else listOf(NurrelsColors.Cyan.copy(alpha = 0.22f), NurrelsColors.Magenta.copy(alpha = 0.22f))
+                                )
+                            )
+                            .border(1.5.dp, if (demoStep > 0) NurrelsColors.Gold else NurrelsColors.Cyan, RoundedCornerShape(14.dp))
+                            .clickable { onPlayDemo() }
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = when (demoStep) {
+                                    1 -> "1/2 • REAL PHRASE: \"ASTON VILLA\""
+                                    2 -> "2/2 • COPY THIS WEIRD SOUND BACKWARDS!"
+                                    else -> "🎧 HEAR A 5-SEC EXAMPLE (\"ASTON VILLA\")"
+                                },
+                                color = if (demoStep > 0) NurrelsColors.Gold else Color.White,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Black,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                text = if (demoStep == 0) {
+                                    "Tap to hear forwards → backwards → guess"
+                                } else {
+                                    "Tap to stop • Copy what you hear & we flip it forwards!"
+                                },
+                                color = NurrelsColors.TextSecondary,
+                                fontSize = 11.5.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+
                     RuleStep("1", "Co-op", "Play up to 20 rounds as a group. Every phrase is hidden — copy the reverse audio and crack it together.")
-                    RuleStep("2", "Battle (Solo, 1v1, Teams & 60s Blitz)", "Play Mixtape or Freestyle in Traditional or Pass the Bomb, or race the clock in 60s Blitz.")
-                    RuleStep("3", "Backwards Karaoke", "Sing a lyric up to 20s, pass the reversed vocal around endless singers, then mix the whole cursed choir together!")
-                    RuleStep("4", "Tape Rot & Free Play", "Mutate a phrase down an endless backwards telephone chain in Tape Rot, or mess around freely in Free Play.")
+                    RuleStep("2", "Battle (Solo, 1v1, Teams & 60s Blitz)", "Play Mixtape (our word deck) or Freestyle (your own voice) in Traditional or Pass the Bomb, or race the 60s Blitz clock.")
+                    RuleStep("3", "Backwards Karaoke", "Sing a lyric forwards (max 20s), pass the reversed vocal around endless singers, then mix the whole choir together!")
+                    RuleStep("4", "Tape Rot & Free Play", "Mutate a phrase down a backwards telephone chain in Tape Rot, or test any spoken/typed phrase in Free Play.")
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
+                    onStopDemo()
                     onHapticTap()
                     showRules = false
                 }) {
@@ -509,7 +559,7 @@ fun BattleHubScreen(
             ) {
                 VisualModeBanner(
                     title = "SOLO",
-                    subtitle = "Just you, your dignity, and a high score.",
+                    subtitle = "Listen backwards, mimic it, and beat your best score.",
                     artworkRes = R.drawable.mode_solo,
                     accentColor = NurrelsColors.Gold,
                     bannerHeight = 112.dp,
@@ -518,7 +568,7 @@ fun BattleHubScreen(
 
                 VisualModeBanner(
                     title = "1V1",
-                    subtitle = "Two players. One phone. Zero mercy.",
+                    subtitle = "Head-to-head on one phone — take turns cracking phrases.",
                     artworkRes = R.drawable.mode_1v1,
                     accentColor = NurrelsColors.Cyan,
                     bannerHeight = 112.dp,
@@ -527,7 +577,7 @@ fun BattleHubScreen(
 
                 VisualModeBanner(
                     title = "TEAMS",
-                    subtitle = "2–4 squads. Maximum chaos.",
+                    subtitle = "2–4 teams race round-by-round to a target score.",
                     artworkRes = R.drawable.mode_teams,
                     accentColor = NurrelsColors.Magenta,
                     bannerHeight = 112.dp,
@@ -536,7 +586,7 @@ fun BattleHubScreen(
 
                 VisualModeBanner(
                     title = "60s BLITZ",
-                    subtitle = "Rapid-fire 1–2 word sprint against the clock.",
+                    subtitle = "Rapid-fire 1–2 word sprint against one clock.",
                     artworkRes = R.drawable.mode_blitz,
                     accentColor = Color(0xFFFF6B35),
                     bannerHeight = 112.dp,

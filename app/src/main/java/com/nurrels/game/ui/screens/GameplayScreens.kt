@@ -980,10 +980,15 @@ fun TeamGuessScreen(
                 Spacer(Modifier.height(12.dp))
 
                 Text(
-                    text = if (state.isPassTheBomb) {
-                        "🔄 Your mimic flipped forwards — crack the original phrase!"
-                    } else {
-                        "🔄 Reversed back forwards — listen & guess the real phrase!"
+                    text = when {
+                        state.isPassTheBomb && !state.timerRunning ->
+                            "🔄 Flipped forwards — tap Play Audio to start 0:30!"
+                        state.isPassTheBomb ->
+                            "💣 Crack the original phrase to defuse the bomb!"
+                        !state.timerRunning ->
+                            "🔄 Flipped forwards — tap Play Audio to start 0:30!"
+                        else ->
+                            "🔄 Flipped forwards — type your guess below!"
                     },
                     color = Color.White.copy(alpha = 0.85f),
                     fontSize = 12.5.sp,
@@ -1286,6 +1291,7 @@ fun ComedyReplayScreen(
     val isPlayingRaw = state.playingTag == "comedy_raw"
     val isPlayingFlipped = state.playingTag == "team_flipped"
     val isPlayingShouldSound = state.playingTag == "should_sound"
+    val isPlayingShouldSoundFwd = state.playingTag == "should_sound_fwd"
     val isFreePlay = state.mode == GameMode.FREE_PLAY
     val usesForwardReveal = isFreePlay || state.isFreestyleBattle
     val activeTotal = state.activeTotalRounds
@@ -1412,6 +1418,26 @@ fun ComedyReplayScreen(
                                 }
                             }
                         }
+
+                        if (!state.lastRoundWon && !state.isPassTheBomb && state.mode != GameMode.FREE_PLAY &&
+                            state.hasKnownPhraseText && state.secretPhrase.isNotBlank()
+                        ) {
+                            Spacer(Modifier.height(10.dp))
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = NurrelsColors.Lime.copy(alpha = 0.14f),
+                                border = BorderStroke(1.dp, NurrelsColors.Lime.copy(alpha = 0.65f)),
+                                modifier = Modifier.clickable { viewModel.markHouseRuleWin() }
+                            ) {
+                                Text(
+                                    text = "🤷 Close enough? Count It! (+1)",
+                                    color = NurrelsColors.Lime,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Black,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -1491,47 +1517,111 @@ fun ComedyReplayScreen(
                             )
                         }
                     }
-                } else if (!usesForwardReveal && state.promptReverseFile != null) {
+                } else if (!usesForwardReveal && (state.promptReverseFile != null || state.promptForwardFile != null)) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                if (isPlayingShouldSound) NurrelsColors.Purple.copy(alpha = 0.28f)
-                                else Color.White.copy(alpha = 0.06f)
-                            )
-                            .clickable { viewModel.togglePlayHowItShouldHaveSounded() }
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
+                        Row(
                             modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(NurrelsColors.Purple),
-                            contentAlignment = Alignment.Center
+                                .weight(1f)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(
+                                    if (isPlayingShouldSound) NurrelsColors.Purple.copy(alpha = 0.28f)
+                                    else Color.White.copy(alpha = 0.06f)
+                                )
+                                .border(
+                                    width = if (isPlayingShouldSound) 1.5.dp else 1.dp,
+                                    color = if (isPlayingShouldSound) NurrelsColors.Purple else Color.White.copy(alpha = 0.08f),
+                                    shape = RoundedCornerShape(20.dp)
+                                )
+                                .clickable(enabled = state.promptReverseFile != null) {
+                                    viewModel.togglePlayHowItShouldHaveSounded()
+                                }
+                                .padding(horizontal = 12.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.RecordVoiceOver,
-                                contentDescription = "How it should have sounded",
-                                tint = Color.White,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(NurrelsColors.Purple),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.FastRewind,
+                                    contentDescription = "AI Backwards",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "AI BACKWARDS",
+                                    color = Color.White,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = "Target sound",
+                                    color = NurrelsColors.TextSecondary,
+                                    fontSize = 11.sp,
+                                    maxLines = 1
+                                )
+                            }
                         }
-                        Spacer(Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "HOW IT SHOULD HAVE SOUNDED",
-                                color = Color.White,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 0.4.sp
-                            )
-                            Text(
-                                text = if (state.activeVoiceLabel.isNotBlank()) "AI reverse • ${state.activeVoiceLabel}" else "AI reverse",
-                                color = NurrelsColors.TextSecondary,
-                                fontSize = 12.sp
-                            )
+
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(
+                                    if (isPlayingShouldSoundFwd) NurrelsColors.Magenta.copy(alpha = 0.26f)
+                                    else Color.White.copy(alpha = 0.06f)
+                                )
+                                .border(
+                                    width = if (isPlayingShouldSoundFwd) 1.5.dp else 1.dp,
+                                    color = if (isPlayingShouldSoundFwd) NurrelsColors.Magenta else Color.White.copy(alpha = 0.08f),
+                                    shape = RoundedCornerShape(20.dp)
+                                )
+                                .clickable(enabled = state.promptForwardFile != null) {
+                                    viewModel.togglePlayPromptForwardReplay()
+                                }
+                                .padding(horizontal = 12.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(NurrelsColors.Magenta),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                    contentDescription = "AI Forwards",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "AI FORWARDS",
+                                    color = Color.White,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = state.activeVoiceLabel.ifBlank { "Real phrase" },
+                                    color = NurrelsColors.TextSecondary,
+                                    fontSize = 11.sp,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }

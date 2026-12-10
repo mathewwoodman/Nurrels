@@ -57,9 +57,9 @@ class HapticEngine(context: Context) {
         oneShot(22L, 170)
     }
 
-    /** Strong single confirmation pulse fired right BEFORE mic opens so zero hum leaks into audio. */
+    /** Instant micro-click on record press so mic captures sample 0 with zero delay or rumble bleed. */
     fun recordStart() {
-        oneShot(42L, 255)
+        oneShot(12L, 130)
     }
 
     /** Crisp release confirmation fired right AFTER mic closes. */
