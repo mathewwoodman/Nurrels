@@ -496,36 +496,61 @@ class AudioPlayer {
     fun play(file: File, tag: String, speed: Float = 1.0f, onComplete: (() -> Unit)? = null) {
         stop()
         if (!file.exists()) return
+        val clampedSpeed = speed.coerceIn(0.5f, 1.5f)
         try {
-            val mp = MediaPlayer().apply {
-                setDataSource(file.absolutePath)
-                prepare()
-                if (speed != 1.0f) {
-                    try {
-                        playbackParams = PlaybackParams().setSpeed(speed.coerceIn(0.5f, 1.5f))
-                    } catch (_: Throwable) {
-                    }
+            val mp = MediaPlayer()
+            mp.setDataSource(file.absolutePath)
+            mp.prepare()
+            if (clampedSpeed != 1.0f) {
+                try {
+                    mp.playbackParams = PlaybackParams().setSpeed(clampedSpeed)
+                } catch (_: Throwable) {
                 }
-                setOnCompletionListener {
+            }
+            val totalMs = mp.duration.coerceAtLeast(1)
+            val expectedDurationMs = (totalMs.toFloat() / clampedSpeed).toLong().coerceAtLeast(150L)
+
+            mp.setOnCompletionListener {
+                if (mediaPlayer === mp) {
                     stop()
                     onComplete?.invoke()
                 }
-                start()
             }
+            mp.setOnErrorListener { _, _, _ ->
+                if (mediaPlayer === mp) {
+                    stop()
+                }
+                true
+            }
+
             mediaPlayer = mp
             _playingTag.value = tag
             _progress.value = 0f
+            mp.start()
 
+            val startedAtMs = System.currentTimeMillis()
             progressJob = scope.launch {
-                val total = mp.duration.coerceAtLeast(1)
-                while (isActive && mediaPlayer != null) {
-                    val pos = try {
-                        mp.currentPosition
+                while (isActive && mediaPlayer === mp) {
+                    val elapsedMs = System.currentTimeMillis() - startedAtMs
+                    val (pos, stillPlaying) = try {
+                        mp.currentPosition to mp.isPlaying
                     } catch (_: Throwable) {
                         break
                     }
-                    _progress.value = (pos.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-                    delay(28)
+                    _progress.value = (pos.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f)
+
+                    // Guard against Android MediaPlayer failing to fire OnCompletionListener on short WAV clips
+                    val finishedNaturally = (!stillPlaying && elapsedMs > 120L) ||
+                        (pos >= totalMs - 15 && elapsedMs > 140L) ||
+                        (elapsedMs >= expectedDurationMs + 220L)
+                    if (finishedNaturally) {
+                        if (mediaPlayer === mp) {
+                            stop()
+                            onComplete?.invoke()
+                        }
+                        break
+                    }
+                    delay(25)
                 }
             }
         } catch (_: Throwable) {
@@ -536,15 +561,23 @@ class AudioPlayer {
     fun stop() {
         progressJob?.cancel()
         progressJob = null
-        try {
-            mediaPlayer?.stop()
-        } catch (_: Throwable) {
-        }
-        try {
-            mediaPlayer?.release()
-        } catch (_: Throwable) {
-        }
+        val mp = mediaPlayer
         mediaPlayer = null
+        if (mp != null) {
+            try {
+                mp.setOnCompletionListener(null)
+                mp.setOnErrorListener(null)
+            } catch (_: Throwable) {
+            }
+            try {
+                if (mp.isPlaying) mp.stop()
+            } catch (_: Throwable) {
+            }
+            try {
+                mp.release()
+            } catch (_: Throwable) {
+            }
+        }
         _playingTag.value = null
         _progress.value = 0f
     }

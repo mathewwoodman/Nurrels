@@ -68,10 +68,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nurrels.game.R
-import com.nurrels.game.ui.components.FastSpinningCassetteBackdrop
+import com.nurrels.game.ui.components.HoldToRecordButton
 import com.nurrels.game.ui.components.LiveMicWaveform
 import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
+import com.nurrels.game.ui.components.RecordingPulseAura
 import com.nurrels.game.ui.theme.NurrelsColors
 import com.nurrels.game.viewmodel.GameUiState
 import com.nurrels.game.viewmodel.GameViewModel
@@ -649,12 +650,7 @@ fun FreeForAllSetupScreen(
         accentColor = if (state.isRecording) Color(0xFFFF1E4D) else NurrelsColors.Magenta,
         secondaryAccent = NurrelsColors.Purple
     ) {
-        if (state.isRecording) {
-            FastSpinningCassetteBackdrop(
-                isActive = true,
-                reverse = true
-            )
-        }
+        RecordingPulseAura(isActive = state.isRecording)
 
         Column(
             modifier = Modifier
@@ -711,7 +707,7 @@ fun FreeForAllSetupScreen(
             Spacer(Modifier.height(22.dp))
 
             if (state.ffaUseVoiceInput) {
-                // Open, un-boxed canvas with the exact same giant Hold-to-Record mic + continuous buzz!
+                // Open, un-boxed canvas with the Hold-to-Record button dead-center inside the cassette reel!
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -745,62 +741,20 @@ fun FreeForAllSetupScreen(
                             color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.Magenta.copy(alpha = 0.4f),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(64.dp)
+                                .height(54.dp)
                         )
 
-                        Spacer(Modifier.height(26.dp))
-
-                        Box(
-                            modifier = Modifier
-                                .size(134.dp)
-                                .shadow(
-                                    elevation = if (state.isRecording) 34.dp else 16.dp,
-                                    shape = CircleShape,
-                                    ambientColor = NurrelsColors.Magenta,
-                                    spotColor = NurrelsColors.Magenta
-                                )
-                                .clip(CircleShape)
-                                .background(
-                                    Brush.radialGradient(
-                                        if (state.isRecording) listOf(Color(0xFFFF1E4D), Color(0xFFB50026))
-                                        else listOf(NurrelsColors.Coral, NurrelsColors.Magenta)
-                                    )
-                                )
-                                .border(
-                                    width = if (state.isRecording) 5.dp else 3.dp,
-                                    color = Color.White.copy(alpha = if (state.isRecording) 0.8f else 0.25f),
-                                    shape = CircleShape
-                                )
-                                .pointerInput(state.isProcessingRecording) {
-                                    if (state.isProcessingRecording) return@pointerInput
-                                    awaitEachGesture {
-                                        awaitFirstDown(requireUnconsumed = false)
-                                        var startedHere = false
-                                        onEnsureMicPermission {
-                                            startedHere = true
-                                            viewModel.startFfaVoiceRecording()
-                                        }
-                                        waitForUpOrCancellation()
-                                        if (startedHere) {
-                                            viewModel.stopFfaVoiceRecording(optionalVoiceAnswer)
-                                        }
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (state.isProcessingRecording) {
-                                CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(36.dp))
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Rounded.Mic,
-                                    contentDescription = "Hold to Record",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(54.dp)
-                                )
-                            }
-                        }
-
-                        Spacer(Modifier.height(14.dp))
+                        HoldToRecordButton(
+                            isRecording = state.isRecording,
+                            isProcessing = state.isProcessingRecording,
+                            buttonSize = 132.dp,
+                            reelSize = 276.dp,
+                            glowColor = NurrelsColors.Magenta,
+                            onEnsureMicPermission = onEnsureMicPermission,
+                            onStartRecording = { viewModel.startFfaVoiceRecording() },
+                            onCompleteRecording = { viewModel.stopFfaVoiceRecording(optionalVoiceAnswer) },
+                            onCancelRecording = { viewModel.cancelActiveRecording() }
+                        )
 
                         Text(
                             text = when {
@@ -820,7 +774,7 @@ fun FreeForAllSetupScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(14.dp))
                 }
             } else {
                 Column(

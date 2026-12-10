@@ -13,6 +13,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,9 +31,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -393,28 +398,61 @@ val SlurDisplayFontFamily = FontFamily(
 )
 
 /**
- * Giant ambient cassette spool backdrop using the 4x4 sprite sheet (16 frames).
- * Every 8 consecutive frames [base..base+7] complete a seamless 360° clockwise revolution
- * while `base` slides from 0 (thick full tape) -> 8 (bare empty hub).
- * - Forward countdown (reverse = false): rapidly spins clockwise (14..20 fps) while unwinding!
- * - Hold-to-record (reverse = true): rapidly spins COUNTERCLOCKWISE (16 fps) with pulsing crimson aura!
+ * Subtle pulsing crimson screen-wide aura shown while recording (zero vibration hum in mic).
  */
 @Composable
-fun FastSpinningCassetteBackdrop(
+fun RecordingPulseAura(
+    isActive: Boolean,
+    modifier: Modifier = Modifier
+) {
+    if (!isActive) return
+    val pulse = rememberInfiniteTransition(label = "recordAuraPulse")
+    val auraAlpha by pulse.animateFloat(
+        initialValue = 0.14f,
+        targetValue = 0.30f,
+        animationSpec = infiniteRepeatable(tween(520), RepeatMode.Reverse),
+        label = "recordAuraAlpha"
+    )
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFF1E4D).copy(alpha = auraAlpha),
+                        NurrelsColors.Magenta.copy(alpha = auraAlpha * 0.50f),
+                        Color.Transparent
+                    )
+                )
+            )
+    )
+}
+
+/**
+ * Centered cassette spool that wraps its [content] (Record button or Countdown Timer)
+ * mathematically dead-center right inside the cassette reel hub!
+ * - Smoother, slightly slower tape-deck spin (~9 fps normal, ~12.8 fps final 5s, ~10.4 fps reverse wind).
+ * - Every 8 consecutive frames [base..base+7] complete a seamless 360° revolution while `base` unwinds 0 -> 8.
+ */
+@Composable
+fun CenteredCassetteReel(
     isActive: Boolean,
     reverse: Boolean = false,
     progress: Float = 0f,
     isUrgent: Boolean = false,
-    modifier: Modifier = Modifier
+    reelSize: Dp = 264.dp,
+    visibleWhenIdle: Boolean = true,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
 ) {
     var spinPhase by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(isActive, reverse, isUrgent) {
         if (!isActive) return@LaunchedEffect
         val delayMs = when {
-            reverse -> 58L      // ~17 fps crisp reverse tape wind while recording!
-            isUrgent -> 48L     // ~21 fps frantic tape spin in final 5 seconds!
-            else -> 68L         // ~15 fps fast authentic cassette spin!
+            reverse -> 96L      // ~10.4 fps smooth reverse tape wind while recording
+            isUrgent -> 78L     // ~12.8 fps heightened spin in final 5 seconds
+            else -> 112L        // ~9 fps classic cassette deck unwind
         }
         while (true) {
             delay(delayMs)
@@ -425,62 +463,184 @@ fun FastSpinningCassetteBackdrop(
     val baseFrame = if (reverse) 0 else (progress.coerceIn(0f, 1f) * 8f).roundToInt().coerceIn(0, 8)
     val frameIndex = if (isActive) (baseFrame + spinPhase).coerceIn(0, 15) else baseFrame
 
-    val pulse = rememberInfiniteTransition(label = "cassetteBackdropPulse")
+    val pulse = rememberInfiniteTransition(label = "cassetteReelPulse")
     val pulseScale by pulse.animateFloat(
         initialValue = 1.0f,
-        targetValue = if (reverse) 1.06f else if (isUrgent) 1.08f else 1.0f,
-        animationSpec = infiniteRepeatable(tween(if (reverse) 420 else 260), RepeatMode.Reverse),
-        label = "cassetteScale"
-    )
-    val auraAlpha by pulse.animateFloat(
-        initialValue = if (reverse) 0.16f else 0f,
-        targetValue = if (reverse) 0.34f else 0f,
-        animationSpec = infiniteRepeatable(tween(460), RepeatMode.Reverse),
-        label = "recordAuraAlpha"
+        targetValue = if (isActive && reverse) 1.045f else if (isActive && isUrgent) 1.06f else 1.0f,
+        animationSpec = infiniteRepeatable(tween(if (reverse) 500 else 320), RepeatMode.Reverse),
+        label = "cassetteReelScale"
     )
 
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        if (reverse && isActive) {
-            // Pulsing screen-wide recording aura (zero vibration hum in mic!)
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                Color(0xFFFF1E4D).copy(alpha = auraAlpha),
-                                NurrelsColors.Magenta.copy(alpha = auraAlpha * 0.55f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-        }
+    val reelAlpha = when {
+        !isActive && !visibleWhenIdle -> 0f
+        reverse && isActive -> 0.42f
+        isUrgent -> 0.50f
+        isActive -> 0.36f
+        else -> 0.22f
+    }
 
-        Box(
-            modifier = Modifier
-                .align(if (reverse) Alignment.Center else Alignment.BottomCenter)
-                .padding(bottom = if (reverse) 0.dp else 26.dp)
-                .size(if (reverse) 340.dp else 360.dp)
-                .graphicsLayer {
-                    alpha = when {
-                        reverse && isActive -> 0.32f
-                        isUrgent -> 0.44f
-                        isActive -> 0.30f
-                        else -> 0.18f
-                    }
-                    scaleX = pulseScale
-                    scaleY = pulseScale
-                },
-            contentAlignment = Alignment.Center
-        ) {
+    Box(
+        modifier = modifier.size(reelSize),
+        contentAlignment = Alignment.Center
+    ) {
+        if (reelAlpha > 0f) {
             SpriteSheetAnimation(
                 drawableRes = R.drawable.sprite_timer,
                 columns = 4,
                 rows = 4,
                 frameIndex = frameIndex,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = reelAlpha
+                        scaleX = pulseScale
+                        scaleY = pulseScale
+                    }
             )
+        }
+        content()
+    }
+}
+
+/**
+ * Unified Hold-to-Record circular button mathematically centered inside the reverse-spinning
+ * cassette reel hub. Dragging your thumb off the button in ANY direction cleanly cancels the
+ * recording on release (shows subtle dim + X icon while dragged off, snaps back if slid back on).
+ */
+@Composable
+fun HoldToRecordButton(
+    isRecording: Boolean,
+    isProcessing: Boolean,
+    enabled: Boolean = true,
+    buttonSize: Dp = 122.dp,
+    reelSize: Dp = 246.dp,
+    glowColor: Color = NurrelsColors.Coral,
+    onEnsureMicPermission: (() -> Unit) -> Unit,
+    onStartRecording: () -> Unit,
+    onCompleteRecording: () -> Unit,
+    onCancelRecording: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var isDraggedOff by remember { mutableStateOf(false) }
+
+    val latestEnsurePerm = androidx.compose.runtime.rememberUpdatedState(onEnsureMicPermission)
+    val latestStart = androidx.compose.runtime.rememberUpdatedState(onStartRecording)
+    val latestComplete = androidx.compose.runtime.rememberUpdatedState(onCompleteRecording)
+    val latestCancel = androidx.compose.runtime.rememberUpdatedState(onCancelRecording)
+
+    LaunchedEffect(isRecording) {
+        if (!isRecording) isDraggedOff = false
+    }
+
+    CenteredCassetteReel(
+        isActive = isRecording && !isDraggedOff,
+        reverse = true,
+        reelSize = reelSize,
+        visibleWhenIdle = false,
+        modifier = modifier
+    ) {
+        val activeGlow = if (isDraggedOff) Color(0xFF475569) else glowColor
+        Box(
+            modifier = Modifier
+                .size(buttonSize)
+                .shadow(
+                    elevation = if (isRecording && !isDraggedOff) 34.dp else 14.dp,
+                    shape = CircleShape,
+                    ambientColor = activeGlow,
+                    spotColor = activeGlow
+                )
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        when {
+                            isDraggedOff -> listOf(Color(0xFF475569), Color(0xFF1E293B))
+                            isRecording -> listOf(Color(0xFFFF1E4D), Color(0xFFB50026))
+                            else -> listOf(NurrelsColors.Coral, NurrelsColors.Magenta)
+                        }
+                    )
+                )
+                .border(
+                    width = if (isRecording) 5.dp else 3.dp,
+                    color = Color.White.copy(
+                        alpha = when {
+                            isDraggedOff -> 0.45f
+                            isRecording -> 0.80f
+                            else -> 0.25f
+                        }
+                    ),
+                    shape = CircleShape
+                )
+                .pointerInput(enabled, isProcessing) {
+                    if (!enabled || isProcessing) return@pointerInput
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        isDraggedOff = false
+                        var startedHere = false
+                        latestEnsurePerm.value {
+                            startedHere = true
+                            latestStart.value()
+                        }
+
+                        val center = Offset(size.width / 2f, size.height / 2f)
+                        val cancelRadius = size.width * 0.72f
+                        var cancelled = false
+
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id }
+                                ?: event.changes.firstOrNull()
+                            if (change == null) {
+                                cancelled = true
+                                break
+                            }
+                            val dist = (change.position - center).getDistance()
+                            val outside = dist > cancelRadius
+                            if (outside != isDraggedOff) {
+                                isDraggedOff = outside
+                            }
+                            if (!change.pressed) {
+                                cancelled = isDraggedOff
+                                break
+                            }
+                        }
+
+                        isDraggedOff = false
+                        if (startedHere) {
+                            if (cancelled) {
+                                latestCancel.value()
+                            } else {
+                                latestComplete.value()
+                            }
+                        }
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            when {
+                isProcessing -> {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 3.dp,
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
+                isDraggedOff -> {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Cancel",
+                        tint = Color.White.copy(alpha = 0.9f),
+                        modifier = Modifier.size(50.dp)
+                    )
+                }
+                else -> {
+                    Icon(
+                        imageVector = Icons.Rounded.Mic,
+                        contentDescription = "Hold to Record",
+                        tint = Color.White,
+                        modifier = Modifier.size(52.dp)
+                    )
+                }
+            }
         }
     }
 }

@@ -89,12 +89,14 @@ import com.nurrels.game.R
 import com.nurrels.game.data.WordBank
 import com.nurrels.game.sensors.ShakeDetector
 import com.nurrels.game.ui.components.AudioWaveformView
+import com.nurrels.game.ui.components.CenteredCassetteReel
 import com.nurrels.game.ui.components.ConfettiOverlay
-import com.nurrels.game.ui.components.FastSpinningCassetteBackdrop
+import com.nurrels.game.ui.components.HoldToRecordButton
 import com.nurrels.game.ui.components.LiveMicWaveform
 import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
 import com.nurrels.game.ui.components.NeonSlurTimerText
+import com.nurrels.game.ui.components.RecordingPulseAura
 import com.nurrels.game.ui.components.ScoreboardBar
 import com.nurrels.game.ui.components.SpriteSheetAnimation
 import com.nurrels.game.ui.components.TopicTickerWheel
@@ -454,12 +456,7 @@ fun PromptAndRecordScreen(
         accentColor = if (state.isRecording) Color(0xFFFF1E4D) else accent,
         secondaryAccent = NurrelsColors.Coral
     ) {
-        if (state.isRecording) {
-            FastSpinningCassetteBackdrop(
-                isActive = true,
-                reverse = true
-            )
-        }
+        RecordingPulseAura(isActive = state.isRecording)
 
         Column(
             modifier = Modifier
@@ -500,7 +497,7 @@ fun PromptAndRecordScreen(
                             ),
                             shape = RoundedCornerShape(32.dp)
                         )
-                        .padding(horizontal = 12.dp, vertical = 22.dp),
+                        .padding(horizontal = 12.dp, vertical = 18.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -516,7 +513,7 @@ fun PromptAndRecordScreen(
                                 letterSpacing = 2.sp,
                                 textAlign = TextAlign.Center
                             )
-                            Spacer(Modifier.height(14.dp))
+                            Spacer(Modifier.height(12.dp))
                         }
 
                         Text(
@@ -534,7 +531,7 @@ fun PromptAndRecordScreen(
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
 
                 // SLEEK TRANSLUCENT PLAY REVERSE STRIP WITH INLINE SPEED TOGGLE
                 if (state.isSynthesizing) {
@@ -572,13 +569,11 @@ fun PromptAndRecordScreen(
                     )
                 }
 
-                Spacer(Modifier.height(16.dp))
-
-                // GIANT HOLD-TO-RECORD BUTTON WITH CONTINUOUS BUZZ HAPTIC
+                // GIANT HOLD-TO-RECORD BUTTON CENTERED DEAD-ON INSIDE THE CASSETTE REEL HUB
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 18.dp),
+                        .padding(bottom = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     if (state.isRecording) {
@@ -587,62 +582,24 @@ fun PromptAndRecordScreen(
                             color = NurrelsColors.Coral,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(42.dp)
+                                .height(34.dp)
                         )
-                        Spacer(Modifier.height(8.dp))
+                    } else {
+                        Spacer(Modifier.height(10.dp))
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .size(120.dp)
-                            .shadow(
-                                elevation = if (state.isRecording) 34.dp else 16.dp,
-                                shape = CircleShape,
-                                ambientColor = NurrelsColors.Coral,
-                                spotColor = NurrelsColors.Coral
-                            )
-                            .clip(CircleShape)
-                            .background(
-                                Brush.radialGradient(
-                                    if (state.isRecording) listOf(Color(0xFFFF1E4D), Color(0xFFB50026))
-                                    else listOf(NurrelsColors.Coral, NurrelsColors.Magenta)
-                                )
-                            )
-                            .border(
-                                width = if (state.isRecording) 5.dp else 3.dp,
-                                color = Color.White.copy(alpha = if (state.isRecording) 0.78f else 0.25f),
-                                shape = CircleShape
-                            )
-                            .pointerInput(state.isSynthesizing, state.isProcessingRecording) {
-                                if (state.isSynthesizing || state.isProcessingRecording) return@pointerInput
-                                awaitEachGesture {
-                                    awaitFirstDown(requireUnconsumed = false)
-                                    var startedHere = false
-                                    onEnsureMicPermission {
-                                        startedHere = true
-                                        viewModel.startHoldRecordBackwards()
-                                    }
-                                    waitForUpOrCancellation()
-                                    if (startedHere) {
-                                        viewModel.releaseHoldRecordBackwards()
-                                    }
-                                }
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (state.isProcessingRecording) {
-                            CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(34.dp))
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.Mic,
-                                contentDescription = "Hold to Record",
-                                tint = Color.White,
-                                modifier = Modifier.size(50.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(10.dp))
+                    HoldToRecordButton(
+                        isRecording = state.isRecording,
+                        isProcessing = state.isProcessingRecording,
+                        enabled = !state.isSynthesizing,
+                        buttonSize = 120.dp,
+                        reelSize = 244.dp,
+                        glowColor = NurrelsColors.Coral,
+                        onEnsureMicPermission = onEnsureMicPermission,
+                        onStartRecording = { viewModel.startHoldRecordBackwards() },
+                        onCompleteRecording = { viewModel.releaseHoldRecordBackwards() },
+                        onCancelRecording = { viewModel.cancelActiveRecording() }
+                    )
 
                     Text(
                         text = when {
@@ -674,7 +631,7 @@ fun PromptAndRecordScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 4: TEAM GUESS (GIANT FADED UNWINDING CASSETTE SPOOL BACKDROP + BOTTOM TIMER)
+// SCREEN 4: TEAM GUESS (UNWINDING CASSETTE SPOOL WITH CENTERED NEON TIMER)
 // -----------------------------------------------------------------------------
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -701,15 +658,6 @@ fun TeamGuessScreen(
         accentColor = if (isUrgent) Color(0xFFFF2A54) else NurrelsColors.Cyan,
         secondaryAccent = NurrelsColors.Gold
     ) {
-        // GIANT FAST-SPINNING UNWINDING CASSETTE SPOOL BEHIND THE GUESS SCREEN
-        FastSpinningCassetteBackdrop(
-            isActive = state.timerRunning,
-            reverse = false,
-            progress = unwindProgress,
-            isUrgent = isUrgent,
-            modifier = Modifier.navigationBarsPadding()
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -770,7 +718,7 @@ fun TeamGuessScreen(
                     }
                 }
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(16.dp))
 
                 AudioPlayCard(
                     title = "PLAY AUDIO",
@@ -784,7 +732,7 @@ fun TeamGuessScreen(
                     onClick = { viewModel.togglePlayFlippedForTeam() }
                 )
 
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(18.dp))
 
                 // CLEAN FLOATING ANSWER INPUT (NO HEAVY OUTER CONTAINER BOX)
                 Column(
@@ -844,7 +792,7 @@ fun TeamGuessScreen(
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
 
                 if (!state.hasKnownPhraseText) {
                     Row(
@@ -895,20 +843,23 @@ fun TeamGuessScreen(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
-            }
+                Spacer(Modifier.height(6.dp))
 
-            // NEON SLUR-STYLED COUNTDOWN TIMER AT THE BOTTOM OVER THE FAST-SPINNING CASSETTE SPOOL
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 14.dp, top = 4.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                NeonSlurTimerText(
-                    secondsLeft = state.timerSecondsLeft,
-                    isRunning = state.timerRunning
-                )
+                // COUNTDOWN TIMER DEAD-CENTER INSIDE THE UNWINDING CASSETTE SPOOL HUB!
+                CenteredCassetteReel(
+                    isActive = state.timerRunning,
+                    reverse = false,
+                    progress = unwindProgress,
+                    isUrgent = isUrgent,
+                    reelSize = 264.dp,
+                    visibleWhenIdle = true,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    NeonSlurTimerText(
+                        secondsLeft = state.timerSecondsLeft,
+                        isRunning = state.timerRunning
+                    )
+                }
             }
         }
     }
@@ -1214,14 +1165,14 @@ fun ComedyReplayScreen(
                             modifier = Modifier.padding(horizontal = 18.dp)
                         ) {
                             Icon(
-                                imageVector = if (isPlayingShouldSound) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                                 contentDescription = "Reveal Answer",
                                 tint = Color(0xFF0A0918),
                                 modifier = Modifier.size(28.dp)
                             )
                             Spacer(Modifier.width(12.dp))
                             Text(
-                                text = if (isPlayingShouldSound) "PLAYING ANSWER..." else "REVEAL ANSWER",
+                                text = "REVEAL ANSWER",
                                 color = Color(0xFF0A0918),
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Black,
@@ -1250,7 +1201,7 @@ fun ComedyReplayScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = if (isPlayingShouldSound) Icons.Rounded.Stop else Icons.Rounded.RecordVoiceOver,
+                                imageVector = Icons.Rounded.RecordVoiceOver,
                                 contentDescription = "How it should have sounded",
                                 tint = Color.White,
                                 modifier = Modifier.size(22.dp)
@@ -1357,7 +1308,7 @@ private fun EqualReplayTile(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isPlaying) Icons.Rounded.Stop else icon,
+                    imageVector = icon,
                     contentDescription = title,
                     tint = Color(0xFF0A0918),
                     modifier = Modifier.size(28.dp)
@@ -1585,7 +1536,7 @@ private fun AudioPlayCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isPlaying) Icons.Rounded.Stop else icon,
+                    imageVector = icon,
                     contentDescription = title,
                     tint = Color(0xFF0A0918),
                     modifier = Modifier.size(28.dp)

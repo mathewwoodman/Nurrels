@@ -680,7 +680,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Playback Controls ---
+    fun cancelActiveRecording() {
+        recordStartJob?.cancel()
+        recordStartJob = null
+        voiceRecorder.cancelRecording()
+        haptics.tap()
+        _uiState.update {
+            it.copy(
+                isProcessingRecording = false,
+                recordError = null
+            )
+        }
+    }
+
+    // --- Playback Controls (Every tap plays from 0:00, cutting off any current playthrough!) ---
 
     fun setPlaybackSpeed(speed: Float) {
         haptics.tap()
@@ -690,10 +703,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePlayPromptReverse() {
         haptics.tap()
         val state = _uiState.value
-        if (state.playingTag == "prompt_rev") {
-            audioPlayer.stop()
-            return
-        }
         state.promptReverseFile?.let { file ->
             audioPlayer.play(file, "prompt_rev", speed = state.playbackSpeed)
         }
@@ -702,10 +711,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePlayHowItShouldHaveSounded() {
         haptics.tap()
         val state = _uiState.value
-        if (state.playingTag == "should_sound") {
-            audioPlayer.stop()
-            return
-        }
         // Free Play -> REVEAL ANSWER plays the original forward recording;
         // Competitive / 1-on-1 -> HOW IT SHOULD HAVE SOUNDED plays the AI reversed clip!
         val file = if (state.mode == GameMode.FREE_FOR_ALL) {
@@ -719,10 +724,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePlayFlippedForTeam() {
         haptics.tap()
         val state = _uiState.value
-        if (state.playingTag == "team_flipped") {
-            audioPlayer.stop()
-            return
-        }
         // Start the 30-second countdown the very first time they tap Play on the Guess screen!
         if (state.screen == GameScreen.TEAM_GUESS && !state.timerRunning) {
             startGuessTimer()
@@ -735,10 +736,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePlayRawSlur() {
         haptics.tap()
         val state = _uiState.value
-        if (state.playingTag == "comedy_raw") {
-            audioPlayer.stop()
-            return
-        }
         state.recordedAudio?.rawFile?.let { file ->
             audioPlayer.play(file, "comedy_raw", speed = 1.0f)
         }
