@@ -1425,6 +1425,8 @@
           <span id="bomb-setter-tag" class="tag" style="background:rgba(255,60,172,0.18);color:var(--gold);border:1.5px solid var(--gold);">💣 SET THE BOMB</span>
         </div>
 
+        <div id="bomb-cue" style="font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.88);text-align:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px 12px;">💣 Say any phrase FORWARDS — don't try to speak backwards!</div>
+
         <div id="bomb-voice-box" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px 0;">
           <div id="bomb-live-wave" class="wave-bars" style="opacity:0;max-width:300px;height:44px;"></div>
           <div class="cassette-center-wrap" style="width:262px;height:262px;">
@@ -1469,6 +1471,7 @@
         </div>
 
         <div id="ffa-voice-box" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px 0;">
+          <div style="width:100%;font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.88);text-align:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px 12px;">🗣️ Speak clearly FORWARDS — we flip it backwards to guess!</div>
           <div id="ffa-live-wave" class="wave-bars" style="opacity:0;max-width:300px;height:44px;"></div>
           <div class="cassette-center-wrap" style="width:262px;height:262px;">
             <div id="ffa-record-spool" class="cassette-reel-sprite record-spool"></div>
@@ -1478,6 +1481,7 @@
         </div>
 
         <div id="ffa-type-box" style="display:none;flex:1;flex-direction:column;justify-content:center;gap:14px;">
+          <div style="font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.85);text-align:center;background:rgba(255,255,255,0.08);border-radius:12px;padding:8px 12px;">⌨️ Type any phrase — we'll reverse the voice for a player to mimic.</div>
           <div class="input-row" style="background:rgba(255,255,255,0.06);border-color:rgba(0,245,212,0.45);">
             <input id="ffa-typed-phrase" type="text" placeholder="Enter any phrase..." />
           </div>
@@ -1562,6 +1566,8 @@
           <div id="prompt-rev-wave" class="wave-bars"></div>
         </div>
 
+        <div style="width:100%;font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.88);text-align:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,60,172,0.28);border-radius:12px;padding:7px 10px;">🎧 1. Play reverse clip &nbsp;•&nbsp; 2. Hold mic &amp; copy those weird sounds!</div>
+
         <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:6px;">
           <div id="hold-live-wave" class="wave-bars" style="height:30px;opacity:0;"></div>
           <div class="cassette-center-wrap" style="width:242px;height:242px;">
@@ -1582,6 +1588,8 @@
       <div class="scroll-body" style="align-items:center;position:relative;z-index:2;gap:14px;">
         <h2 id="guess-banner" class="headline" style="font-size:28px;">Your Guess</h2>
         <div id="guess-slots" class="slots-wrap"></div>
+
+        <div id="guess-cue" style="font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.85);text-align:center;">🔄 Reversed back forwards — listen &amp; guess the real phrase!</div>
 
         <div id="guess-audio-card" class="audio-card" onclick="togglePlayFlipped()">
           <div class="audio-card-head">
@@ -1819,6 +1827,7 @@
           </div>
           <div id="ksinger-rev-wave" class="wave-bars"></div>
         </div>
+        <div style="width:100%;font-size:12px;font-weight:800;color:var(--sub);text-align:center;">🎧 Listen above, then hold &amp; mimic those weird sounds!</div>
         <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
           <div style="width:100%;display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:var(--sub);">
             <span>MAX 20s</span>
@@ -1950,6 +1959,7 @@
             </div>
             <div id="trmimic-prompt-wave" class="wave-bars"></div>
           </div>
+          <div style="font-size:12px;font-weight:800;color:var(--sub);text-align:center;">🎧 Listen to the backwards slur &amp; copy those exact weird sounds!</div>
         </div>
         <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
           <div id="trmimic-live-wave" class="wave-bars" style="height:28px;opacity:0;"></div>
@@ -2021,6 +2031,7 @@
       <div class="scroll-body" style="align-items:center;gap:10px;position:relative;z-index:2;">
         <div id="blitz-cat-pill" style="font-size:13px;font-weight:900;letter-spacing:1.6px;color:var(--cyan);"></div>
         <div id="blitz-slots" class="slots-wrap"></div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--sub);text-align:center;">⚡ 1. Tap REVERSE &nbsp;•&nbsp; 2. Hold &amp; copy sounds &nbsp;•&nbsp; 3. Guess flipped</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;">
           <button class="btn" style="height:54px;background:rgba(255,60,172,0.22);border:1.5px solid var(--magenta);color:#fff;" onclick="togglePlayPromptReverse()">⏪ REVERSE</button>
           <button id="blitz-flipped-btn" class="btn" style="height:54px;background:rgba(0,245,212,0.14);border:1.5px solid rgba(0,245,212,0.4);color:#fff;" onclick="playBlitzFlipped()" disabled>↻ FLIPPED</button>
@@ -2083,6 +2094,7 @@
   <!-- Client-side multi-accent eSpeak synthesizer (works offline & inside iOS Safari!) -->
   <script src="https://cdn.jsdelivr.net/npm/mespeak@1.9.6/mespeak.min.js"></script>
   <script src="words.js"></script>
+  <script src="voice_map.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2589,13 +2601,59 @@
       toggleCls('reveal-answer-btn', 'original');
     }
 
-    // ==================== RANDOMIZED MULTI-ACCENT AI VOICE ====================
+    // ==================== BUNDLED UK CHIRP 3 HD VOICES (+ MESPEAK MANUAL FALLBACK) ====================
     function synthesizePhrase(phrase, opts = {}) {
       const keepVoice = !!opts.keepVoice;
       const run = (async () => {
         state.promptFwdBuf = null;
         state.promptRevBuf = null;
 
+        const voicePill = document.getElementById('prompt-voice-pill');
+        const titleEl = document.getElementById('prompt-rev-title');
+        if (titleEl) titleEl.textContent = 'LOADING VOICE...';
+
+        // 1. Check bundled static Chirp 3: HD UK voice MP3 library first (zero runtime API calls)
+        const bundledMap = (typeof window !== 'undefined' && window.SLUR_VOICE_MAP) ? window.SLUR_VOICE_MAP : null;
+        const bundledEntry = bundledMap ? bundledMap[String(phrase || '').trim().toLowerCase()] : null;
+        if (bundledEntry && bundledEntry.length >= 2) {
+          const [fid, label] = bundledEntry;
+          state.voiceLabel = label;
+          if (voicePill) voicePill.textContent = '🎙️ ' + label;
+          try {
+            const resp = await fetch('./voices/' + fid + '.mp3');
+            if (resp.ok) {
+              const arrBuf = await resp.arrayBuffer();
+              const ctx = ensureAudioCtx();
+              const decoded = await new Promise((resolve, reject) =>
+                ctx.decodeAudioData(arrBuf.slice(0), resolve, reject)
+              );
+              const ch = Math.max(1, decoded.numberOfChannels || 1);
+              let rawMono;
+              if (ch === 1) {
+                rawMono = new Float32Array(decoded.getChannelData(0));
+              } else {
+                const len = decoded.length;
+                rawMono = new Float32Array(len);
+                for (let c = 0; c < ch; c++) {
+                  const data = decoded.getChannelData(c);
+                  for (let i = 0; i < len; i++) rawMono[i] += data[i] / ch;
+                }
+              }
+              const mono = trimAndNormalize(rawMono, decoded.sampleRate);
+              const rev = reverseFloatArray(mono);
+              state.promptFwdBuf = floatToAudioBuffer(mono, decoded.sampleRate);
+              state.promptRevBuf = floatToAudioBuffer(rev, decoded.sampleRate);
+              state.promptRevBars = computeBars(rev, 28);
+              renderWave('prompt-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
+              if (titleEl) titleEl.textContent = 'PLAY REVERSE';
+              return true;
+            }
+          } catch (err) {
+            console.warn('Chirp MP3 load fallback to meSpeak:', err);
+          }
+        }
+
+        // 2. Manual text entries (Free Play -> Type) or offline uncached fallback
         let idx = state.lastVoiceIdx;
         if (!keepVoice || idx < 0 || idx >= VOICE_PROFILES.length) {
           idx = Math.floor(Math.random() * VOICE_PROFILES.length);
@@ -2604,12 +2662,7 @@
         }
         let profile = VOICE_PROFILES[idx];
         state.voiceLabel = profile.label;
-
-        const voicePill = document.getElementById('prompt-voice-pill');
         if (voicePill) voicePill.textContent = '🎙️ ' + profile.label;
-
-        const titleEl = document.getElementById('prompt-rev-title');
-        if (titleEl) titleEl.textContent = 'LOADING VOICE...';
 
         const cfgReady = await waitForMeSpeakConfig(9000);
         if (!cfgReady || typeof meSpeak === 'undefined') {
@@ -3405,6 +3458,12 @@
       tag.textContent = isPassTheBomb()
         ? `💣 ${speakerName().toUpperCase()} — RECORD YOUR BOMB PHRASE`
         : `🎙️ ${speakerName().toUpperCase()} — RECORD ANY PHRASE`;
+      const cueEl = document.getElementById('bomb-cue');
+      if (cueEl) {
+        cueEl.textContent = isPassTheBomb()
+          ? "💣 Say any phrase FORWARDS — don't try to speak backwards!"
+          : "🗣️ Say any phrase FORWARDS — your team guesses it flipped!";
+      }
       document.getElementById('bomb-err').textContent = '';
       document.getElementById('bomb-live-wave').style.opacity = '0';
       document.getElementById('bomb-rec-status').textContent = 'HOLD TO RECORD';
@@ -5033,6 +5092,7 @@
           <div style="font-size:12px;font-weight:900;letter-spacing:1.2px;color:${g?.accent || 'var(--magenta)'};">${g?.emoji || '🎵'} ${escapeHtml(state.karaokeSong.title.toUpperCase())} — ${escapeHtml(state.karaokeSong.artist.toUpperCase())}</div>
           <div class="slur-title" style="font-size:21px;color:#fff;margin:10px 0;line-height:1.25;">"${escapeHtml(state.karaokeSong.lyric)}"</div>
           <button class="mini-play-btn rewind" onclick="shuffleKaraokeSong()">🔀 SHUFFLE SONG</button>
+          <div style="font-size:12px;font-weight:800;color:var(--sub);margin-top:8px;">🎤 Sing it FORWARDS (max 20s) — the choir copies it backwards!</div>
         `;
       } else {
         card.style.borderColor = 'rgba(255,60,172,0.55)';
@@ -5318,6 +5378,7 @@
           <div style="font-size:11.5px;font-weight:900;letter-spacing:1.4px;color:#FF6B81;">🙈 PLAYER 1 ONLY — SAY FORWARDS</div>
           <div class="slur-title" style="font-size:30px;color:#fff;margin:10px 0;line-height:1.15;">${escapeHtml(state.tapeRotOriginPhrase)}</div>
           <button class="mini-play-btn rewind" onclick="shuffleTapeRotPhrase()">🔀 SHUFFLE PHRASE</button>
+          <div style="font-size:12px;font-weight:800;color:var(--sub);margin-top:8px;">Speak it FORWARDS normally — Player 2 only hears the reverse!</div>
         `;
       } else {
         card.innerHTML = `

@@ -24,6 +24,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteBuffer
@@ -60,6 +61,27 @@ class TtsManager(context: Context) {
     private var primaryEnglishVoices: List<Voice> = emptyList()
     private var localFallbackVoices: List<Voice> = emptyList()
     private var lastVoiceName: String? = null
+
+    private val bundledVoices: Map<String, Pair<String, String>> by lazy {
+        runCatching {
+            val rawJson = appContext.assets.open("voices_meta.json")
+                .bufferedReader()
+                .use { it.readText() }
+            val obj = JSONObject(rawJson)
+            val map = HashMap<String, Pair<String, String>>(obj.length())
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                val arr = obj.optJSONArray(k) ?: continue
+                val fid = arr.optString(0)
+                val label = arr.optString(1, "British Voice")
+                if (fid.isNotBlank()) {
+                    map[k] = fid to label
+                }
+            }
+            map
+        }.getOrDefault(emptyMap())
+    }
 
     private val preferredLocales = listOf(
         Locale.UK,
@@ -265,6 +287,44 @@ class TtsManager(context: Context) {
     }
 
     suspend fun synthesizePhrase(phrase: String, outputDir: File): Result<SynthesizedAudio> {
+        // 1. Check bundled offline UK Chirp 3: HD MP3 voice library first (zero runtime API calls)
+        val bundledEntry = bundledVoices[phrase.trim().lowercase()]
+        if (bundledEntry != null) {
+            val bundledResult = withContext(Dispatchers.IO) {
+                runCatching {
+                    outputDir.mkdirs()
+                    val (fid, label) = bundledEntry
+                    val tempMp3 = File(outputDir, "chirp_temp.mp3")
+                    val forwardFile = File(outputDir, "tts_forward.wav")
+                    val reverseFile = File(outputDir, "tts_reverse.wav")
+                    appContext.assets.open("voices/$fid.mp3").use { input ->
+                        tempMp3.outputStream().use { output -> input.copyTo(output) }
+                    }
+                    val wav = WavProcessor.decodeMp3ToWav(
+                        mp3File = tempMp3,
+                        trimmedForwardOut = forwardFile,
+                        reversedOut = reverseFile,
+                        normalize = true
+                    )
+                    tempMp3.delete()
+                    val forwardBars = WavProcessor.computeWaveformBars(wav.samples, 34)
+                    val reverseBars = forwardBars.reversed()
+                    SynthesizedAudio(
+                        forwardFile = forwardFile,
+                        reverseFile = reverseFile,
+                        forwardWaveform = forwardBars,
+                        reverseWaveform = reverseBars,
+                        durationMs = wav.durationMs,
+                        voiceLabel = label
+                    )
+                }
+            }
+            if (bundledResult.isSuccess) {
+                return bundledResult
+            }
+        }
+
+        // 2. Manual text entries (Free Play -> Type) or fallback use on-device Android TTS
         val ready = initDeferred.await()
         val engine = tts
         if (!ready || engine == null) {

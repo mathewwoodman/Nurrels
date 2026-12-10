@@ -1,6 +1,10 @@
 package com.nurrels.game.audio
 
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
 import java.io.BufferedOutputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -374,6 +378,136 @@ object WavProcessor {
             val frac = (srcPos - idx).toFloat()
             mono[idx] * (1f - frac) + mono[nextIdx] * frac
         }
+    }
+
+    /**
+     * Decodes a bundled offline MP3 asset into 16-bit mono PCM WAV files (trimmed/normalized forward + reversed).
+     */
+    fun decodeMp3ToWav(
+        mp3File: File,
+        trimmedForwardOut: File,
+        reversedOut: File,
+        normalize: Boolean = true
+    ): WavData {
+        val extractor = MediaExtractor()
+        var codec: MediaCodec? = null
+        val pcmStream = ByteArrayOutputStream()
+        var sampleRate = 24000
+        var channels = 1
+
+        try {
+            extractor.setDataSource(mp3File.absolutePath)
+            var trackIndex = -1
+            var mime = "audio/mpeg"
+            for (i in 0 until extractor.trackCount) {
+                val fmt = extractor.getTrackFormat(i)
+                val m = fmt.getString(MediaFormat.KEY_MIME) ?: continue
+                if (m.startsWith("audio/")) {
+                    trackIndex = i
+                    mime = m
+                    if (fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                        sampleRate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    }
+                    if (fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                        channels = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                    }
+                    break
+                }
+            }
+            require(trackIndex >= 0) { "No audio track in ${mp3File.name}" }
+            extractor.selectTrack(trackIndex)
+            val inputFormat = extractor.getTrackFormat(trackIndex)
+
+            codec = MediaCodec.createDecoderByType(mime).also {
+                it.configure(inputFormat, null, null, 0)
+                it.start()
+            }
+
+            val info = MediaCodec.BufferInfo()
+            var inputDone = false
+            var outputDone = false
+            while (!outputDone) {
+                if (!inputDone) {
+                    val inIdx = codec.dequeueInputBuffer(10_000L)
+                    if (inIdx >= 0) {
+                        val inBuf = codec.getInputBuffer(inIdx)
+                        if (inBuf != null) {
+                            val sampleSize = extractor.readSampleData(inBuf, 0)
+                            if (sampleSize < 0) {
+                                codec.queueInputBuffer(
+                                    inIdx, 0, 0, 0L,
+                                    MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                                )
+                                inputDone = true
+                            } else {
+                                codec.queueInputBuffer(inIdx, 0, sampleSize, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                        }
+                    }
+                }
+
+                val outIdx = codec.dequeueOutputBuffer(info, 10_000L)
+                when {
+                    outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                        val outFmt = codec.outputFormat
+                        if (outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                            sampleRate = outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        }
+                        if (outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                            channels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                        }
+                    }
+                    outIdx >= 0 -> {
+                        val outBuf = codec.getOutputBuffer(outIdx)
+                        if (outBuf != null && info.size > 0) {
+                            val chunk = ByteArray(info.size)
+                            outBuf.position(info.offset)
+                            outBuf.limit(info.offset + info.size)
+                            outBuf.get(chunk)
+                            pcmStream.write(chunk)
+                        }
+                        codec.releaseOutputBuffer(outIdx, false)
+                        if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                            outputDone = true
+                        }
+                    }
+                }
+            }
+        } finally {
+            runCatching { codec?.stop() }
+            runCatching { codec?.release() }
+            runCatching { extractor.release() }
+        }
+
+        val pcmBytes = pcmStream.toByteArray()
+        require(pcmBytes.size >= 4) { "Decoded PCM empty for ${mp3File.name}" }
+        val totalShorts = pcmBytes.size / 2
+        val rawShorts = ShortArray(totalShorts)
+        ByteBuffer.wrap(pcmBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(rawShorts)
+
+        val ch = max(1, channels)
+        val monoSamples = if (ch == 1) {
+            rawShorts
+        } else {
+            val frames = rawShorts.size / ch
+            ShortArray(frames) { f ->
+                var acc = 0
+                for (c in 0 until ch) {
+                    acc += rawShorts[f * ch + c].toInt()
+                }
+                (acc / ch).toShort()
+            }
+        }
+
+        var cleaned = trimSilence(monoSamples, sampleRate, 1)
+        if (normalize) {
+            cleaned = normalizePeak(cleaned)
+        }
+        writeWav(trimmedForwardOut, cleaned, sampleRate, 1)
+        val reversed = reverseSamples(cleaned, 1)
+        writeWav(reversedOut, reversed, sampleRate, 1)
+        return WavData(sampleRate = sampleRate, channels = 1, bitsPerSample = 16, samples = cleaned)
     }
 
     private fun readFourCC(bytes: ByteArray, offset: Int): String =

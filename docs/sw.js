@@ -1,8 +1,9 @@
-const CACHE_NAME = 'slur-v3.0.1-cache';
+const CACHE_NAME = 'slur-v3.1.0-cache';
 const ASSETS = [
   './',
   './index.html',
   './words.js',
+  './voice_map.js',
   './manifest.json',
   './fonts/slur_display_italic.ttf',
   './icons/slur-logo.png',

@@ -305,6 +305,14 @@ fun KaraokeLeadScreen(
                             Spacer(Modifier.width(6.dp))
                             Text("SHUFFLE SONG", color = NurrelsColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Black)
                         }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "🎤 Sing it FORWARDS (max 20s) — the choir copies it backwards!",
+                            color = NurrelsColors.TextSecondary,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
                     } else {
                         Text(
                             text = "SING ANY LINE",
@@ -586,6 +594,14 @@ fun KaraokeSingerScreen(
                         playbackSpeed = state.playbackSpeed,
                         onSpeedChange = { viewModel.setPlaybackSpeed(it) },
                         onClick = { viewModel.togglePlayPromptReverse() }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "🎧 Listen above, then hold & mimic those weird sounds!",
+                        color = NurrelsColors.TextSecondary,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
                     )
                 }
 
@@ -1114,6 +1130,14 @@ fun TapeRotOriginScreen(
                             Spacer(Modifier.width(6.dp))
                             Text("SHUFFLE PHRASE", color = NurrelsColors.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Black)
                         }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Speak it FORWARDS normally — Player 2 only hears the reverse!",
+                            color = NurrelsColors.TextSecondary,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        )
                     } else {
                         Text(
                             text = "START THE CHAIN",
@@ -1349,6 +1373,14 @@ fun TapeRotMimicScreen(
                         playbackSpeed = state.playbackSpeed,
                         onSpeedChange = { viewModel.setPlaybackSpeed(it) },
                         onClick = { viewModel.playTapeRotPrompt() }
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "🎧 Listen to the backwards slur & copy those exact weird sounds!",
+                        color = NurrelsColors.TextSecondary,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
                     )
                 }
 
@@ -1805,6 +1837,13 @@ fun BlitzPlayScreen(
                 }
 
                 // Play Reverse + Play Flipped row
+                Text(
+                    text = "⚡ 1. Tap REVERSE  •  2. Hold mic & copy sounds  •  3. Guess it flipped",
+                    color = NurrelsColors.TextSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
                 if (state.isSynthesizing) {
                     CircularProgressIndicator(color = NurrelsColors.Magenta, modifier = Modifier.size(36.dp))
                 } else {

@@ -1256,6 +1256,26 @@ private fun CustomPhraseComposeBody(
                 }
 
                 if (useVoice) {
+                    val cueText = when {
+                        state.isPassTheBomb -> "💣 Say any phrase FORWARDS — don't try to speak backwards!"
+                        !allowTypeTab -> "🗣️ Say any phrase FORWARDS — your team guesses it flipped!"
+                        else -> "🗣️ Speak clearly FORWARDS — we flip it backwards to guess!"
+                    }
+                    Text(
+                        text = cueText,
+                        color = Color.White.copy(alpha = 0.88f),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.White.copy(alpha = 0.08f))
+                            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 12.dp, vertical = 9.dp)
+                    )
+                    Spacer(Modifier.height(8.dp))
+
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -1305,6 +1325,18 @@ private fun CustomPhraseComposeBody(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
+                        Text(
+                            text = "⌨️ Type any phrase — we'll reverse the voice for a player to mimic.",
+                            color = Color.White.copy(alpha = 0.85f),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White.copy(alpha = 0.08f))
+                                .padding(horizontal = 12.dp, vertical = 9.dp)
+                        )
                         OutlinedTextField(
                             value = typedPhrase,
                             onValueChange = { typedPhrase = it },

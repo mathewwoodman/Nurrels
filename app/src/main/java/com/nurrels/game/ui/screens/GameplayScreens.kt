@@ -643,6 +643,20 @@ fun PromptAndRecordScreen(
                     )
                 }
 
+                Text(
+                    text = "🎧 1. Play reverse clip   •   2. Hold mic & copy those weird sounds!",
+                    color = Color.White.copy(alpha = 0.88f),
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.08f))
+                        .border(1.dp, NurrelsColors.Magenta.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 10.dp, vertical = 7.dp)
+                )
+
                 // GIANT HOLD-TO-RECORD BUTTON CENTERED DEAD-ON INSIDE THE CASSETTE REEL HUB
                 Column(
                     modifier = Modifier
@@ -963,7 +977,24 @@ fun TeamGuessScreen(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
+
+                Text(
+                    text = if (state.isPassTheBomb) {
+                        "🔄 Your mimic flipped forwards — crack the original phrase!"
+                    } else {
+                        "🔄 Reversed back forwards — listen & guess the real phrase!"
+                    },
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
+                )
+
+                Spacer(Modifier.height(10.dp))
 
                 AudioPlayCard(
                     title = "PLAY AUDIO",
