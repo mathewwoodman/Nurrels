@@ -278,6 +278,104 @@ object WavProcessor {
         }
     }
 
+    /**
+     * Mixes multiple WAV files simultaneously (for Karaoke Choir playback & sharing).
+     * Resamples to a common mono rate if needed, normalizes with soft-limiting so voices stay crisp.
+     */
+    fun mixWavFiles(
+        files: List<File>,
+        outputFile: File,
+        targetSampleRate: Int = 22050
+    ): File? {
+        val loaded = files.mapNotNull { f ->
+            if (!f.exists()) null else runCatching { readWav(f) }.getOrNull()
+        }
+        if (loaded.isEmpty()) return null
+        val monoTracks = loaded.map { toMonoAtRate(it, targetSampleRate) }
+        val maxLen = monoTracks.maxOfOrNull { it.size } ?: 0
+        if (maxLen == 0) return null
+
+        val count = monoTracks.size
+        val scale = 1.0f / sqrt(count.toFloat())
+        val mixed = FloatArray(maxLen)
+        var peak = 0.001f
+
+        for (i in 0 until maxLen) {
+            var sum = 0f
+            for (track in monoTracks) {
+                if (i < track.size) sum += track[i]
+            }
+            val v = sum * scale
+            mixed[i] = v
+            val a = abs(v)
+            if (a > peak) peak = a
+        }
+
+        val normGain = min(1.8f, 0.92f / peak)
+        val out = ShortArray(maxLen) { i ->
+            val v = kotlin.math.tanh((mixed[i] * normGain).toDouble()).toFloat()
+            (v * 32767f).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        }
+        writeWav(outputFile, out, targetSampleRate, channels = 1)
+        return outputFile
+    }
+
+    /**
+     * Concatenates WAV files sequentially with a short pause between clips (for Tape Rot Evolution).
+     */
+    fun concatWavFiles(
+        files: List<File>,
+        outputFile: File,
+        gapMs: Int = 380,
+        targetSampleRate: Int = 22050
+    ): File? {
+        val loaded = files.mapNotNull { f ->
+            if (!f.exists()) null else runCatching { readWav(f) }.getOrNull()
+        }
+        if (loaded.isEmpty()) return null
+        val monoTracks = loaded.map { toMonoAtRate(it, targetSampleRate) }
+        val gapSamples = (targetSampleRate * gapMs) / 1000
+        val totalLen = monoTracks.sumOf { it.size } + gapSamples * max(0, monoTracks.size - 1)
+        if (totalLen <= 0) return null
+
+        val out = ShortArray(totalLen)
+        var cursor = 0
+        monoTracks.forEachIndexed { idx, track ->
+            for (s in track) {
+                out[cursor++] = (s * 32767f).toInt()
+                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            }
+            if (idx < monoTracks.lastIndex) {
+                cursor += gapSamples
+            }
+        }
+        writeWav(outputFile, out, targetSampleRate, channels = 1)
+        return outputFile
+    }
+
+    private fun toMonoAtRate(wav: WavData, targetRate: Int): FloatArray {
+        val ch = max(1, wav.channels)
+        val frames = wav.samples.size / ch
+        if (frames == 0) return FloatArray(0)
+        val mono = FloatArray(frames) { f ->
+            var s = 0f
+            for (c in 0 until ch) {
+                s += wav.samples[f * ch + c].toFloat() / 32768f
+            }
+            s / ch.toFloat()
+        }
+        if (wav.sampleRate == targetRate || wav.sampleRate <= 0) return mono
+        val ratio = wav.sampleRate.toDouble() / targetRate.toDouble()
+        val outLen = max(1, (frames / ratio).toInt())
+        return FloatArray(outLen) { i ->
+            val srcPos = i * ratio
+            val idx = srcPos.toInt().coerceIn(0, frames - 1)
+            val nextIdx = min(frames - 1, idx + 1)
+            val frac = (srcPos - idx).toFloat()
+            mono[idx] * (1f - frac) + mono[nextIdx] * frac
+        }
+    }
+
     private fun readFourCC(bytes: ByteArray, offset: Int): String =
         String(bytes, offset, 4, Charsets.US_ASCII)
 }

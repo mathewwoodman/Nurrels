@@ -30,17 +30,31 @@ import com.nurrels.game.ui.screens.BattleHubScreen
 import com.nurrels.game.ui.screens.BattleScoringScreen
 import com.nurrels.game.ui.screens.BattleSetupScreen
 import com.nurrels.game.ui.screens.BattleSourceScreen
+import com.nurrels.game.ui.screens.BlitzPlayScreen
+import com.nurrels.game.ui.screens.BlitzSetupScreen
+import com.nurrels.game.ui.screens.BlitzSummaryScreen
 import com.nurrels.game.ui.screens.ComedyReplayScreen
 import com.nurrels.game.ui.screens.CoopSetupScreen
 import com.nurrels.game.ui.screens.DiceRollScreen
 import com.nurrels.game.ui.screens.FreePlaySetupScreen
 import com.nurrels.game.ui.screens.HomeScreen
+import com.nurrels.game.ui.screens.KaraokeGenreScreen
+import com.nurrels.game.ui.screens.KaraokeLeadScreen
+import com.nurrels.game.ui.screens.KaraokeMixerScreen
+import com.nurrels.game.ui.screens.KaraokePassScreen
+import com.nurrels.game.ui.screens.KaraokeSingerScreen
+import com.nurrels.game.ui.screens.KaraokeSourceScreen
 import com.nurrels.game.ui.screens.PassBombComposeScreen
 import com.nurrels.game.ui.screens.PassDeviceScreen
 import com.nurrels.game.ui.screens.PromptAndRecordScreen
 import com.nurrels.game.ui.screens.ResultSplashScreen
 import com.nurrels.game.ui.screens.SoloSetupScreen
 import com.nurrels.game.ui.screens.SplashScreen
+import com.nurrels.game.ui.screens.TapeRotMimicScreen
+import com.nurrels.game.ui.screens.TapeRotOriginScreen
+import com.nurrels.game.ui.screens.TapeRotPassScreen
+import com.nurrels.game.ui.screens.TapeRotRevealScreen
+import com.nurrels.game.ui.screens.TapeRotSourceScreen
 import com.nurrels.game.ui.screens.TeamGuessScreen
 import com.nurrels.game.ui.screens.TopicWheelScreen
 import com.nurrels.game.ui.screens.VictoryScreen
@@ -114,8 +128,12 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
             GameScreen.SPLASH -> SplashScreen()
 
             GameScreen.HOME -> HomeScreen(
+                afterDarkEnabled = state.afterDarkEnabled,
+                onToggleAfterDark = { viewModel.toggleAfterDark() },
                 onPlayCoop = { viewModel.openCoopSetup() },
                 onPlayBattle = { viewModel.openBattleHub() },
+                onPlayKaraoke = { viewModel.openKaraokeSource() },
+                onPlayTapeRot = { viewModel.openTapeRotSource() },
                 onPlayFreePlay = { viewModel.openFreePlaySetup() },
                 onHapticTap = { viewModel.haptics.tap() }
             )
@@ -201,6 +219,46 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
                 state = state,
                 viewModel = viewModel
             )
+
+            // Backwards Karaoke (Choir Studio)
+            GameScreen.KARAOKE_SOURCE -> KaraokeSourceScreen(viewModel = viewModel)
+            GameScreen.KARAOKE_GENRE -> KaraokeGenreScreen(viewModel = viewModel)
+            GameScreen.KARAOKE_LEAD -> KaraokeLeadScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+            GameScreen.KARAOKE_PASS -> KaraokePassScreen(state = state, viewModel = viewModel)
+            GameScreen.KARAOKE_SINGER -> KaraokeSingerScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+            GameScreen.KARAOKE_MIXER -> KaraokeMixerScreen(state = state, viewModel = viewModel)
+
+            // Tape Rot (Backwards Telephone)
+            GameScreen.TAPE_ROT_SOURCE -> TapeRotSourceScreen(viewModel = viewModel)
+            GameScreen.TAPE_ROT_ORIGIN -> TapeRotOriginScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+            GameScreen.TAPE_ROT_PASS -> TapeRotPassScreen(state = state, viewModel = viewModel)
+            GameScreen.TAPE_ROT_MIMIC -> TapeRotMimicScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+            GameScreen.TAPE_ROT_REVEAL -> TapeRotRevealScreen(state = state, viewModel = viewModel)
+
+            // 60-Second Blitz
+            GameScreen.BLITZ_SETUP -> BlitzSetupScreen(state = state, viewModel = viewModel)
+            GameScreen.BLITZ_PLAY -> BlitzPlayScreen(
+                state = state,
+                viewModel = viewModel,
+                onEnsureMicPermission = ::ensureMicPermission
+            )
+            GameScreen.BLITZ_SUMMARY -> BlitzSummaryScreen(state = state, viewModel = viewModel)
         }
     }
 }

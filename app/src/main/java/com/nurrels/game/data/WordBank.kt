@@ -483,8 +483,148 @@ object WordBank {
                     "Penny for Your Thoughts", "Play by the Rules", "Rain on Your Parade", "Read Between the Lines", "Saved by the Bell"
                 )
             )
+        ),
+        GameCategory(
+            id = "animals_creatures",
+            name = "Animals & Creatures",
+            emoji = "🐾",
+            accentColor = Color(0xFF4ADE80),
+            secondaryColor = Color(0xFF00F5D4),
+            phrasesByWordCount = mapOf(
+                1 to listOf(
+                    "Hippopotamus", "Capybara", "Platypus", "Chameleon", "Flamingo",
+                    "Kangaroo", "Hedgehog", "Orangutan", "Chimpanzee", "Rhinoceros",
+                    "Crocodile", "Alligator", "Squirrel", "Octopus", "Tarantula",
+                    "Meerkat", "Porcupine", "Armadillo", "Salamander", "Axolotl",
+                    "Pelican", "Albatross", "Jellyfish", "Piranha", "Barracuda"
+                ),
+                2 to listOf(
+                    "Sausage Dog", "Komodo Dragon", "Emperor Penguin", "Honey Badger", "Electric Eel",
+                    "Polar Bear", "Grizzly Bear", "Killer Whale", "Hammerhead Shark", "Blue Whale",
+                    "Snow Leopard", "Bengal Tiger", "Golden Retriever", "French Bulldog", "Guinea Pig",
+                    "Spider Monkey", "Howler Monkey", "King Cobra", "Rattle Snake", "Bald Eagle",
+                    "Barn Owl", "Puffer Fish", "Clown Fish", "Praying Mantis", "Giant Panda"
+                ),
+                3 to listOf(
+                    "Great White Shark", "Duck Billed Platypus", "Three Toed Sloth", "Red Eyed Frog", "African Bush Elephant",
+                    "Siberian Husky Dog", "Giant Pacific Octopus", "Blue Ringed Octopus", "Golden Poison Frog", "Flying Fox Bat",
+                    "Tasmanian Devil Marsupial", "American Bald Eagle", "King Charles Spaniel", "Jack Russell Terrier", "West Highland Terrier",
+                    "Green Sea Turtle", "Giant Galapagos Tortoise", "Bottlenose Dolphin Pod", "Spotted Hyena Pack", "Silverback Mountain Gorilla"
+                ),
+                4 to listOf(
+                    "Giant Green Sea Turtle", "Big Bad Wolf Pack", "Blue Footed Booby Bird", "Three Blind Mice Running", "Black And White Panda",
+                    "Giant Squid Deep Sea", "African Lion King Pride", "Australian Red Back Spider", "South American Poison Frog", "North American Grizzly Bear",
+                    "Arctic Polar Bear Cub", "Giant African Land Snail", "Long Necked Spotted Giraffe", "Fastest Cheetah On Earth", "Baby Emperor Penguin Chick",
+                    "Pink Flamingo One Leg", "Angry Honey Badger Attack", "Sleepy Koala Bear Tree"
+                )
+            )
+        ),
+        GameCategory(
+            id = "famous_brands",
+            name = "Famous Brands",
+            emoji = "🏷️",
+            accentColor = Color(0xFF38BDF8),
+            secondaryColor = Color(0xFFFFD166),
+            phrasesByWordCount = mapOf(
+                1 to listOf(
+                    "McDonalds", "Starbucks", "PlayStation", "Nintendo", "IKEA",
+                    "Haribo", "Cadbury", "Adidas", "Ferrari", "Lamborghini",
+                    "Spotify", "Netflix", "Rolex", "Samsung", "Pepsi",
+                    "Pringles", "Doritos", "Nutella", "Toblerone", "Lego",
+                    "Tesco", "Sainsburys", "Greggs", "Nandos", "Primark"
+                ),
+                2 to listOf(
+                    "Coca Cola", "Burger King", "Red Bull", "Louis Vuitton", "Dominos Pizza",
+                    "Pizza Hut", "Taco Bell", "Krispy Kreme", "Dunkin Donuts", "Calvin Klein",
+                    "Ralph Lauren", "Tommy Hilfiger", "Aston Martin", "Rolls Royce", "Land Rover",
+                    "Harley Davidson", "Dr Pepper", "Mountain Dew", "Monster Energy", "Apple iPhone",
+                    "Xbox Live", "Disney Plus", "British Airways", "Virgin Atlantic", "John Lewis"
+                ),
+                3 to listOf(
+                    "Kentucky Fried Chicken", "Marks and Spencer", "Ben and Jerrys", "Toys R Us", "Victorias Secret Pink",
+                    "Haagen Dazs Ice", "Walkers Ready Salted", "Heinz Tomato Ketchup", "Kelloggs Corn Flakes", "Cadbury Dairy Milk",
+                    "Maltesers Milk Chocolate", "Kinder Bueno Bar", "Mercedes Benz AMG", "Bavarian Motor Works", "Royal Mail Post",
+                    "BBC Radio One", "Sky Sports News", "National Geographic Channel", "Warner Bros Pictures", "Universal Studios Park"
+                ),
+                4 to listOf(
+                    "The Walt Disney Company", "Waitrose and Partners Food", "Five Guys Burgers Fries", "Pret a Manger Coffee", "Harrods of London Store",
+                    "Fortnum and Mason Tea", "Burberry London Fashion House", "Apple Watch Ultra Two", "Sony PlayStation Five Console", "Nintendo Switch Mario Kart",
+                    "McDonalds Big Mac Meal", "Burger King Whopper Meal", "Dominos Pepperoni Passion Pizza", "KFC Zinger Tower Burger", "Greggs Steak Bake Pastry",
+                    "Starbucks Pumpkin Spice Latte", "Coca Cola Zero Sugar", "Red Bull Gives Wings"
+                )
+            )
+        ),
+        GameCategory(
+            id = "movie_quotes",
+            name = "Iconic Movie Quotes",
+            emoji = "🎬",
+            accentColor = Color(0xFFF472B6),
+            secondaryColor = Color(0xFFFFD166),
+            phrasesByWordCount = mapOf(
+                1 to listOf(
+                    "Inconceivable", "Precious", "Rosebud", "Wakanda", "Bazinga",
+                    "Shazam", "Hakuna", "Sparta", "Avengers", "Cowabunga",
+                    "Geronimo", "Supercalifragilistic", "Kachow", "Bangarang", "Alohomora",
+                    "Expecto", "Expelliarmus", "Jumanji", "Multipass", "Yippee"
+                ),
+                2 to listOf(
+                    "Why Serious", "Phone Home", "Run Forrest", "Avengers Assemble", "Just Swimming",
+                    "To Infinity", "Let Go", "Here Johnny", "Show Money", "Wax On",
+                    "Wax Off", "Keep Walking", "Stay Golden", "Ohana Means", "Great Scott",
+                    "Live Long", "My Precious", "I Groot", "Winter Coming", "Say When"
+                ),
+                3 to listOf(
+                    "Ill Be Back", "Hasta La Vista", "Why So Serious", "I See People", "Show The Money",
+                    "Make My Day", "You Talkin Me", "This Is Sparta", "Keep The Change", "Life Finds Way",
+                    "Nobody Puts Baby", "Look At Me", "We Need Boat", "Say My Name", "Roads Need Roads",
+                    "Houston Got Problem", "Feel The Need", "Greed Is Good", "Just Keep Swimming", "Follow White Rabbit"
+                ),
+                4 to listOf(
+                    "You Shall Not Pass", "May The Force Be", "I See Dead People", "Here Is Looking Kid", "Show Me The Money",
+                    "To Infinity And Beyond", "I Am Your Father", "You Cant Handle Truth", "Say Hello Little Friend", "I Feel The Need",
+                    "There Is No Spoon", "Go Ahead Make Day", "Keep The Change Filthy", "Luke I Am Father", "Frankly Dear Give Damn",
+                    "We Are Gonna Need", "Bond James Bond Martini", "ET Phone Home Tonight"
+                )
+            )
         )
     )
+
+    val afterDarkCategory: GameCategory = GameCategory(
+        id = "after_dark",
+        name = "After Dark",
+        emoji = "🌶️",
+        accentColor = Color(0xFFFF2A54),
+        secondaryColor = Color(0xFFFF9F1C),
+        phrasesByWordCount = mapOf(
+            1 to listOf(
+                "Hangover", "Sambuca", "Skinnydipping", "Bootycall", "Ghosted",
+                "Situationship", "Catfished", "Cuffed", "Thirsty", "Feral",
+                "Wasted", "Saucy", "Naughty", "Flirting", "Twerking",
+                "Smooching", "Hickey", "Lingerie", "Whipped", "Unfiltered"
+            ),
+            2 to listOf(
+                "Walk Shame", "Drunk Text", "Swipe Right", "Tequila Shots", "Beer Goggles",
+                "Strip Poker", "Truth Dare", "Dirty Mind", "One Night", "Bad Decisions",
+                "Spicy Groupchat", "Secret Crush", "Red Flag", "Green Flag", "Ick Alert",
+                "Late Night", "Party Foul", "Hair Dog", "Blackout Drunk", "Cheeky Kiss"
+            ),
+            3 to listOf(
+                "Walk of Shame", "Never Have Ever", "Spin The Bottle", "Text Your Ex", "Friends With Benefits",
+                "Hold My Tequila", "Morning After Regret", "Kiss Marry Avoid", "Drunk Dialing Exes", "No Regrets Tonight",
+                "Two Truths Lie", "Shots Shots Shots", "What Happens Vegas", "Sneaky Link Up", "Big Red Flag",
+                "Slide Into DMs", "Too Much Wine", "Dance On Tables"
+            ),
+            4 to listOf(
+                "Do Not Text Ex", "One More Tequila Shot", "Bad Decisions Make Stories", "I Swear Im Sober", "Who Invited This Guy",
+                "Never Drinking Again Tomorrow", "What Happened Last Night", "Delete My Browser History", "Kiss Me Im Drunk", "Take Another Shot Mate",
+                "Not Calling In Sick", "Lost My Keys Again", "Uber Surge Pricing Pain", "Midnight Kebab Shop Run", "We Are Definitely Trouble",
+                "Keep The Party Going"
+            )
+        )
+    )
+
+    fun activeCategories(includeAfterDark: Boolean): List<GameCategory> =
+        if (includeAfterDark) categories + afterDarkCategory else categories
 
     fun pickPhrase(
         category: GameCategory,
@@ -497,4 +637,161 @@ object WordBank {
         val candidates = if (unused.isNotEmpty()) unused else pool
         return candidates.random()
     }
+
+    fun pickQuickBlitzPhrase(
+        includeAfterDark: Boolean,
+        usedPhrases: Set<String>
+    ): Pair<GameCategory, String> {
+        val cats = activeCategories(includeAfterDark)
+        val cat = cats.random()
+        val wc = listOf(1, 2).random()
+        return cat to pickPhrase(cat, wc, usedPhrases)
+    }
+}
+
+data class KaraokeSong(
+    val title: String,
+    val artist: String,
+    val lyric: String
+)
+
+data class KaraokeGenre(
+    val id: String,
+    val name: String,
+    val emoji: String,
+    val accentColor: Color,
+    val songs: List<KaraokeSong>
+)
+
+object KaraokeSongbook {
+    val genres: List<KaraokeGenre> = listOf(
+        KaraokeGenre(
+            id = "pop_bangers",
+            name = "90s & 00s Pop",
+            emoji = "💿",
+            accentColor = Color(0xFFFF3CAC),
+            songs = listOf(
+                KaraokeSong("Wannabe", "Spice Girls", "If you wanna be my lover, you gotta get with my friends"),
+                KaraokeSong("Baby One More Time", "Britney Spears", "Hit me baby one more time"),
+                KaraokeSong("I Want It That Way", "Backstreet Boys", "Tell me why, ain't nothin' but a heartache"),
+                KaraokeSong("Toxic", "Britney Spears", "With a taste of your lips, I'm on a ride"),
+                KaraokeSong("Crazy in Love", "Beyoncé", "Got me looking so crazy right now, your love's got me looking so crazy right now"),
+                KaraokeSong("Since U Been Gone", "Kelly Clarkson", "Since you been gone, I can breathe for the first time"),
+                KaraokeSong("Umbrella", "Rihanna", "You can stand under my umbrella, ella, ella, eh, eh, eh"),
+                KaraokeSong("Party in the USA", "Miley Cyrus", "So I put my hands up, they're playing my song, the butterflies fly away")
+            )
+        ),
+        KaraokeGenre(
+            id = "rock_anthems",
+            name = "Rock Anthems",
+            emoji = "🎸",
+            accentColor = Color(0xFF00F5D4),
+            songs = listOf(
+                KaraokeSong("Bohemian Rhapsody", "Queen", "Mama, just killed a man, put a gun against his head"),
+                KaraokeSong("Mr. Brightside", "The Killers", "Coming out of my cage and I've been doing just fine"),
+                KaraokeSong("Livin' on a Prayer", "Bon Jovi", "Whoa, we're half way there, whoa-oh, livin' on a prayer"),
+                KaraokeSong("Don't Stop Believin'", "Journey", "Just a small town girl, livin' in a lonely world"),
+                KaraokeSong("Wonderwall", "Oasis", "I said maybe, you're gonna be the one that saves me"),
+                KaraokeSong("Sweet Child o' Mine", "Guns N' Roses", "Whoa, oh, oh, sweet child o' mine"),
+                KaraokeSong("We Will Rock You", "Queen", "We will, we will rock you!"),
+                KaraokeSong("Smells Like Teen Spirit", "Nirvana", "With the lights out, it's less dangerous, here we are now, entertain us")
+            )
+        ),
+        KaraokeGenre(
+            id = "pub_singalongs",
+            name = "Pub Singalongs",
+            emoji = "🍻",
+            accentColor = Color(0xFFFFD166),
+            songs = listOf(
+                KaraokeSong("Sweet Caroline", "Neil Diamond", "Sweet Caroline, bum bum bum, good times never seemed so good"),
+                KaraokeSong("Angels", "Robbie Williams", "And through it all she offers me protection, a lot of love and affection"),
+                KaraokeSong("Come On Eileen", "Dexys Midnight Runners", "Come on Eileen, oh I swear what he means"),
+                KaraokeSong("500 Miles", "The Proclaimers", "But I would walk five hundred miles and I would walk five hundred more"),
+                KaraokeSong("Valerie", "Amy Winehouse", "Why don't you come on over, Valerie?"),
+                KaraokeSong("Hey Jude", "The Beatles", "Na na na nananana, nananana, hey Jude"),
+                KaraokeSong("Country Roads", "John Denver", "Take me home, country roads, to the place I belong"),
+                KaraokeSong("Dancing Queen", "ABBA", "You can dance, you can jive, having the time of your life")
+            )
+        ),
+        KaraokeGenre(
+            id = "disney_musicals",
+            name = "Disney & Musicals",
+            emoji = "✨",
+            accentColor = Color(0xFF38BDF8),
+            songs = listOf(
+                KaraokeSong("Let It Go", "Frozen", "Let it go, let it go, can't hold it back anymore"),
+                KaraokeSong("A Whole New World", "Aladdin", "A whole new world, a new fantastic point of view"),
+                KaraokeSong("Hakuna Matata", "The Lion King", "Hakuna Matata, what a wonderful phrase"),
+                KaraokeSong("Under the Sea", "The Little Mermaid", "Under the sea, under the sea, darling it's better down where it's wetter"),
+                KaraokeSong("How Far I'll Go", "Moana", "See the line where the sky meets the sea, it calls me"),
+                KaraokeSong("You're the One That I Want", "Grease", "I got chills, they're multiplying, and I'm losing control"),
+                KaraokeSong("Defying Gravity", "Wicked", "It's time to try defying gravity"),
+                KaraokeSong("This Is Me", "The Greatest Showman", "Look out 'cause here I come, and I'm marching on to the beat I drum")
+            )
+        ),
+        KaraokeGenre(
+            id = "eighties_classics",
+            name = "80s Classics",
+            emoji = "📼",
+            accentColor = Color(0xFF9B5DE5),
+            songs = listOf(
+                KaraokeSong("Never Gonna Give You Up", "Rick Astley", "Never gonna give you up, never gonna let you down"),
+                KaraokeSong("Take On Me", "a-ha", "Take on me, take me on, I'll be gone in a day or two"),
+                KaraokeSong("Africa", "Toto", "I bless the rains down in Africa"),
+                KaraokeSong("Girls Just Want to Have Fun", "Cyndi Lauper", "Oh girls, they wanna have fun, oh girls just wanna have"),
+                KaraokeSong("I Wanna Dance with Somebody", "Whitney Houston", "Oh, I wanna dance with somebody, I wanna feel the heat with somebody"),
+                KaraokeSong("Total Eclipse of the Heart", "Bonnie Tyler", "Turn around, every now and then I get a little bit lonely"),
+                KaraokeSong("Billie Jean", "Michael Jackson", "Billie Jean is not my lover, she's just a girl who claims that I am the one"),
+                KaraokeSong("Eye of the Tiger", "Survivor", "It's the eye of the tiger, it's the thrill of the fight")
+            )
+        ),
+        KaraokeGenre(
+            id = "hiphop_rnb",
+            name = "Hip-Hop & R&B",
+            emoji = "🎤",
+            accentColor = Color(0xFF4ADE80),
+            songs = listOf(
+                KaraokeSong("Lose Yourself", "Eminem", "His palms are sweaty, knees weak, arms are heavy, there's vomit on his sweater already"),
+                KaraokeSong("In Da Club", "50 Cent", "Go shawty, it's your birthday, we gon' party like it's your birthday"),
+                KaraokeSong("Hey Ya!", "OutKast", "Shake it like a Polaroid picture!"),
+                KaraokeSong("No Scrubs", "TLC", "I don't want no scrub, a scrub is a guy that can't get no love from me"),
+                KaraokeSong("Gold Digger", "Kanye West", "Now I ain't sayin' she a gold digger"),
+                KaraokeSong("Yeah!", "Usher", "Peace up, A-Town down, yeah, yeah, yeah!"),
+                KaraokeSong("Hotline Bling", "Drake", "You used to call me on my cell phone, late night when you need my love"),
+                KaraokeSong("Ice Ice Baby", "Vanilla Ice", "All right stop, collaborate and listen, Ice is back with my brand new invention")
+            )
+        ),
+        KaraokeGenre(
+            id = "guilty_pleasures",
+            name = "Guilty Pleasures",
+            emoji = "🪩",
+            accentColor = Color(0xFFFF5D73),
+            songs = listOf(
+                KaraokeSong("Barbie Girl", "Aqua", "I'm a Barbie girl, in the Barbie world, life in plastic, it's fantastic"),
+                KaraokeSong("All Star", "Smash Mouth", "Somebody once told me the world is gonna roll me"),
+                KaraokeSong("Call Me Maybe", "Carly Rae Jepsen", "Hey, I just met you, and this is crazy, but here's my number, so call me maybe"),
+                KaraokeSong("Mamma Mia", "ABBA", "Mamma mia, here I go again, my my, how can I resist you?"),
+                KaraokeSong("Cotton Eye Joe", "Rednex", "Where did you come from, where did you go, where did you come from Cotton Eye Joe?"),
+                KaraokeSong("Macarena", "Los del Río", "Dale a tu cuerpo alegría Macarena, hey Macarena!"),
+                KaraokeSong("YMCA", "Village People", "It's fun to stay at the Y-M-C-A!"),
+                KaraokeSong("Shake It Off", "Taylor Swift", "Cause the players gonna play, play, play, play, play")
+            )
+        ),
+        KaraokeGenre(
+            id = "boybands_girlbands",
+            name = "Boy & Girl Bands",
+            emoji = "🌟",
+            accentColor = Color(0xFFFF9F1C),
+            songs = listOf(
+                KaraokeSong("What Makes You Beautiful", "One Direction", "You don't know you're beautiful, oh oh, that's what makes you beautiful"),
+                KaraokeSong("Bye Bye Bye", "NSYNC", "I don't wanna be a fool for you, just another player in your game for two"),
+                KaraokeSong("Back for Good", "Take That", "Whatever I said, whatever I did, I didn't mean it, I just want you back for good"),
+                KaraokeSong("Shout Out to My Ex", "Little Mix", "Here's to my ex, hey look at me now"),
+                KaraokeSong("Say My Name", "Destiny's Child", "Say my name, say my name, if no one is around you, say baby I love you"),
+                KaraokeSong("Everybody", "Backstreet Boys", "Everybody, rock your body, Backstreet's back, alright!"),
+                KaraokeSong("Love Machine", "Girls Aloud", "I'm just a love machine and I won't work for nobody but you"),
+                KaraokeSong("Flying Without Wings", "Westlife", "Well, for me it's waking up beside you, to watch the sunrise on your face")
+            )
+        )
+    )
 }

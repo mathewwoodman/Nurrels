@@ -141,5 +141,165 @@ window.SLUR_CATEGORIES = [
       3: ["Break a Leg", "Piece of Cake", "Hit the Road", "Bite the Bullet", "Spill the Beans", "Call it Quits", "Under the Weather", "Cost a Fortune", "Cut Some Slack", "Time Will Tell", "Cant Be Bothered", "Bobs Your Uncle", "Hold My Beer", "Mic Drop Moment", "Not My Circus", "Living Rent Free", "Long Story Short", "Off the Hook", "On the Fence", "Out of Hand", "Over the Moon", "Up in Arms", "Worth a Shot", "Against All Odds", "Back to Basics", "By the Book", "Down to Earth", "Every Little Helps", "Give or Take", "Good as Gold", "In a Nutshell", "Jump the Gun", "Like a Boss", "Make Ends Meet", "Miss the Boat"],
       4: ["Better Late Than Never", "Speak of the Devil", "Best of Both Worlds", "Beat Around the Bush", "Easy Come Easy Go", "A Blessing in Disguise", "No Pain No Gain", "Out of the Blue", "Red Lorry Yellow Lorry", "She Sells Sea Shells", "You Cannot Park There", "Not My First Rodeo", "All in Good Time", "Back to Square One", "Burn the Midnight Oil", "Calm Before the Storm", "Cry Over Spilt Milk", "Curiosity Killed the Cat", "Cut to the Chase", "All Bark No Bite", "Fit as a Fiddle", "Throw in the Towel", "Give Me a Break", "Go the Extra Mile", "Jump on the Bandwagon", "Keep Your Fingers Crossed", "Let Sleeping Dogs Lie", "Off the Beaten Track", "On the Same Page", "Over My Dead Body", "Penny for Your Thoughts", "Play by the Rules", "Rain on Your Parade", "Read Between the Lines", "Saved by the Bell"]
     }
+  },
+  {
+    id: "animals_creatures",
+    name: "Animals & Creatures",
+    emoji: "🐾",
+    accent: "#4ADE80",
+    secondary: "#00F5D4",
+    phrases: {
+      1: ["Hippopotamus", "Capybara", "Platypus", "Chameleon", "Flamingo", "Kangaroo", "Hedgehog", "Orangutan", "Chimpanzee", "Rhinoceros", "Crocodile", "Alligator", "Squirrel", "Octopus", "Tarantula", "Meerkat", "Porcupine", "Armadillo", "Salamander", "Axolotl", "Pelican", "Albatross", "Jellyfish", "Piranha", "Barracuda"],
+      2: ["Sausage Dog", "Komodo Dragon", "Emperor Penguin", "Honey Badger", "Electric Eel", "Polar Bear", "Grizzly Bear", "Killer Whale", "Hammerhead Shark", "Blue Whale", "Snow Leopard", "Bengal Tiger", "Golden Retriever", "French Bulldog", "Guinea Pig", "Spider Monkey", "Howler Monkey", "King Cobra", "Rattle Snake", "Bald Eagle", "Barn Owl", "Puffer Fish", "Clown Fish", "Praying Mantis", "Giant Panda"],
+      3: ["Great White Shark", "Duck Billed Platypus", "Three Toed Sloth", "Red Eyed Frog", "African Bush Elephant", "Siberian Husky Dog", "Giant Pacific Octopus", "Blue Ringed Octopus", "Golden Poison Frog", "Flying Fox Bat", "Tasmanian Devil Marsupial", "American Bald Eagle", "King Charles Spaniel", "Jack Russell Terrier", "West Highland Terrier", "Green Sea Turtle", "Giant Galapagos Tortoise", "Bottlenose Dolphin Pod", "Spotted Hyena Pack", "Silverback Mountain Gorilla"],
+      4: ["Giant Green Sea Turtle", "Big Bad Wolf Pack", "Blue Footed Booby Bird", "Three Blind Mice Running", "Black And White Panda", "Giant Squid Deep Sea", "African Lion King Pride", "Australian Red Back Spider", "South American Poison Frog", "North American Grizzly Bear", "Arctic Polar Bear Cub", "Giant African Land Snail", "Long Necked Spotted Giraffe", "Fastest Cheetah On Earth", "Baby Emperor Penguin Chick", "Pink Flamingo One Leg", "Angry Honey Badger Attack", "Sleepy Koala Bear Tree"]
+    }
+  },
+  {
+    id: "famous_brands",
+    name: "Famous Brands",
+    emoji: "🏷️",
+    accent: "#38BDF8",
+    secondary: "#FFD166",
+    phrases: {
+      1: ["McDonalds", "Starbucks", "PlayStation", "Nintendo", "IKEA", "Haribo", "Cadbury", "Adidas", "Ferrari", "Lamborghini", "Spotify", "Netflix", "Rolex", "Samsung", "Pepsi", "Pringles", "Doritos", "Nutella", "Toblerone", "Lego", "Tesco", "Sainsburys", "Greggs", "Nandos", "Primark"],
+      2: ["Coca Cola", "Burger King", "Red Bull", "Louis Vuitton", "Dominos Pizza", "Pizza Hut", "Taco Bell", "Krispy Kreme", "Dunkin Donuts", "Calvin Klein", "Ralph Lauren", "Tommy Hilfiger", "Aston Martin", "Rolls Royce", "Land Rover", "Harley Davidson", "Dr Pepper", "Mountain Dew", "Monster Energy", "Apple iPhone", "Xbox Live", "Disney Plus", "British Airways", "Virgin Atlantic", "John Lewis"],
+      3: ["Kentucky Fried Chicken", "Marks and Spencer", "Ben and Jerrys", "Toys R Us", "Victorias Secret Pink", "Haagen Dazs Ice", "Walkers Ready Salted", "Heinz Tomato Ketchup", "Kelloggs Corn Flakes", "Cadbury Dairy Milk", "Maltesers Milk Chocolate", "Kinder Bueno Bar", "Mercedes Benz AMG", "Bavarian Motor Works", "Royal Mail Post", "BBC Radio One", "Sky Sports News", "National Geographic Channel", "Warner Bros Pictures", "Universal Studios Park"],
+      4: ["The Walt Disney Company", "Waitrose and Partners Food", "Five Guys Burgers Fries", "Pret a Manger Coffee", "Harrods of London Store", "Fortnum and Mason Tea", "Burberry London Fashion House", "Apple Watch Ultra Two", "Sony PlayStation Five Console", "Nintendo Switch Mario Kart", "McDonalds Big Mac Meal", "Burger King Whopper Meal", "Dominos Pepperoni Passion Pizza", "KFC Zinger Tower Burger", "Greggs Steak Bake Pastry", "Starbucks Pumpkin Spice Latte", "Coca Cola Zero Sugar", "Red Bull Gives Wings"]
+    }
+  },
+  {
+    id: "movie_quotes",
+    name: "Iconic Movie Quotes",
+    emoji: "🎬",
+    accent: "#F472B6",
+    secondary: "#FFD166",
+    phrases: {
+      1: ["Inconceivable", "Precious", "Rosebud", "Wakanda", "Bazinga", "Shazam", "Hakuna", "Sparta", "Avengers", "Cowabunga", "Geronimo", "Supercalifragilistic", "Kachow", "Bangarang", "Alohomora", "Expecto", "Expelliarmus", "Jumanji", "Multipass", "Yippee"],
+      2: ["Why Serious", "Phone Home", "Run Forrest", "Avengers Assemble", "Just Swimming", "To Infinity", "Let Go", "Here Johnny", "Show Money", "Wax On", "Wax Off", "Keep Walking", "Stay Golden", "Ohana Means", "Great Scott", "Live Long", "My Precious", "I Groot", "Winter Coming", "Say When"],
+      3: ["Ill Be Back", "Hasta La Vista", "Why So Serious", "I See People", "Show The Money", "Make My Day", "You Talkin Me", "This Is Sparta", "Keep The Change", "Life Finds Way", "Nobody Puts Baby", "Look At Me", "We Need Boat", "Say My Name", "Roads Need Roads", "Houston Got Problem", "Feel The Need", "Greed Is Good", "Just Keep Swimming", "Follow White Rabbit"],
+      4: ["You Shall Not Pass", "May The Force Be", "I See Dead People", "Here Is Looking Kid", "Show Me The Money", "To Infinity And Beyond", "I Am Your Father", "You Cant Handle Truth", "Say Hello Little Friend", "I Feel The Need", "There Is No Spoon", "Go Ahead Make Day", "Keep The Change Filthy", "Luke I Am Father", "Frankly Dear Give Damn", "We Are Gonna Need", "Bond James Bond Martini", "ET Phone Home Tonight"]
+    }
+  }
+];
+
+window.SLUR_AFTER_DARK_CATEGORY = {
+  id: "after_dark",
+  name: "After Dark",
+  emoji: "🌶️",
+  accent: "#FF2A54",
+  secondary: "#FF9F1C",
+  phrases: {
+    1: ["Hangover", "Sambuca", "Skinnydipping", "Bootycall", "Ghosted", "Situationship", "Catfished", "Cuffed", "Thirsty", "Feral", "Wasted", "Saucy", "Naughty", "Flirting", "Twerking", "Smooching", "Hickey", "Lingerie", "Whipped", "Unfiltered"],
+    2: ["Walk Shame", "Drunk Text", "Swipe Right", "Tequila Shots", "Beer Goggles", "Strip Poker", "Truth Dare", "Dirty Mind", "One Night", "Bad Decisions", "Spicy Groupchat", "Secret Crush", "Red Flag", "Green Flag", "Ick Alert", "Late Night", "Party Foul", "Hair Dog", "Blackout Drunk", "Cheeky Kiss"],
+    3: ["Walk of Shame", "Never Have Ever", "Spin The Bottle", "Text Your Ex", "Friends With Benefits", "Hold My Tequila", "Morning After Regret", "Kiss Marry Avoid", "Drunk Dialing Exes", "No Regrets Tonight", "Two Truths Lie", "Shots Shots Shots", "What Happens Vegas", "Sneaky Link Up", "Big Red Flag", "Slide Into DMs", "Too Much Wine", "Dance On Tables"],
+    4: ["Do Not Text Ex", "One More Tequila Shot", "Bad Decisions Make Stories", "I Swear Im Sober", "Who Invited This Guy", "Never Drinking Again Tomorrow", "What Happened Last Night", "Delete My Browser History", "Kiss Me Im Drunk", "Take Another Shot Mate", "Not Calling In Sick", "Lost My Keys Again", "Uber Surge Pricing Pain", "Midnight Kebab Shop Run", "We Are Definitely Trouble", "Keep The Party Going"]
+  }
+};
+
+window.SLUR_KARAOKE_GENRES = [
+  {
+    id: "pop_bangers", name: "90s & 00s Pop", emoji: "💿", accent: "#FF3CAC",
+    songs: [
+      { title: "Wannabe", artist: "Spice Girls", lyric: "If you wanna be my lover, you gotta get with my friends" },
+      { title: "Baby One More Time", artist: "Britney Spears", lyric: "Hit me baby one more time" },
+      { title: "I Want It That Way", artist: "Backstreet Boys", lyric: "Tell me why, ain't nothin' but a heartache" },
+      { title: "Toxic", artist: "Britney Spears", lyric: "With a taste of your lips, I'm on a ride" },
+      { title: "Crazy in Love", artist: "Beyoncé", lyric: "Got me looking so crazy right now, your love's got me looking so crazy right now" },
+      { title: "Since U Been Gone", artist: "Kelly Clarkson", lyric: "Since you been gone, I can breathe for the first time" },
+      { title: "Umbrella", artist: "Rihanna", lyric: "You can stand under my umbrella, ella, ella, eh, eh, eh" },
+      { title: "Party in the USA", artist: "Miley Cyrus", lyric: "So I put my hands up, they're playing my song, the butterflies fly away" }
+    ]
+  },
+  {
+    id: "rock_anthems", name: "Rock Anthems", emoji: "🎸", accent: "#00F5D4",
+    songs: [
+      { title: "Bohemian Rhapsody", artist: "Queen", lyric: "Mama, just killed a man, put a gun against his head" },
+      { title: "Mr. Brightside", artist: "The Killers", lyric: "Coming out of my cage and I've been doing just fine" },
+      { title: "Livin' on a Prayer", artist: "Bon Jovi", lyric: "Whoa, we're half way there, whoa-oh, livin' on a prayer" },
+      { title: "Don't Stop Believin'", artist: "Journey", lyric: "Just a small town girl, livin' in a lonely world" },
+      { title: "Wonderwall", artist: "Oasis", lyric: "I said maybe, you're gonna be the one that saves me" },
+      { title: "Sweet Child o' Mine", artist: "Guns N' Roses", lyric: "Whoa, oh, oh, sweet child o' mine" },
+      { title: "We Will Rock You", artist: "Queen", lyric: "We will, we will rock you!" },
+      { title: "Smells Like Teen Spirit", artist: "Nirvana", lyric: "With the lights out, it's less dangerous, here we are now, entertain us" }
+    ]
+  },
+  {
+    id: "pub_singalongs", name: "Pub Singalongs", emoji: "🍻", accent: "#FFD166",
+    songs: [
+      { title: "Sweet Caroline", artist: "Neil Diamond", lyric: "Sweet Caroline, bum bum bum, good times never seemed so good" },
+      { title: "Angels", artist: "Robbie Williams", lyric: "And through it all she offers me protection, a lot of love and affection" },
+      { title: "Come On Eileen", artist: "Dexys Midnight Runners", lyric: "Come on Eileen, oh I swear what he means" },
+      { title: "500 Miles", artist: "The Proclaimers", lyric: "But I would walk five hundred miles and I would walk five hundred more" },
+      { title: "Valerie", artist: "Amy Winehouse", lyric: "Why don't you come on over, Valerie?" },
+      { title: "Hey Jude", artist: "The Beatles", lyric: "Na na na nananana, nananana, hey Jude" },
+      { title: "Country Roads", artist: "John Denver", lyric: "Take me home, country roads, to the place I belong" },
+      { title: "Dancing Queen", artist: "ABBA", lyric: "You can dance, you can jive, having the time of your life" }
+    ]
+  },
+  {
+    id: "disney_musicals", name: "Disney & Musicals", emoji: "✨", accent: "#38BDF8",
+    songs: [
+      { title: "Let It Go", artist: "Frozen", lyric: "Let it go, let it go, can't hold it back anymore" },
+      { title: "A Whole New World", artist: "Aladdin", lyric: "A whole new world, a new fantastic point of view" },
+      { title: "Hakuna Matata", artist: "The Lion King", lyric: "Hakuna Matata, what a wonderful phrase" },
+      { title: "Under the Sea", artist: "The Little Mermaid", lyric: "Under the sea, under the sea, darling it's better down where it's wetter" },
+      { title: "How Far I'll Go", artist: "Moana", lyric: "See the line where the sky meets the sea, it calls me" },
+      { title: "You're the One That I Want", artist: "Grease", lyric: "I got chills, they're multiplying, and I'm losing control" },
+      { title: "Defying Gravity", artist: "Wicked", lyric: "It's time to try defying gravity" },
+      { title: "This Is Me", artist: "The Greatest Showman", lyric: "Look out 'cause here I come, and I'm marching on to the beat I drum" }
+    ]
+  },
+  {
+    id: "eighties_classics", name: "80s Classics", emoji: "📼", accent: "#9B5DE5",
+    songs: [
+      { title: "Never Gonna Give You Up", artist: "Rick Astley", lyric: "Never gonna give you up, never gonna let you down" },
+      { title: "Take On Me", artist: "a-ha", lyric: "Take on me, take me on, I'll be gone in a day or two" },
+      { title: "Africa", artist: "Toto", lyric: "I bless the rains down in Africa" },
+      { title: "Girls Just Want to Have Fun", artist: "Cyndi Lauper", lyric: "Oh girls, they wanna have fun, oh girls just wanna have" },
+      { title: "I Wanna Dance with Somebody", artist: "Whitney Houston", lyric: "Oh, I wanna dance with somebody, I wanna feel the heat with somebody" },
+      { title: "Total Eclipse of the Heart", artist: "Bonnie Tyler", lyric: "Turn around, every now and then I get a little bit lonely" },
+      { title: "Billie Jean", artist: "Michael Jackson", lyric: "Billie Jean is not my lover, she's just a girl who claims that I am the one" },
+      { title: "Eye of the Tiger", artist: "Survivor", lyric: "It's the eye of the tiger, it's the thrill of the fight" }
+    ]
+  },
+  {
+    id: "hiphop_rnb", name: "Hip-Hop & R&B", emoji: "🎤", accent: "#4ADE80",
+    songs: [
+      { title: "Lose Yourself", artist: "Eminem", lyric: "His palms are sweaty, knees weak, arms are heavy, there's vomit on his sweater already" },
+      { title: "In Da Club", artist: "50 Cent", lyric: "Go shawty, it's your birthday, we gon' party like it's your birthday" },
+      { title: "Hey Ya!", artist: "OutKast", lyric: "Shake it like a Polaroid picture!" },
+      { title: "No Scrubs", artist: "TLC", lyric: "I don't want no scrub, a scrub is a guy that can't get no love from me" },
+      { title: "Gold Digger", artist: "Kanye West", lyric: "Now I ain't sayin' she a gold digger" },
+      { title: "Yeah!", artist: "Usher", lyric: "Peace up, A-Town down, yeah, yeah, yeah!" },
+      { title: "Hotline Bling", artist: "Drake", lyric: "You used to call me on my cell phone, late night when you need my love" },
+      { title: "Ice Ice Baby", artist: "Vanilla Ice", lyric: "All right stop, collaborate and listen, Ice is back with my brand new invention" }
+    ]
+  },
+  {
+    id: "guilty_pleasures", name: "Guilty Pleasures", emoji: "🪩", accent: "#FF5D73",
+    songs: [
+      { title: "Barbie Girl", artist: "Aqua", lyric: "I'm a Barbie girl, in the Barbie world, life in plastic, it's fantastic" },
+      { title: "All Star", artist: "Smash Mouth", lyric: "Somebody once told me the world is gonna roll me" },
+      { title: "Call Me Maybe", artist: "Carly Rae Jepsen", lyric: "Hey, I just met you, and this is crazy, but here's my number, so call me maybe" },
+      { title: "Mamma Mia", artist: "ABBA", lyric: "Mamma mia, here I go again, my my, how can I resist you?" },
+      { title: "Cotton Eye Joe", artist: "Rednex", lyric: "Where did you come from, where did you go, where did you come from Cotton Eye Joe?" },
+      { title: "Macarena", artist: "Los del Río", lyric: "Dale a tu cuerpo alegría Macarena, hey Macarena!" },
+      { title: "YMCA", artist: "Village People", lyric: "It's fun to stay at the Y-M-C-A!" },
+      { title: "Shake It Off", artist: "Taylor Swift", lyric: "Cause the players gonna play, play, play, play, play" }
+    ]
+  },
+  {
+    id: "boybands_girlbands", name: "Boy & Girl Bands", emoji: "🌟", accent: "#FF9F1C",
+    songs: [
+      { title: "What Makes You Beautiful", artist: "One Direction", lyric: "You don't know you're beautiful, oh oh, that's what makes you beautiful" },
+      { title: "Bye Bye Bye", artist: "NSYNC", lyric: "I don't wanna be a fool for you, just another player in your game for two" },
+      { title: "Back for Good", artist: "Take That", lyric: "Whatever I said, whatever I did, I didn't mean it, I just want you back for good" },
+      { title: "Shout Out to My Ex", artist: "Little Mix", lyric: "Here's to my ex, hey look at me now" },
+      { title: "Say My Name", artist: "Destiny's Child", lyric: "Say my name, say my name, if no one is around you, say baby I love you" },
+      { title: "Everybody", artist: "Backstreet Boys", lyric: "Everybody, rock your body, Backstreet's back, alright!" },
+      { title: "Love Machine", artist: "Girls Aloud", lyric: "I'm just a love machine and I won't work for nobody but you" },
+      { title: "Flying Without Wings", artist: "Westlife", lyric: "Well, for me it's waking up beside you, to watch the sunrise on your face" }
+    ]
   }
 ];

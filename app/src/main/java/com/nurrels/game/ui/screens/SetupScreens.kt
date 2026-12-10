@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,6 +73,7 @@ import com.nurrels.game.ui.components.NeonActionButton
 import com.nurrels.game.ui.components.NeonBackground
 import com.nurrels.game.ui.components.RecordingPulseAura
 import com.nurrels.game.ui.components.ScoreboardBar
+import com.nurrels.game.ui.components.SlurDisplayFontFamily
 import com.nurrels.game.ui.theme.NurrelsColors
 import com.nurrels.game.viewmodel.BattleRule
 import com.nurrels.game.viewmodel.GameUiState
@@ -107,8 +109,12 @@ fun SplashScreen() {
 
 @Composable
 fun HomeScreen(
+    afterDarkEnabled: Boolean,
+    onToggleAfterDark: () -> Unit,
     onPlayCoop: () -> Unit,
     onPlayBattle: () -> Unit,
+    onPlayKaraoke: () -> Unit,
+    onPlayTapeRot: () -> Unit,
     onPlayFreePlay: () -> Unit,
     onHapticTap: () -> Unit = {}
 ) {
@@ -122,7 +128,7 @@ fun HomeScreen(
     )
 
     NeonBackground(
-        accentColor = NurrelsColors.Cyan,
+        accentColor = if (afterDarkEnabled) Color(0xFFFF2A54) else NurrelsColors.Cyan,
         secondaryAccent = NurrelsColors.Magenta
     ) {
         Box(
@@ -134,15 +140,17 @@ fun HomeScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // TOP HALF HERO: Giant Cassette Mascot + Neon SLUR PNG
+                Spacer(Modifier.height(34.dp))
+
+                // TOP HERO: Giant Cassette Mascot + Neon SLUR PNG
                 Column(
                     modifier = Modifier
-                        .weight(1f)
                         .fillMaxWidth()
-                        .padding(top = 12.dp, bottom = 8.dp),
+                        .padding(top = 2.dp, bottom = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -151,52 +159,104 @@ fun HomeScreen(
                         contentDescription = "SLUR Mascot",
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .fillMaxWidth(0.68f)
+                            .fillMaxWidth(0.56f)
                             .aspectRatio(418f / 282f)
                             .scale(bobScale)
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(4.dp))
                     Image(
                         painter = painterResource(id = R.drawable.slur_wordmark),
                         contentDescription = "SLUR",
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .fillMaxWidth(0.84f)
+                            .fillMaxWidth(0.76f)
                             .aspectRatio(880f / 304f)
                     )
                 }
 
-                // BOTTOM HALF: 3 Full-Bleed Mode Art Banners (Co-op / Battle / Free Play)
+                // VISUAL MODE ART BANNERS: Co-op / Battle / Karaoke + Side-by-side Tape Rot | Free Play
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     VisualModeBanner(
-                        title = "Co-op",
+                        title = "CO-OP",
                         subtitle = "Work together. Beat the high score. Try not to laugh.",
                         artworkRes = R.drawable.mode_1v1,
                         accentColor = NurrelsColors.Gold,
+                        bannerHeight = 92.dp,
                         onClick = onPlayCoop
                     )
 
                     VisualModeBanner(
-                        title = "Battle",
-                        subtitle = "Solo glory, 1v1 duels, or team chaos",
+                        title = "BATTLE",
+                        subtitle = "Solo, 1v1, Teams & 60s Blitz",
                         artworkRes = R.drawable.mode_teams,
                         accentColor = NurrelsColors.Cyan,
+                        bannerHeight = 92.dp,
                         onClick = onPlayBattle
                     )
 
                     VisualModeBanner(
-                        title = "Free Play",
-                        subtitle = "No rules, no scores — pure backwards gibberish",
-                        artworkRes = R.drawable.mode_freeplay,
+                        title = "KARAOKE",
+                        subtitle = "Sing it backwards. Build a cursed choir.",
+                        artworkRes = R.drawable.mode_karaoke,
                         accentColor = NurrelsColors.Magenta,
-                        onClick = onPlayFreePlay
+                        bannerHeight = 92.dp,
+                        onClick = onPlayKaraoke
                     )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        CompactVisualModeTile(
+                            title = "TAPE ROT",
+                            subtitle = "Backwards telephone",
+                            artworkRes = R.drawable.mode_taperot,
+                            accentColor = NurrelsColors.Gold,
+                            modifier = Modifier.weight(1f),
+                            onClick = onPlayTapeRot
+                        )
+                        CompactVisualModeTile(
+                            title = "FREE PLAY",
+                            subtitle = "Pure gibberish",
+                            artworkRes = R.drawable.mode_freeplay,
+                            accentColor = NurrelsColors.Purple,
+                            modifier = Modifier.weight(1f),
+                            onClick = onPlayFreePlay
+                        )
+                    }
                 }
+            }
+
+            // Top-left After Dark pack toggle pill
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(top = 8.dp, start = 14.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        if (afterDarkEnabled) Color(0xFFFF2A54).copy(alpha = 0.25f)
+                        else NurrelsColors.SurfaceElevated.copy(alpha = 0.78f)
+                    )
+                    .border(
+                        width = if (afterDarkEnabled) 1.5.dp else 1.dp,
+                        color = if (afterDarkEnabled) Color(0xFFFF2A54) else Color.White.copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(20.dp)
+                    )
+                    .clickable(onClick = onToggleAfterDark)
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+            ) {
+                Text(
+                    text = if (afterDarkEnabled) "🌶️ AFTER DARK: ON" else "🌶️ AFTER DARK",
+                    color = if (afterDarkEnabled) Color(0xFFFF6B81) else NurrelsColors.TextSecondary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.8.sp
+                )
             }
 
             IconButton(
@@ -227,12 +287,21 @@ fun HomeScreen(
             containerColor = NurrelsColors.Surface,
             titleContentColor = Color.White,
             textContentColor = NurrelsColors.TextSecondary,
-            title = { Text("How to Play", fontWeight = FontWeight.Black) },
+            title = {
+                Text(
+                    "HOW TO PLAY",
+                    fontFamily = SlurDisplayFontFamily,
+                    fontStyle = FontStyle.Italic,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 24.sp
+                )
+            },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     RuleStep("1", "Co-op", "Play up to 20 rounds as a group. Every phrase is hidden — copy the reverse audio and crack it together.")
-                    RuleStep("2", "Battle (Solo, 1v1 & Teams)", "Choose Mixtape (our categories) or Freestyle (record your own), then play Traditional or Pass the Bomb (+1 for every rival that fails until someone cracks it!).")
-                    RuleStep("3", "Free Play", "Zero rules, zero scores — say or type anything and laugh at the rewind.")
+                    RuleStep("2", "Battle (Solo, 1v1, Teams & 60s Blitz)", "Play Mixtape or Freestyle in Traditional or Pass the Bomb, or race the clock in 60s Blitz.")
+                    RuleStep("3", "Backwards Karaoke", "Sing a lyric up to 20s, pass the reversed vocal around endless singers, then mix the whole cursed choir together!")
+                    RuleStep("4", "Tape Rot & Free Play", "Mutate a phrase down an endless backwards telephone chain in Tape Rot, or mess around freely in Free Play.")
                 }
             },
             confirmButton = {
@@ -248,7 +317,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun VisualModeBanner(
+fun VisualModeBanner(
     title: String,
     subtitle: String,
     artworkRes: Int,
@@ -275,9 +344,9 @@ private fun VisualModeBanner(
                 .fillMaxSize()
                 .background(
                     Brush.horizontalGradient(
-                        0.0f to Color(0xF00E0A22),
-                        0.52f to Color(0xCC100B26),
-                        0.82f to Color(0x28100B26),
+                        0.0f to Color(0xF20E0A22),
+                        0.56f to Color(0xCC100B26),
+                        0.84f to Color(0x28100B26),
                         1.0f to Color.Transparent
                     )
                 )
@@ -290,31 +359,95 @@ private fun VisualModeBanner(
         Column(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .fillMaxWidth(0.70f)
+                .fillMaxWidth(0.74f)
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = title,
+                text = title.uppercase(),
                 color = Color.White,
-                fontSize = 26.sp,
+                fontSize = 27.sp,
+                fontFamily = SlurDisplayFontFamily,
+                fontStyle = FontStyle.Italic,
                 fontWeight = FontWeight.Black,
-                letterSpacing = (-0.3).sp
+                letterSpacing = 0.6.sp
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 color = accentColor,
-                fontSize = 13.sp,
+                fontSize = 12.5.sp,
                 fontWeight = FontWeight.ExtraBold,
-                lineHeight = 17.sp
+                lineHeight = 16.sp
             )
         }
     }
 }
 
 @Composable
-private fun SetupSubMenuHeader(
+fun CompactVisualModeTile(
+    title: String,
+    subtitle: String,
+    artworkRes: Int,
+    accentColor: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .height(94.dp)
+            .shadow(12.dp, RoundedCornerShape(22.dp), ambientColor = accentColor, spotColor = accentColor)
+            .clip(RoundedCornerShape(22.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Image(
+            painter = painterResource(id = artworkRes),
+            contentDescription = title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to Color(0x550E0A22),
+                        0.45f to Color(0xB80E0A22),
+                        1.0f to Color(0xF20E0A22)
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .border(1.5.dp, accentColor.copy(alpha = 0.6f), RoundedCornerShape(22.dp))
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 14.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = title.uppercase(),
+                color = Color.White,
+                fontSize = 21.sp,
+                fontFamily = SlurDisplayFontFamily,
+                fontStyle = FontStyle.Italic,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.5.sp
+            )
+            Text(
+                text = subtitle,
+                color = accentColor,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+    }
+}
+
+@Composable
+fun SetupSubMenuHeader(
     title: String,
     kicker: String?,
     onBack: () -> Unit
@@ -333,10 +466,13 @@ private fun SetupSubMenuHeader(
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(
-                    title,
+                    text = title.uppercase(),
                     color = Color.White,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Black
+                    fontSize = 28.sp,
+                    fontFamily = SlurDisplayFontFamily,
+                    fontStyle = FontStyle.Italic,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.6.sp
                 )
                 if (!kicker.isNullOrBlank()) {
                     Text(
@@ -372,7 +508,7 @@ private fun RuleStep(num: String, title: String, desc: String) {
 }
 
 // -----------------------------------------------------------------------------
-// BATTLE HUB (SOLO / 1V1 / TEAMS — MATCHING HOMEPAGE VISUAL TILE BANNERS)
+// BATTLE HUB (SOLO / 1V1 / TEAMS / 60s BLITZ — MATCHING HOMEPAGE ART BANNERS)
 // -----------------------------------------------------------------------------
 @Composable
 fun BattleHubScreen(
@@ -392,37 +528,48 @@ fun BattleHubScreen(
                 onBack = { viewModel.goHome() }
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(18.dp))
 
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
                 VisualModeBanner(
-                    title = "Solo",
+                    title = "SOLO",
                     subtitle = "Just you, your dignity, and a high score.",
                     artworkRes = R.drawable.mode_solo,
                     accentColor = NurrelsColors.Gold,
-                    bannerHeight = 132.dp,
+                    bannerHeight = 112.dp,
                     onClick = { viewModel.openSoloSetup() }
                 )
 
                 VisualModeBanner(
-                    title = "1v1",
+                    title = "1V1",
                     subtitle = "Two players. One phone. Zero mercy.",
                     artworkRes = R.drawable.mode_1v1,
                     accentColor = NurrelsColors.Cyan,
-                    bannerHeight = 132.dp,
+                    bannerHeight = 112.dp,
                     onClick = { viewModel.selectBattlePlayers(oneOnOne = true) }
                 )
 
                 VisualModeBanner(
-                    title = "Teams",
+                    title = "TEAMS",
                     subtitle = "2–4 squads. Maximum chaos.",
                     artworkRes = R.drawable.mode_teams,
                     accentColor = NurrelsColors.Magenta,
-                    bannerHeight = 132.dp,
+                    bannerHeight = 112.dp,
                     onClick = { viewModel.selectBattlePlayers(oneOnOne = false) }
+                )
+
+                VisualModeBanner(
+                    title = "60s BLITZ",
+                    subtitle = "Rapid-fire 1–2 word sprint against the clock.",
+                    artworkRes = R.drawable.mode_blitz,
+                    accentColor = Color(0xFFFF6B35),
+                    bannerHeight = 112.dp,
+                    onClick = { viewModel.openBlitzSetup() }
                 )
             }
         }
@@ -460,8 +607,8 @@ fun BattleSourceScreen(
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 VisualModeBanner(
-                    title = "Mixtape",
-                    subtitle = "Spin our categories, roll 1–4 words, mimic the hidden tape.",
+                    title = "MIXTAPE",
+                    subtitle = "Spin our categories & roll 1–4 words.",
                     artworkRes = R.drawable.mode_mixtape,
                     accentColor = NurrelsColors.Cyan,
                     bannerHeight = 152.dp,
@@ -469,7 +616,7 @@ fun BattleSourceScreen(
                 )
 
                 VisualModeBanner(
-                    title = "Freestyle",
+                    title = "FREESTYLE",
                     subtitle = if (state.battleIsOneOnOne) {
                         "Record any phrase you want and arm a Pass the Bomb trap."
                     } else {
@@ -496,13 +643,10 @@ fun BattleScoringScreen(
     val formatLabel = if (state.battleIsOneOnOne) "1v1" else "Teams"
     val sourceLabel = if (state.phraseSource == PhraseSource.MIXTAPE) "Mixtape" else "Freestyle"
 
-    val tradDesc = when {
-        state.battleIsOneOnOne ->
-            "Mimic the hidden tape and crack your own rewind for +1."
-        state.phraseSource == PhraseSource.FREESTYLE ->
-            "Record any phrase, mimic it backwards — your squad cracks it for +1."
-        else ->
-            "Mimic the hidden tape. Your squad races the clock for +1."
+    val tradDesc = if (state.battleIsOneOnOne) {
+        "Score points by answering your own clip correctly."
+    } else {
+        "Score points by your team answering correctly."
     }
 
     NeonBackground(accentColor = NurrelsColors.Gold, secondaryAccent = NurrelsColors.Magenta) {
@@ -526,7 +670,7 @@ fun BattleScoringScreen(
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 VisualModeBanner(
-                    title = "Traditional",
+                    title = "TRADITIONAL",
                     subtitle = tradDesc,
                     artworkRes = R.drawable.mode_traditional,
                     accentColor = NurrelsColors.Cyan,
@@ -535,8 +679,8 @@ fun BattleScoringScreen(
                 )
 
                 VisualModeBanner(
-                    title = "Pass the Bomb",
-                    subtitle = "Pass the reverse clip to rivals. +1 for every team that fails — ends the second someone cracks it!",
+                    title = "PASS THE BOMB",
+                    subtitle = "Score points on the other teams answering incorrectly.",
                     artworkRes = R.drawable.mode_bomb,
                     accentColor = NurrelsColors.Gold,
                     bannerHeight = 156.dp,
@@ -1082,10 +1226,13 @@ private fun CustomPhraseComposeBody(
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        title,
+                        text = title.uppercase(),
                         color = Color.White,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.Black
+                        fontSize = 28.sp,
+                        fontFamily = SlurDisplayFontFamily,
+                        fontStyle = FontStyle.Italic,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.6.sp
                     )
                 }
             }

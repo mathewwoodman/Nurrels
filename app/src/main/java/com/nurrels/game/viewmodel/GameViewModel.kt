@@ -14,8 +14,13 @@ import com.nurrels.game.audio.SoundEffects
 import com.nurrels.game.audio.SynthesizedAudio
 import com.nurrels.game.audio.TtsManager
 import com.nurrels.game.audio.VoiceRecorder
+import com.nurrels.game.audio.WavProcessor
 import com.nurrels.game.data.GameCategory
+import com.nurrels.game.data.KaraokeGenre
+import com.nurrels.game.data.KaraokeSong
+import com.nurrels.game.data.KaraokeSongbook
 import com.nurrels.game.data.WordBank
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 import android.content.Context
@@ -46,7 +52,24 @@ enum class GameScreen {
     TEAM_GUESS,
     RESULT_SPLASH,
     COMEDY_REPLAY,
-    VICTORY
+    VICTORY,
+    // Backwards Karaoke (Choir Studio)
+    KARAOKE_SOURCE,
+    KARAOKE_GENRE,
+    KARAOKE_LEAD,
+    KARAOKE_PASS,
+    KARAOKE_SINGER,
+    KARAOKE_MIXER,
+    // Tape Rot (Backwards Telephone)
+    TAPE_ROT_SOURCE,
+    TAPE_ROT_ORIGIN,
+    TAPE_ROT_PASS,
+    TAPE_ROT_MIMIC,
+    TAPE_ROT_REVEAL,
+    // 60-Second Blitz
+    BLITZ_SETUP,
+    BLITZ_PLAY,
+    BLITZ_SUMMARY
 }
 
 enum class GameMode {
@@ -54,7 +77,10 @@ enum class GameMode {
     COOP,
     BATTLE_1V1,
     BATTLE_TEAMS,
-    FREE_PLAY
+    FREE_PLAY,
+    KARAOKE,
+    TAPE_ROT,
+    BLITZ
 }
 
 enum class PhraseSource {
@@ -92,9 +118,30 @@ data class RoundRecord(
     val flippedFile: File?
 )
 
+data class KaraokeTrack(
+    val id: Int,
+    val label: String,
+    val isOriginal: Boolean,
+    val color: Color,
+    val forwardFile: File,
+    val reverseFile: File,
+    val waveform: List<Float>,
+    val selectedForChoir: Boolean
+)
+
+data class TapeRotStep(
+    val stepNumber: Int,
+    val label: String,
+    val color: Color,
+    val forwardFile: File,
+    val reverseFile: File,
+    val waveform: List<Float>
+)
+
 data class GameUiState(
     val screen: GameScreen = GameScreen.SPLASH,
     val mode: GameMode = GameMode.BATTLE_TEAMS,
+    val afterDarkEnabled: Boolean = false,
 
     // Solo & Co-op setup & persisted bests
     val soloTotalRounds: Int? = 10, // 1..20 or null (Endless)
@@ -170,7 +217,32 @@ data class GameUiState(
     val lastRoundWon: Boolean = false,
     val timedOut: Boolean = false,
     val winnerTeam: Team? = null,
-    val roundHistory: List<RoundRecord> = emptyList()
+    val roundHistory: List<RoundRecord> = emptyList(),
+
+    // Backwards Karaoke (Choir Studio) state
+    val karaokeIsMixtape: Boolean = true,
+    val karaokeGenre: KaraokeGenre? = null,
+    val karaokeSong: KaraokeSong? = null,
+    val karaokeTracks: List<KaraokeTrack> = emptyList(),
+    val karaokePlayBackwards: Boolean = false,
+    val karaokeIsMixing: Boolean = false,
+    val karaokeMixedFile: File? = null,
+
+    // Tape Rot (Backwards Telephone) state
+    val tapeRotIsMixtape: Boolean = true,
+    val tapeRotOriginPhrase: String = "",
+    val tapeRotSteps: List<TapeRotStep> = emptyList(),
+    val tapeRotPromptFile: File? = null,
+    val tapeRotPromptWave: List<Float> = emptyList(),
+
+    // 60-Second Blitz state
+    val blitzDurationSec: Int = 60,
+    val blitzSecondsLeft: Int = 60,
+    val blitzScore: Int = 0,
+    val blitzSkipped: Int = 0,
+    val blitzBestScore: Int = 0,
+    val isNewBlitzRecord: Boolean = false,
+    val blitzHasRecordedCurrent: Boolean = false
 ) {
     val currentTeam: Team
         get() = teams.getOrElse(currentTeamIndex) { teams.first() }
@@ -190,10 +262,13 @@ data class GameUiState(
         get() = if (mode == GameMode.SOLO) soloTotalRounds else coopTotalRounds
 
     /**
-     * All written answers are hidden everywhere — speakers & bomb defusers always mimic by ear!
+     * Solo, Co-op, 1v1 Traditional, and Pass the Bomb opponents stay hidden;
+     * Teams • Mixtape • Traditional reveals the phrase to the speaker for funnier attempts & crisp syllables!
      */
     val shouldHideAnswerOnPrompt: Boolean
-        get() = true
+        get() = !(mode == GameMode.BATTLE_TEAMS &&
+            battleRule == BattleRule.TRADITIONAL &&
+            phraseSource == PhraseSource.MIXTAPE)
 
     val currentSpeakerName: String
         get() = when {
@@ -231,6 +306,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("slur_prefs", Context.MODE_PRIVATE)
     private val audioDir = File(application.cacheDir, "audio").apply { mkdirs() }
     private val historyDir = File(audioDir, "history").apply { mkdirs() }
+    private val karaokeDir = File(audioDir, "karaoke").apply { mkdirs() }
+    private val tapeRotDir = File(audioDir, "taperot").apply { mkdirs() }
     private val ttsManager = TtsManager(application)
     private val voiceRecorder = VoiceRecorder()
     private val audioPlayer = AudioPlayer()
@@ -239,10 +316,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(
         GameUiState(
+            afterDarkEnabled = prefs.getBoolean("after_dark_enabled", false),
             soloBestScore = prefs.getInt("solo_best_score", 0),
             soloBestStreak = prefs.getInt("solo_best_streak", 0),
             coopBestScore = prefs.getInt("coop_best_score", 0),
-            coopBestStreak = prefs.getInt("coop_best_streak", 0)
+            coopBestStreak = prefs.getInt("coop_best_streak", 0),
+            blitzBestScore = prefs.getInt("blitz_best_score", 0)
         )
     )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
@@ -288,18 +367,28 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- Navigation ---
 
+    fun toggleAfterDark() {
+        haptics.tap()
+        val next = !_uiState.value.afterDarkEnabled
+        prefs.edit().putBoolean("after_dark_enabled", next).apply()
+        _uiState.update { it.copy(afterDarkEnabled = next) }
+    }
+
     fun goHome() {
         stopAllAudioAndTimers()
         haptics.pageTransition()
         _uiState.update {
             GameUiState(
                 screen = GameScreen.HOME,
+                afterDarkEnabled = it.afterDarkEnabled,
                 soloTotalRounds = it.soloTotalRounds,
                 soloBestScore = it.soloBestScore,
                 soloBestStreak = it.soloBestStreak,
                 coopTotalRounds = it.coopTotalRounds,
                 coopBestScore = it.coopBestScore,
                 coopBestStreak = it.coopBestStreak,
+                blitzDurationSec = it.blitzDurationSec,
+                blitzBestScore = it.blitzBestScore,
                 battleIsOneOnOne = it.battleIsOneOnOne,
                 phraseSource = it.phraseSource,
                 battleRule = it.battleRule,
@@ -315,6 +404,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val s = _uiState.value
         when (s.screen) {
             GameScreen.SOLO_SETUP,
+            GameScreen.BLITZ_SETUP,
             GameScreen.BATTLE_SOURCE -> openBattleHub()
             GameScreen.BATTLE_SCORING -> {
                 haptics.pageTransition()
@@ -329,6 +419,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 _uiState.update { it.copy(screen = prev) }
             }
+            GameScreen.KARAOKE_GENRE,
+            GameScreen.KARAOKE_LEAD -> openKaraokeSource()
+            GameScreen.TAPE_ROT_ORIGIN -> openTapeRotSource()
             else -> goHome()
         }
     }
@@ -1474,6 +1567,711 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // =========================================================================
+    // BACKWARDS KARAOKE — CHOIR STUDIO (20s MAX RECORDING + MULTI-TRACK MIXER)
+    // =========================================================================
+
+    private var maxRecCapJob: Job? = null
+
+    fun openKaraokeSource() {
+        stopAllAudioAndTimers()
+        clearTurnAudioState()
+        haptics.pageTransition()
+        _uiState.update {
+            it.copy(
+                mode = GameMode.KARAOKE,
+                karaokeTracks = emptyList(),
+                karaokeMixedFile = null,
+                karaokePlayBackwards = false,
+                screen = GameScreen.KARAOKE_SOURCE
+            )
+        }
+    }
+
+    fun selectKaraokeSource(isMixtape: Boolean) {
+        haptics.pageTransition()
+        clearDirFiles(karaokeDir)
+        if (isMixtape) {
+            _uiState.update {
+                it.copy(
+                    karaokeIsMixtape = true,
+                    karaokeGenre = null,
+                    karaokeSong = null,
+                    karaokeTracks = emptyList(),
+                    karaokeMixedFile = null,
+                    screen = GameScreen.KARAOKE_GENRE
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    karaokeIsMixtape = false,
+                    karaokeGenre = null,
+                    karaokeSong = null,
+                    karaokeTracks = emptyList(),
+                    karaokeMixedFile = null,
+                    recordError = null,
+                    screen = GameScreen.KARAOKE_LEAD
+                )
+            }
+        }
+    }
+
+    fun selectKaraokeGenre(genre: KaraokeGenre) {
+        haptics.pageTransition()
+        val song = genre.songs.random()
+        _uiState.update {
+            it.copy(
+                karaokeGenre = genre,
+                karaokeSong = song,
+                recordError = null,
+                screen = GameScreen.KARAOKE_LEAD
+            )
+        }
+    }
+
+    fun shuffleKaraokeSong() {
+        haptics.tap()
+        val genre = _uiState.value.karaokeGenre ?: return
+        val current = _uiState.value.karaokeSong
+        val pool = genre.songs.filterNot { it.title == current?.title }.ifEmpty { genre.songs }
+        _uiState.update { it.copy(karaokeSong = pool.random()) }
+    }
+
+    fun startKaraokeRecord(isLead: Boolean) {
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording || recordStartJob?.isActive == true) return
+        audioPlayer.stop()
+        _uiState.update { it.copy(recordError = null) }
+        haptics.recordStart()
+        recordStartJob = viewModelScope.launch {
+            delay(75L)
+            if (!voiceRecorder.startRecording()) {
+                _uiState.update { it.copy(recordError = "Couldn't access microphone — check permission.") }
+                return@launch
+            }
+            // Enforce crisp 20-second Karaoke cap!
+            maxRecCapJob?.cancel()
+            maxRecCapJob = viewModelScope.launch {
+                delay(20_000L)
+                if (_uiState.value.isRecording) {
+                    if (isLead) stopKaraokeLeadRecord() else stopKaraokeSingerRecord()
+                }
+            }
+        }
+    }
+
+    fun stopKaraokeLeadRecord() {
+        maxRecCapJob?.cancel()
+        maxRecCapJob = null
+        val wasWaiting = recordStartJob?.isActive == true
+        recordStartJob?.cancel()
+        recordStartJob = null
+        if (!_uiState.value.isRecording) {
+            if (wasWaiting) {
+                haptics.wrongBuzz()
+                _uiState.update { it.copy(recordError = "Hold while singing!") }
+            }
+            return
+        }
+        _uiState.update { it.copy(isProcessingRecording = true) }
+        viewModelScope.launch {
+            val res = voiceRecorder.stopAndProcess(
+                outputDir = karaokeDir,
+                rawFileName = "lead_forward.wav",
+                flippedFileName = "lead_reverse.wav"
+            )
+            haptics.recordStop()
+            res.fold(
+                onSuccess = { rec ->
+                    soundEffects.playPop()
+                    haptics.pageTransition()
+                    val origTrack = KaraokeTrack(
+                        id = 0,
+                        label = "Original Lead",
+                        isOriginal = true,
+                        color = Color(0xFFFFD166),
+                        forwardFile = rec.rawFile,
+                        reverseFile = rec.flippedFile,
+                        waveform = rec.rawWaveform,
+                        selectedForChoir = false
+                    )
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            promptForwardFile = rec.rawFile,
+                            promptReverseFile = rec.flippedFile,
+                            promptForwardWave = rec.rawWaveform,
+                            promptReverseWave = rec.flippedWaveform,
+                            karaokeTracks = listOf(origTrack),
+                            karaokeMixedFile = null,
+                            playbackSpeed = 1.0f,
+                            screen = GameScreen.KARAOKE_PASS
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    haptics.wrongBuzz()
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            recordError = err.message ?: "Hold while singing!"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun proceedToKaraokeSinger() {
+        stopAllAudioAndTimers()
+        haptics.pageTransition()
+        _uiState.update {
+            it.copy(
+                recordError = null,
+                playbackSpeed = 1.0f,
+                screen = GameScreen.KARAOKE_SINGER
+            )
+        }
+    }
+
+    fun stopKaraokeSingerRecord(customName: String = "") {
+        maxRecCapJob?.cancel()
+        maxRecCapJob = null
+        val wasWaiting = recordStartJob?.isActive == true
+        recordStartJob?.cancel()
+        recordStartJob = null
+        if (!_uiState.value.isRecording) {
+            if (wasWaiting) {
+                haptics.wrongBuzz()
+                _uiState.update { it.copy(recordError = "Hold while singing!") }
+            }
+            return
+        }
+        _uiState.update { it.copy(isProcessingRecording = true) }
+        viewModelScope.launch {
+            val singerNum = _uiState.value.karaokeTracks.size // 1..N (since track 0 is Original Lead)
+            val res = voiceRecorder.stopAndProcess(
+                outputDir = karaokeDir,
+                rawFileName = "singer_${singerNum}_slur.wav",
+                flippedFileName = "singer_${singerNum}_flipped.wav"
+            )
+            haptics.recordStop()
+            res.fold(
+                onSuccess = { rec ->
+                    soundEffects.playPop()
+                    haptics.pageTransition()
+                    val cleanName = customName.trim().ifEmpty { "Singer $singerNum" }
+                    val trackColor = TEAM_PALETTE[(singerNum - 1) % TEAM_PALETTE.size]
+                    val newTrack = KaraokeTrack(
+                        id = singerNum,
+                        label = cleanName,
+                        isOriginal = false,
+                        color = trackColor,
+                        forwardFile = rec.flippedFile, // Flipped forwards = their singing!
+                        reverseFile = rec.rawFile,     // Raw backwards = demon chant!
+                        waveform = rec.flippedWaveform,
+                        selectedForChoir = true
+                    )
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            karaokeTracks = it.karaokeTracks + newTrack,
+                            karaokeMixedFile = null,
+                            screen = GameScreen.KARAOKE_PASS
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    haptics.wrongBuzz()
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            recordError = err.message ?: "Hold while singing!"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun finishKaraokeToMixer() {
+        stopAllAudioAndTimers()
+        soundEffects.playSuccessFanfare()
+        haptics.winCelebration()
+        _uiState.update {
+            it.copy(
+                karaokePlayBackwards = false,
+                karaokeMixedFile = null,
+                screen = GameScreen.KARAOKE_MIXER
+            )
+        }
+    }
+
+    fun toggleKaraokeTrackSelection(trackId: Int) {
+        haptics.tap()
+        audioPlayer.stop()
+        _uiState.update { state ->
+            state.copy(
+                karaokeTracks = state.karaokeTracks.map { t ->
+                    if (t.id == trackId) t.copy(selectedForChoir = !t.selectedForChoir) else t
+                },
+                karaokeMixedFile = null
+            )
+        }
+    }
+
+    fun setKaraokeMixerBackwards(backwards: Boolean) {
+        haptics.tap()
+        audioPlayer.stop()
+        _uiState.update { it.copy(karaokePlayBackwards = backwards, karaokeMixedFile = null) }
+    }
+
+    fun playKaraokeTrackSolo(track: KaraokeTrack) {
+        haptics.tap()
+        val file = if (_uiState.value.karaokePlayBackwards) track.reverseFile else track.forwardFile
+        audioPlayer.play(file, "karaoke_solo_${track.id}", speed = 1.0f)
+    }
+
+    fun playKaraokeChoir() {
+        haptics.tap()
+        val state = _uiState.value
+        val selected = state.karaokeTracks.filter { it.selectedForChoir }
+        if (selected.isEmpty()) return
+        val files = selected.map { if (state.karaokePlayBackwards) it.reverseFile else it.forwardFile }
+        viewModelScope.launch {
+            _uiState.update { it.copy(karaokeIsMixing = true) }
+            val outFile = File(karaokeDir, "choir_mix_${System.currentTimeMillis()}.wav")
+            val mixed = withContext(Dispatchers.IO) {
+                WavProcessor.mixWavFiles(files, outFile)
+            }
+            _uiState.update { it.copy(karaokeIsMixing = false, karaokeMixedFile = mixed) }
+            mixed?.let { audioPlayer.play(it, "karaoke_choir", speed = 1.0f) }
+        }
+    }
+
+    fun buildShareKaraokeChoirIntent(): Intent? {
+        haptics.tap()
+        val state = _uiState.value
+        val file = state.karaokeMixedFile ?: run {
+            val selected = state.karaokeTracks.filter { it.selectedForChoir }
+            if (selected.isEmpty()) return null
+            val files = selected.map { if (state.karaokePlayBackwards) it.reverseFile else it.forwardFile }
+            WavProcessor.mixWavFiles(files, File(karaokeDir, "slur_choir_share.wav"))
+        } ?: return null
+        if (!file.exists()) return null
+        val app = getApplication<Application>()
+        val uri = FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", file)
+        return Intent(Intent.ACTION_SEND).apply {
+            type = "audio/wav"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TEXT, "Listen to our cursed SLUR Backwards Choir! 🎤😂")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+
+    // =========================================================================
+    // TAPE ROT — BACKWARDS TELEPHONE (ENDLESS CHAIN + EVOLUTION TIMELINE)
+    // =========================================================================
+
+    fun openTapeRotSource() {
+        stopAllAudioAndTimers()
+        clearTurnAudioState()
+        haptics.pageTransition()
+        _uiState.update {
+            it.copy(
+                mode = GameMode.TAPE_ROT,
+                tapeRotSteps = emptyList(),
+                tapeRotOriginPhrase = "",
+                tapeRotPromptFile = null,
+                screen = GameScreen.TAPE_ROT_SOURCE
+            )
+        }
+    }
+
+    fun selectTapeRotSource(isMixtape: Boolean) {
+        haptics.pageTransition()
+        clearDirFiles(tapeRotDir)
+        val phrase = if (isMixtape) {
+            val cats = WordBank.activeCategories(_uiState.value.afterDarkEnabled)
+            val cat = cats.random()
+            val wc = listOf(2, 3, 4).random()
+            WordBank.pickPhrase(cat, wc, emptySet())
+        } else ""
+        _uiState.update {
+            it.copy(
+                tapeRotIsMixtape = isMixtape,
+                tapeRotOriginPhrase = phrase,
+                tapeRotSteps = emptyList(),
+                tapeRotPromptFile = null,
+                recordError = null,
+                screen = GameScreen.TAPE_ROT_ORIGIN
+            )
+        }
+    }
+
+    fun shuffleTapeRotPhrase() {
+        haptics.tap()
+        val cats = WordBank.activeCategories(_uiState.value.afterDarkEnabled)
+        val cat = cats.random()
+        val wc = listOf(2, 3, 4).random()
+        val phrase = WordBank.pickPhrase(cat, wc, setOf(_uiState.value.tapeRotOriginPhrase.lowercase()))
+        _uiState.update { it.copy(tapeRotOriginPhrase = phrase) }
+    }
+
+    fun startTapeRotOriginRecord() {
+        startHoldRecordBackwards()
+    }
+
+    fun stopTapeRotOriginRecord() {
+        val wasWaiting = recordStartJob?.isActive == true
+        recordStartJob?.cancel()
+        recordStartJob = null
+        if (!_uiState.value.isRecording) {
+            if (wasWaiting) {
+                haptics.wrongBuzz()
+                _uiState.update { it.copy(recordError = "Hold while speaking!") }
+            }
+            return
+        }
+        _uiState.update { it.copy(isProcessingRecording = true) }
+        viewModelScope.launch {
+            val res = voiceRecorder.stopAndProcess(
+                outputDir = tapeRotDir,
+                rawFileName = "step_0_forward.wav",
+                flippedFileName = "step_0_reverse.wav"
+            )
+            haptics.recordStop()
+            res.fold(
+                onSuccess = { rec ->
+                    soundEffects.playPop()
+                    haptics.pageTransition()
+                    val originStep = TapeRotStep(
+                        stepNumber = 1,
+                        label = "Player 1 (Origin)",
+                        color = Color(0xFFFFD166),
+                        forwardFile = rec.rawFile,
+                        reverseFile = rec.flippedFile,
+                        waveform = rec.rawWaveform
+                    )
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            tapeRotSteps = listOf(originStep),
+                            tapeRotPromptFile = rec.flippedFile, // Reverse clip for Player 2!
+                            tapeRotPromptWave = rec.flippedWaveform,
+                            playbackSpeed = 1.0f,
+                            screen = GameScreen.TAPE_ROT_PASS
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    haptics.wrongBuzz()
+                    _uiState.update {
+                        it.copy(isProcessingRecording = false, recordError = err.message ?: "Hold while speaking!")
+                    }
+                }
+            )
+        }
+    }
+
+    fun proceedToTapeRotMimic() {
+        stopAllAudioAndTimers()
+        haptics.pageTransition()
+        _uiState.update {
+            it.copy(recordError = null, playbackSpeed = 1.0f, screen = GameScreen.TAPE_ROT_MIMIC)
+        }
+    }
+
+    fun playTapeRotPrompt() {
+        haptics.tap()
+        val state = _uiState.value
+        state.tapeRotPromptFile?.let { file ->
+            audioPlayer.play(file, "taperot_prompt", speed = state.playbackSpeed)
+        }
+    }
+
+    fun stopTapeRotMimicRecord() {
+        val wasWaiting = recordStartJob?.isActive == true
+        recordStartJob?.cancel()
+        recordStartJob = null
+        if (!_uiState.value.isRecording) {
+            if (wasWaiting) {
+                haptics.wrongBuzz()
+                _uiState.update { it.copy(recordError = "Hold while speaking!") }
+            }
+            return
+        }
+        _uiState.update { it.copy(isProcessingRecording = true) }
+        viewModelScope.launch {
+            val stepNum = _uiState.value.tapeRotSteps.size + 1
+            val res = voiceRecorder.stopAndProcess(
+                outputDir = tapeRotDir,
+                rawFileName = "step_${stepNum}_slur.wav",
+                flippedFileName = "step_${stepNum}_flipped.wav"
+            )
+            haptics.recordStop()
+            res.fold(
+                onSuccess = { rec ->
+                    soundEffects.playPop()
+                    haptics.pageTransition()
+                    val step = TapeRotStep(
+                        stepNumber = stepNum,
+                        label = "Player $stepNum",
+                        color = TEAM_PALETTE[(stepNum - 2).coerceAtLeast(0) % TEAM_PALETTE.size],
+                        forwardFile = rec.flippedFile, // Flipped forwards = degraded phrase!
+                        reverseFile = rec.rawFile,     // Raw backwards = prompt for NEXT player!
+                        waveform = rec.flippedWaveform
+                    )
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            tapeRotSteps = it.tapeRotSteps + step,
+                            // Next player hears THIS player's backwards slur so the tape rots with every handoff!
+                            tapeRotPromptFile = rec.rawFile,
+                            tapeRotPromptWave = rec.rawWaveform,
+                            screen = GameScreen.TAPE_ROT_PASS
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    haptics.wrongBuzz()
+                    _uiState.update {
+                        it.copy(isProcessingRecording = false, recordError = err.message ?: "Hold while speaking!")
+                    }
+                }
+            )
+        }
+    }
+
+    fun finishTapeRotToReveal() {
+        stopAllAudioAndTimers()
+        soundEffects.playSuccessFanfare()
+        haptics.winCelebration()
+        _uiState.update { it.copy(screen = GameScreen.TAPE_ROT_REVEAL) }
+    }
+
+    fun playTapeRotStep(step: TapeRotStep, backwards: Boolean) {
+        haptics.tap()
+        val file = if (backwards) step.reverseFile else step.forwardFile
+        audioPlayer.play(file, "taperot_step_${step.stepNumber}_${if (backwards) "rev" else "fwd"}", speed = 1.0f)
+    }
+
+    fun playTapeRotFullEvolution() {
+        haptics.tap()
+        val steps = _uiState.value.tapeRotSteps
+        if (steps.isEmpty()) return
+        viewModelScope.launch {
+            val outFile = File(tapeRotDir, "evolution_${System.currentTimeMillis()}.wav")
+            val merged = withContext(Dispatchers.IO) {
+                WavProcessor.concatWavFiles(steps.map { it.forwardFile }, outFile)
+            }
+            merged?.let { audioPlayer.play(it, "taperot_evolution", speed = 1.0f) }
+        }
+    }
+
+    // =========================================================================
+    // 60-SECOND BLITZ — RAPID-FIRE SPEED SPRINT (1-2 WORD MIXTAPE PHRASES)
+    // =========================================================================
+
+    fun openBlitzSetup() {
+        stopAllAudioAndTimers()
+        haptics.pageTransition()
+        _uiState.update {
+            it.copy(mode = GameMode.BLITZ, screen = GameScreen.BLITZ_SETUP)
+        }
+    }
+
+    fun setBlitzDuration(seconds: Int) {
+        haptics.tap()
+        _uiState.update { it.copy(blitzDurationSec = seconds) }
+    }
+
+    fun startBlitzMatch() {
+        stopAllAudioAndTimers()
+        clearTurnAudioState()
+        clearHistoryFiles()
+        haptics.pageTransition()
+        val dur = _uiState.value.blitzDurationSec
+        _uiState.update {
+            it.copy(
+                mode = GameMode.BLITZ,
+                blitzSecondsLeft = dur,
+                blitzScore = 0,
+                blitzSkipped = 0,
+                isNewBlitzRecord = false,
+                blitzHasRecordedCurrent = false,
+                usedPhrases = emptySet(),
+                roundHistory = emptyList(),
+                lastGuessFeedback = null,
+                screen = GameScreen.BLITZ_PLAY
+            )
+        }
+        loadNextBlitzPhrase()
+        startBlitzCountdown()
+    }
+
+    private fun startBlitzCountdown() {
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            var remaining = _uiState.value.blitzSecondsLeft
+            while (isActive && remaining > 0) {
+                delay(1000L)
+                remaining -= 1
+                _uiState.update { it.copy(blitzSecondsLeft = remaining) }
+                if (remaining in 1..5) {
+                    soundEffects.playCountdownTick(urgent = remaining <= 2)
+                    haptics.countdownPulse(urgent = remaining <= 2)
+                }
+            }
+            if (isActive && _uiState.value.screen == GameScreen.BLITZ_PLAY) {
+                finishBlitzRun()
+            }
+        }
+    }
+
+    private fun loadNextBlitzPhrase() {
+        val state = _uiState.value
+        val (cat, phrase) = WordBank.pickQuickBlitzPhrase(state.afterDarkEnabled, state.usedPhrases)
+        _uiState.update {
+            it.copy(
+                selectedCategory = cat,
+                secretPhrase = phrase,
+                hasKnownPhraseText = true,
+                usedPhrases = it.usedPhrases + phrase.lowercase(),
+                recordedAudio = null,
+                blitzHasRecordedCurrent = false,
+                lastGuessFeedback = null,
+                recordError = null,
+                isSynthesizing = true
+            )
+        }
+        synthesizePhrase(phrase)
+    }
+
+    fun releaseBlitzRecordBackwards() {
+        val wasWaiting = recordStartJob?.isActive == true
+        recordStartJob?.cancel()
+        recordStartJob = null
+        if (!_uiState.value.isRecording) {
+            if (wasWaiting) {
+                haptics.wrongBuzz()
+                _uiState.update { it.copy(recordError = "Hold while speaking!") }
+            }
+            return
+        }
+        _uiState.update { it.copy(isProcessingRecording = true) }
+        viewModelScope.launch {
+            val tagNum = _uiState.value.roundHistory.size + 1
+            val res = voiceRecorder.stopAndProcess(
+                outputDir = historyDir,
+                rawFileName = "blitz_${tagNum}_slur.wav",
+                flippedFileName = "blitz_${tagNum}_flipped.wav"
+            )
+            haptics.recordStop()
+            res.fold(
+                onSuccess = { rec ->
+                    soundEffects.playPop()
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            recordedAudio = rec,
+                            blitzHasRecordedCurrent = true,
+                            recordError = null
+                        )
+                    }
+                    // Immediately auto-play their flipped clip to keep the Blitz pace electric!
+                    audioPlayer.play(rec.flippedFile, "team_flipped", speed = 1.0f)
+                },
+                onFailure = { err ->
+                    haptics.wrongBuzz()
+                    _uiState.update {
+                        it.copy(isProcessingRecording = false, recordError = err.message ?: "Hold while speaking!")
+                    }
+                }
+            )
+        }
+    }
+
+    fun submitBlitzGuess(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        val state = _uiState.value
+        val match = PhraseMatcher.matchGuess(state.secretPhrase, listOf(clean))
+        if (match.isMatch) {
+            audioPlayer.stop()
+            soundEffects.playSuccessFanfare()
+            haptics.winCelebration()
+            val nextScore = state.blitzScore + 1
+            var best = state.blitzBestScore
+            var isNew = state.isNewBlitzRecord
+            if (nextScore > best) {
+                best = nextScore
+                isNew = true
+                prefs.edit().putInt("blitz_best_score", best).apply()
+            }
+            val rec = RoundRecord(
+                roundNumber = state.roundHistory.size + 1,
+                teamId = 0,
+                ownerName = state.selectedCategory?.name ?: "Blitz",
+                ownerColor = state.selectedCategory?.accentColor ?: Color(0xFFFFD166),
+                phrase = state.secretPhrase,
+                won = true,
+                solveTimeSec = null,
+                rawFile = state.recordedAudio?.rawFile,
+                flippedFile = state.recordedAudio?.flippedFile
+            )
+            _uiState.update {
+                it.copy(
+                    blitzScore = nextScore,
+                    blitzBestScore = best,
+                    isNewBlitzRecord = isNew,
+                    roundHistory = it.roundHistory + rec
+                )
+            }
+            loadNextBlitzPhrase()
+        } else {
+            soundEffects.playFailBuzzer()
+            haptics.wrongBuzz()
+            _uiState.update {
+                it.copy(
+                    lastGuessFeedback = "Not \"$clean\"!",
+                    wrongGuessShakeTrigger = it.wrongGuessShakeTrigger + 1
+                )
+            }
+        }
+    }
+
+    fun skipBlitzPhrase() {
+        audioPlayer.stop()
+        haptics.tap()
+        val state = _uiState.value
+        val rec = RoundRecord(
+            roundNumber = state.roundHistory.size + 1,
+            teamId = 0,
+            ownerName = state.selectedCategory?.name ?: "Skipped",
+            ownerColor = Color(0xFFFF5D73),
+            phrase = state.secretPhrase,
+            won = false,
+            solveTimeSec = null,
+            rawFile = state.recordedAudio?.rawFile,
+            flippedFile = state.recordedAudio?.flippedFile
+        )
+        _uiState.update {
+            it.copy(
+                blitzSkipped = it.blitzSkipped + 1,
+                roundHistory = it.roundHistory + rec
+            )
+        }
+        loadNextBlitzPhrase()
+    }
+
+    private fun finishBlitzRun() {
+        stopAllAudioAndTimers()
+        soundEffects.playSuccessFanfare()
+        haptics.winCelebration()
+        _uiState.update { it.copy(screen = GameScreen.BLITZ_SUMMARY) }
+    }
+
     fun rematch() {
         haptics.tap()
         when (_uiState.value.mode) {
@@ -1481,6 +2279,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             GameMode.COOP -> startCoopMatch()
             GameMode.BATTLE_1V1, GameMode.BATTLE_TEAMS -> startBattleMatch()
             GameMode.FREE_PLAY -> openFreePlaySetup()
+            GameMode.KARAOKE -> openKaraokeSource()
+            GameMode.TAPE_ROT -> openTapeRotSource()
+            GameMode.BLITZ -> startBlitzMatch()
         }
     }
 
@@ -1491,6 +2292,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         autoAdvanceJob = null
         recordStartJob?.cancel()
         recordStartJob = null
+        maxRecCapJob?.cancel()
+        maxRecCapJob = null
         haptics.cancelAll()
         audioPlayer.stop()
         if (voiceRecorder.isRecording.value) {
@@ -1519,8 +2322,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun clearHistoryFiles() {
+        clearDirFiles(historyDir)
+    }
+
+    private fun clearDirFiles(dir: File) {
         try {
-            historyDir.listFiles()?.forEach { it.delete() }
+            dir.listFiles()?.forEach { it.delete() }
         } catch (_: Throwable) {
         }
     }

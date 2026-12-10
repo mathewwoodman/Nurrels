@@ -357,6 +357,33 @@ fun ScoreboardBar(
                     }
                 }
             }
+
+            GameMode.KARAOKE, GameMode.TAPE_ROT, GameMode.BLITZ -> {
+                val (label, accent) = when (mode) {
+                    GameMode.KARAOKE -> "🎤 KARAOKE" to NurrelsColors.Magenta
+                    GameMode.TAPE_ROT -> "📼 TAPE ROT" to NurrelsColors.Gold
+                    else -> "⚡ 60s BLITZ" to NurrelsColors.Cyan
+                }
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+                    color = NurrelsColors.Surface,
+                    border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))
+                ) {
+                    Box(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            color = accent,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                }
+            }
         }
 
         if (trailingContent != null) {

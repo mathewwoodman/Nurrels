@@ -254,11 +254,21 @@
       text-transform: uppercase;
     }
     h1, h2, h3, p { margin: 0; }
+    .slur-title {
+      font-family: 'SlurDisplay', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-style: italic;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
     .headline {
-      font-size: 27px;
-      font-weight: 900;
+      font-family: 'SlurDisplay', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-style: italic;
+      font-size: 28px;
+      font-weight: 700;
       text-align: center;
-      letter-spacing: -0.4px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
     }
     .subtext {
       font-size: 13.5px;
@@ -289,6 +299,7 @@
     .btn-gold { background: linear-gradient(90deg, #FFD166, #F77F00); color: #1A0E00; box-shadow: 0 8px 24px rgba(255, 209, 102, 0.25); }
     .btn-party { background: linear-gradient(90deg, #00F5D4, #FF3CAC); color: #fff; box-shadow: 0 8px 24px rgba(255, 60, 172, 0.28); }
     .btn-magenta { background: linear-gradient(90deg, #FF3CAC, #9B5DE5); color: #fff; }
+    .btn-coral { background: linear-gradient(90deg, #FF4D6D, #FF8C42); color: #fff; box-shadow: 0 8px 24px rgba(255, 77, 109, 0.34); }
     .btn-ghost { background: transparent; color: var(--muted); height: 40px; font-size: 13px; }
 
     /* Full-Bleed Visual Mode Banners */
@@ -301,7 +312,7 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      padding: 16px 22px;
+      padding: 14px 20px;
       border: 1.5px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
       transition: transform 0.12s;
@@ -320,7 +331,7 @@
     .mode-banner-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(11, 9, 26, 0.92) 0%, rgba(11, 9, 26, 0.72) 48%, rgba(11, 9, 26, 0.12) 100%);
+      background: linear-gradient(90deg, rgba(11, 9, 26, 0.94) 0%, rgba(11, 9, 26, 0.76) 52%, rgba(11, 9, 26, 0.14) 100%);
       pointer-events: none;
     }
     .mode-banner-content {
@@ -328,21 +339,123 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      max-width: 66%;
+      gap: 2px;
+      max-width: 72%;
     }
     .mode-title {
-      font-size: 24px;
-      font-weight: 900;
+      font-family: 'SlurDisplay', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-style: italic;
+      font-size: 26px;
+      font-weight: 700;
+      text-transform: uppercase;
       color: #fff;
-      letter-spacing: -0.3px;
+      letter-spacing: 0.6px;
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      line-height: 1.08;
     }
     .mode-desc {
-      font-size: 13px;
-      font-weight: 700;
-      color: rgba(248, 249, 255, 0.84);
-      line-height: 1.3;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: rgba(248, 249, 255, 0.88);
+      line-height: 1.28;
+    }
+    .compact-tile-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    .compact-tile {
+      position: relative;
+      height: 92px;
+      border-radius: 22px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 11px 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+    }
+    .compact-tile:active { transform: scale(0.97); }
+    .compact-tile-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 9, 26, 0.30) 0%, rgba(11, 9, 26, 0.72) 50%, rgba(11, 9, 26, 0.95) 100%);
+      pointer-events: none;
+    }
+    .after-dark-pill {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      z-index: 10;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(33, 28, 74, 0.82);
+      color: var(--sub);
+    }
+    .after-dark-pill.on {
+      border: 1.5px solid #FF2A54;
+      background: rgba(255, 42, 84, 0.26);
+      color: #FF6B81;
+      box-shadow: 0 0 18px rgba(255, 42, 84, 0.35);
+    }
+    .genre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    .genre-card {
+      height: 112px;
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1.5px solid rgba(255,255,255,0.18);
+    }
+    .genre-card:active { transform: scale(0.97); }
+    .mixer-track {
+      width: 100%;
+      border-radius: 18px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--surface);
+      border: 1.5px solid rgba(255,255,255,0.12);
+    }
+    .mixer-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+      transition: width 0.08s linear;
     }
 
     /* Centered Cassette Reel Wrapper (Dead-Center behind Record Button & Countdown Timer) */
@@ -761,8 +874,10 @@
       cursor: pointer;
     }
     .giant-answer {
+      font-family: 'SlurDisplay', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-style: italic;
       font-size: clamp(36px, 11vw, 56px);
-      font-weight: 900;
+      font-weight: 700;
       line-height: 1.08;
       color: #fff;
       text-transform: uppercase;
@@ -787,8 +902,10 @@
       background: radial-gradient(circle at center, rgba(255, 77, 109, 0.22), transparent 72%);
     }
     .hero-answer-text {
+      font-family: 'SlurDisplay', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-style: italic;
       font-size: clamp(28px, 8.5vw, 40px);
-      font-weight: 900;
+      font-weight: 700;
       text-transform: uppercase;
       color: #fff;
       margin-top: 6px;
@@ -1043,40 +1160,60 @@
 
     <!-- 1. HOME SCREEN -->
     <section id="screen-home" class="screen">
-      <button class="icon-btn" style="position:absolute;top:10px;right:16px;z-index:10;width:38px;height:38px;font-size:15px;" onclick="vibe(18);openModal(true)">?</button>
-      <div style="flex:1;display:flex;flex-direction:column;padding:10px 18px 14px;min-height:0;">
-        <!-- TOP HALF HERO: HUGE Cassette Mascot + Provided Neon SLUR PNG -->
-        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 0 6px;">
-          <img src="icons/mascot-plain.png" alt="SLUR Mascot" class="mascot-bob" style="width:68%;max-width:250px;height:auto;display:block;" />
-          <img src="icons/slur_wordmark.png" alt="SLUR" style="width:84%;max-width:320px;height:auto;display:block;" />
+      <button id="after-dark-btn" class="after-dark-pill" onclick="toggleAfterDark()">🌶️ AFTER DARK</button>
+      <button class="icon-btn" style="position:absolute;top:10px;right:14px;z-index:10;width:38px;height:38px;font-size:15px;" onclick="vibe(18);openModal(true)">?</button>
+      <div class="scroll-body" style="padding:46px 18px 16px;gap:10px;">
+        <!-- TOP HERO: Cassette Mascot + Provided Neon SLUR PNG -->
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0 6px;">
+          <img src="icons/mascot-plain.png" alt="SLUR Mascot" class="mascot-bob" style="width:54%;max-width:210px;height:auto;display:block;" />
+          <img src="icons/slur_wordmark.png" alt="SLUR" style="width:74%;max-width:280px;height:auto;display:block;" />
         </div>
 
-        <!-- BOTTOM HALF: 3 Visual Mode Art Banners -->
-        <div style="display:flex;flex-direction:column;gap:11px;flex-shrink:0;">
-          <div class="mode-banner" style="height:102px;border-color:rgba(255,209,102,0.55);" onclick="openCoopSetup()">
+        <!-- VISUAL MODE ART BANNERS: Co-op / Battle / Karaoke + Side-by-side Tape Rot | Free Play -->
+        <div style="display:flex;flex-direction:column;gap:10px;flex-shrink:0;">
+          <div class="mode-banner" style="height:90px;border-color:rgba(255,209,102,0.55);" onclick="openCoopSetup()">
             <img src="icons/mode_1v1.jpg" alt="" class="mode-banner-bg" />
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
-              <div class="mode-title">Co-op</div>
+              <div class="mode-title">CO-OP</div>
               <div class="mode-desc" style="color:var(--gold);">Work together. Beat the high score. Try not to laugh.</div>
             </div>
           </div>
 
-          <div class="mode-banner" style="height:102px;border-color:rgba(0,245,212,0.55);" onclick="openBattleHub()">
+          <div class="mode-banner" style="height:90px;border-color:rgba(0,245,212,0.55);" onclick="openBattleHub()">
             <img src="icons/mode_teams.jpg" alt="" class="mode-banner-bg" />
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
-              <div class="mode-title">Battle</div>
-              <div class="mode-desc" style="color:var(--cyan);">Solo glory, 1v1 duels, or team chaos</div>
+              <div class="mode-title">BATTLE</div>
+              <div class="mode-desc" style="color:var(--cyan);">Solo, 1v1, Teams &amp; 60s Blitz</div>
             </div>
           </div>
 
-          <div class="mode-banner" style="height:102px;border-color:rgba(255,60,172,0.55);" onclick="openFfaSetup()">
-            <img src="icons/mode_freeplay.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner" style="height:90px;border-color:rgba(255,60,172,0.55);" onclick="openKaraokeSource()">
+            <img src="icons/mode_karaoke.jpg" alt="" class="mode-banner-bg" />
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
-              <div class="mode-title">Free Play</div>
-              <div class="mode-desc" style="color:var(--magenta);">No rules, no scores — pure backwards gibberish</div>
+              <div class="mode-title">KARAOKE</div>
+              <div class="mode-desc" style="color:var(--magenta);">Sing it backwards. Build a cursed choir.</div>
+            </div>
+          </div>
+
+          <div class="compact-tile-row">
+            <div class="compact-tile" style="border-color:rgba(255,209,102,0.6);" onclick="openTapeRotSource()">
+              <img src="icons/mode_taperot.jpg" alt="" class="mode-banner-bg" />
+              <div class="compact-tile-scrim"></div>
+              <div style="position:relative;z-index:2;">
+                <div class="mode-title" style="font-size:20px;">TAPE ROT</div>
+                <div class="mode-desc" style="font-size:11px;color:var(--gold);">Backwards telephone</div>
+              </div>
+            </div>
+            <div class="compact-tile" style="border-color:rgba(155,93,229,0.65);" onclick="openFfaSetup()">
+              <img src="icons/mode_freeplay.jpg" alt="" class="mode-banner-bg" />
+              <div class="compact-tile-scrim"></div>
+              <div style="position:relative;z-index:2;">
+                <div class="mode-title" style="font-size:20px;">FREE PLAY</div>
+                <div class="mode-desc" style="font-size:11px;color:#C77DFF;">Pure gibberish</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1088,7 +1225,7 @@
       <div class="topbar">
         <button class="icon-btn" onclick="goHome()">←</button>
         <div>
-          <div style="font-size:24px;font-weight:900;line-height:1.1;">Co-op</div>
+          <div class="slur-title" style="font-size:26px;line-height:1.05;">CO-OP</div>
           <div style="font-size:12px;font-weight:700;color:var(--sub);">One squad, hidden phrases. Chase a high score together.</div>
         </div>
       </div>
@@ -1124,40 +1261,49 @@
       </div>
     </section>
 
-    <!-- 2B-0. BATTLE HUB (SOLO / 1V1 / TEAMS VISUAL ART TILES) -->
+    <!-- 2B-0. BATTLE HUB (SOLO / 1V1 / TEAMS / 60s BLITZ VISUAL ART TILES) -->
     <section id="screen-battle-hub" class="screen">
       <div class="topbar">
         <button class="icon-btn" onclick="goHome()">←</button>
         <div>
-          <div style="font-size:24px;font-weight:900;line-height:1.1;">Battle</div>
+          <div class="slur-title" style="font-size:26px;line-height:1.05;">BATTLE</div>
           <div style="font-size:12px;font-weight:700;color:var(--sub);">Pick your arena</div>
         </div>
       </div>
-      <div class="scroll-body" style="gap:14px;padding-top:14px;">
-        <div class="mode-banner" style="height:126px;border-color:rgba(255,209,102,0.55);" onclick="openSoloSetup()">
+      <div class="scroll-body" style="gap:12px;padding-top:12px;">
+        <div class="mode-banner" style="height:108px;border-color:rgba(255,209,102,0.55);" onclick="openSoloSetup()">
           <img src="icons/mode_solo.jpg" alt="" class="mode-banner-bg" />
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
-            <div class="mode-title">Solo</div>
+            <div class="mode-title">SOLO</div>
             <div class="mode-desc" style="color:var(--gold);">Just you, your dignity, and a high score.</div>
           </div>
         </div>
 
-        <div class="mode-banner" style="height:126px;border-color:rgba(0,245,212,0.55);" onclick="selectBattlePlayers(true)">
+        <div class="mode-banner" style="height:108px;border-color:rgba(0,245,212,0.55);" onclick="selectBattlePlayers(true)">
           <img src="icons/mode_1v1.jpg" alt="" class="mode-banner-bg" />
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
-            <div class="mode-title">1v1</div>
+            <div class="mode-title">1V1</div>
             <div class="mode-desc" style="color:var(--cyan);">Two players. One phone. Zero mercy.</div>
           </div>
         </div>
 
-        <div class="mode-banner" style="height:126px;border-color:rgba(255,60,172,0.55);" onclick="selectBattlePlayers(false)">
+        <div class="mode-banner" style="height:108px;border-color:rgba(255,60,172,0.55);" onclick="selectBattlePlayers(false)">
           <img src="icons/mode_teams.jpg" alt="" class="mode-banner-bg" />
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
-            <div class="mode-title">Teams</div>
+            <div class="mode-title">TEAMS</div>
             <div class="mode-desc" style="color:var(--magenta);">2–4 squads. Maximum chaos.</div>
+          </div>
+        </div>
+
+        <div class="mode-banner" style="height:108px;border-color:rgba(255,107,53,0.65);" onclick="openBlitzSetup()">
+          <img src="icons/mode_blitz.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">60S BLITZ</div>
+            <div class="mode-desc" style="color:#FF8C42;">Rapid-fire 1–2 word sprint against the clock.</div>
           </div>
         </div>
       </div>
@@ -1168,7 +1314,7 @@
       <div class="topbar">
         <button class="icon-btn" onclick="openBattleHub()">←</button>
         <div>
-          <div style="font-size:24px;font-weight:900;line-height:1.1;">Solo</div>
+          <div class="slur-title" style="font-size:26px;line-height:1.05;">SOLO</div>
           <div style="font-size:12px;font-weight:700;color:var(--sub);">Just you, your dignity, and a personal best.</div>
         </div>
       </div>
@@ -1209,7 +1355,7 @@
       <div class="topbar">
         <button class="icon-btn" onclick="openBattleHub()">←</button>
         <div>
-          <div id="source-title" style="font-size:24px;font-weight:900;line-height:1.1;">1v1</div>
+          <div id="source-title" class="slur-title" style="font-size:26px;line-height:1.05;">1V1</div>
           <div style="font-size:12px;font-weight:700;color:var(--sub);">Where do the phrases come from?</div>
         </div>
       </div>
@@ -1218,8 +1364,8 @@
           <img src="icons/mode_mixtape.jpg" alt="" class="mode-banner-bg" />
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
-            <div class="mode-title">Mixtape</div>
-            <div class="mode-desc" style="color:var(--cyan);">Spin our categories, roll 1–4 words, mimic the hidden tape.</div>
+            <div class="mode-title">MIXTAPE</div>
+            <div class="mode-desc" style="color:var(--cyan);">Spin our categories &amp; roll 1–4 words.</div>
           </div>
         </div>
 
@@ -1227,7 +1373,7 @@
           <img src="icons/mode_freestyle.jpg" alt="" class="mode-banner-bg" />
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
-            <div class="mode-title">Freestyle</div>
+            <div class="mode-title">FREESTYLE</div>
             <div id="freestyle-source-desc" class="mode-desc" style="color:var(--magenta);">Record any phrase you want. Make them suffer.</div>
           </div>
         </div>
@@ -1239,7 +1385,7 @@
       <div class="topbar">
         <button class="icon-btn" onclick="showScreen('battle-source')">←</button>
         <div>
-          <div id="scoring-title" style="font-size:24px;font-weight:900;line-height:1.1;">Teams • Mixtape</div>
+          <div id="scoring-title" class="slur-title" style="font-size:26px;line-height:1.05;">TEAMS • MIXTAPE</div>
           <div style="font-size:12px;font-weight:700;color:var(--sub);">Pick how you score</div>
         </div>
       </div>
@@ -1248,8 +1394,8 @@
           <img src="icons/mode_traditional.jpg" alt="" class="mode-banner-bg" />
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
-            <div class="mode-title">Traditional</div>
-            <div id="traditional-score-desc" class="mode-desc" style="color:var(--cyan);">Mimic the hidden tape. Your squad races the clock for +1.</div>
+            <div class="mode-title">TRADITIONAL</div>
+            <div id="traditional-score-desc" class="mode-desc" style="color:var(--cyan);">Score points by your team answering correctly.</div>
           </div>
         </div>
 
@@ -1257,8 +1403,8 @@
           <img src="icons/mode_bomb.jpg" alt="" class="mode-banner-bg" />
           <div class="mode-banner-scrim"></div>
           <div class="mode-banner-content">
-            <div class="mode-title">Pass the Bomb</div>
-            <div class="mode-desc" style="color:var(--gold);">Pass the reverse clip to rivals. +1 per team that fails — ends the second someone cracks it!</div>
+            <div class="mode-title">PASS THE BOMB</div>
+            <div class="mode-desc" style="color:var(--gold);">Score points on the other teams answering incorrectly.</div>
           </div>
         </div>
       </div>
@@ -1269,7 +1415,7 @@
       <div class="topbar">
         <button class="icon-btn" onclick="backFromBattleSetup()">←</button>
         <div>
-          <div style="font-size:24px;font-weight:900;line-height:1.1;">Lineup</div>
+          <div class="slur-title" style="font-size:26px;line-height:1.05;">LINEUP</div>
           <div id="battle-setup-kicker" style="font-size:12px;font-weight:800;color:var(--cyan);letter-spacing:0.6px;">1V1 • MIXTAPE • TRADITIONAL</div>
         </div>
       </div>
@@ -1321,7 +1467,7 @@
         <div id="pass-emblem" class="pass-emblem">🔄</div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
           <div id="pass-kicker" style="font-size:13px;font-weight:900;letter-spacing:2.2px;color:var(--cyan);">ROUND OVER</div>
-          <div id="pass-target-name" style="font-size:36px;font-weight:900;letter-spacing:-0.5px;color:#fff;">PASS TO NEXT PLAYER</div>
+          <div id="pass-target-name" class="slur-title" style="font-size:36px;color:#fff;">PASS TO NEXT PLAYER</div>
           <div id="pass-sub" class="subtext" style="max-width:300px;font-size:15px;">Hand the phone over before tapping ready.</div>
         </div>
         <div style="width:100%;display:flex;flex-direction:column;gap:10px;margin-top:10px;">
@@ -1336,7 +1482,7 @@
       <div id="ffa-record-aura" class="record-pulse-aura"></div>
       <div class="topbar" style="position:relative;z-index:2;">
         <button class="icon-btn" onclick="goHome()">←</button>
-        <div style="font-size:24px;font-weight:900;">Free Play</div>
+        <div class="slur-title" style="font-size:26px;">FREE PLAY</div>
       </div>
       <div class="scroll-body" style="justify-content:space-between;position:relative;z-index:2;">
         <div class="chip-row">
@@ -1566,7 +1712,7 @@
         </div>
         <div style="text-align:center;">
           <div id="victory-kicker" style="font-size:13px;font-weight:900;color:var(--gold);letter-spacing:2.4px;">WINNERS</div>
-          <div id="victory-name" style="font-size:34px;font-weight:900;margin-top:4px;line-height:1.1;">Team Neon</div>
+          <div id="victory-name" class="slur-title" style="font-size:36px;margin-top:4px;line-height:1.1;">TEAM NEON</div>
           <div id="victory-sub" style="font-size:14px;color:var(--sub);margin-top:5px;"></div>
           <div id="victory-best-badge" style="display:none;margin-top:8px;"></div>
         </div>
@@ -1583,16 +1729,374 @@
         <button class="btn btn-ghost" onclick="goHome()">Home</button>
       </div>
     </section>
+
+    <!-- 10. BACKWARDS KARAOKE (CHOIR STUDIO) -->
+    <section id="screen-karaoke-source" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="goHome()">←</button>
+        <div>
+          <div class="slur-title" style="font-size:26px;line-height:1.05;">KARAOKE</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">Sing it backwards. Build a cursed choir.</div>
+        </div>
+      </div>
+      <div class="scroll-body" style="gap:16px;padding-top:16px;">
+        <div class="mode-banner" style="height:146px;border-color:rgba(0,245,212,0.55);" onclick="selectKaraokeSource(true)">
+          <img src="icons/mode_mixtape.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">MIXTAPE</div>
+            <div class="mode-desc" style="color:var(--cyan);">Pick a music genre &amp; sing a famous lyric line (up to 20s).</div>
+          </div>
+        </div>
+        <div class="mode-banner" style="height:146px;border-color:rgba(255,60,172,0.55);" onclick="selectKaraokeSource(false)">
+          <img src="icons/mode_freestyle.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">FREESTYLE</div>
+            <div class="mode-desc" style="color:var(--magenta);">Belt out any song line you like — up to 20 seconds.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-karaoke-genre" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openKaraokeSource()">←</button>
+        <div>
+          <div class="slur-title" style="font-size:26px;line-height:1.05;">PICK A GENRE</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">64 iconic bangers ready to ruin</div>
+        </div>
+      </div>
+      <div class="scroll-body">
+        <div id="karaoke-genre-grid" class="genre-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-karaoke-lead" class="screen">
+      <div id="klead-record-aura" class="record-pulse-aura"></div>
+      <div class="topbar" style="justify-content:space-between;position:relative;z-index:2;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <span class="tag" style="background:rgba(255,209,102,0.18);color:var(--gold);border:1px solid var(--gold);">🎤 LEAD VOCALIST</span>
+        <div style="width:42px;"></div>
+      </div>
+      <div class="space-body" style="gap:10px;position:relative;z-index:2;">
+        <div id="klead-song-card" class="card" style="text-align:center;border-color:rgba(255,60,172,0.55);background:rgba(255,60,172,0.12);"></div>
+        <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:100%;display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:var(--sub);">
+            <span>MAX 20s</span>
+            <span id="klead-time-txt">0.0s / 20s</span>
+          </div>
+          <div class="progress-bar-wrap"><div id="klead-progress" class="progress-bar-fill"></div></div>
+          <div id="klead-live-wave" class="wave-bars" style="height:28px;opacity:0;"></div>
+          <div class="cassette-center-wrap" style="width:236px;height:236px;">
+            <div id="klead-record-spool" class="cassette-reel-sprite record-spool"></div>
+            <div id="klead-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
+          </div>
+          <div id="klead-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">HOLD TO SING (MAX 20s)</div>
+          <div id="klead-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-karaoke-pass" class="screen">
+      <div class="topbar" style="justify-content:space-between;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <span id="kpass-count-tag" class="tag" style="background:rgba(255,209,102,0.18);color:var(--gold);border:1px solid var(--gold);">🎤 CHOIR: 0 RECORDED</span>
+        <div style="width:42px;"></div>
+      </div>
+      <div class="space-body" style="justify-content:center;gap:22px;text-align:center;">
+        <div class="pass-emblem" style="border-color:var(--magenta);">🎤</div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <div id="kpass-kicker" style="font-size:13px;font-weight:900;letter-spacing:2px;color:var(--cyan);">LEAD VOCAL LOCKED IN!</div>
+          <div id="kpass-title" class="slur-title" style="font-size:36px;color:#fff;">PASS TO SINGER 1</div>
+          <div class="subtext" style="max-width:300px;">Pass to as many singers as you want — hit That's a Wrap whenever you're ready to mix the choir!</div>
+        </div>
+        <div style="width:100%;display:flex;flex-direction:column;gap:12px;">
+          <button id="kpass-next-btn" class="btn btn-party" style="height:60px;" onclick="openKaraokeSinger()">+ SINGER 1 — STEP UP!</button>
+          <button id="kpass-wrap-btn" class="btn btn-gold" style="display:none;height:60px;" onclick="openKaraokeMixer()">🎬 THAT'S A WRAP! MIX CHOIR</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-karaoke-singer" class="screen">
+      <div id="ksinger-record-aura" class="record-pulse-aura"></div>
+      <div class="topbar" style="justify-content:space-between;position:relative;z-index:2;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <span id="ksinger-tag" class="tag" style="background:rgba(0,245,212,0.18);color:var(--cyan);border:1px solid var(--cyan);">🎤 SINGER 1</span>
+        <div style="width:42px;"></div>
+      </div>
+      <div class="scroll-body" style="align-items:center;gap:12px;position:relative;z-index:2;">
+        <h2 class="headline" style="font-size:26px;">LISTEN &amp; SING IT BACK</h2>
+        <div class="input-row" style="width:100%;background:rgba(22,19,50,0.72);">
+          <input id="ksinger-name" type="text" placeholder="Singer name (optional)" />
+        </div>
+        <div id="ksinger-rev-card" class="audio-card" onclick="playKaraokeLeadReverse()">
+          <div class="audio-card-head">
+            <div class="play-circle" style="background:var(--magenta);"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
+            <div style="font-size:17px;font-weight:900;flex:1;">PLAY REVERSE VOCAL</div>
+            <div class="speed-pills" onclick="event.stopPropagation()">
+              <button class="speed-pill" data-speed="0.75" onclick="setSpeed(0.75)">0.75x</button>
+              <button class="speed-pill active" data-speed="1" onclick="setSpeed(1)">1.0x</button>
+            </div>
+          </div>
+          <div id="ksinger-rev-wave" class="wave-bars"></div>
+        </div>
+        <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="width:100%;display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:var(--sub);">
+            <span>MAX 20s</span>
+            <span id="ksinger-time-txt">0.0s / 20s</span>
+          </div>
+          <div class="progress-bar-wrap"><div id="ksinger-progress" class="progress-bar-fill"></div></div>
+          <div id="ksinger-live-wave" class="wave-bars" style="height:26px;opacity:0;"></div>
+          <div class="cassette-center-wrap" style="width:224px;height:224px;">
+            <div id="ksinger-record-spool" class="cassette-reel-sprite record-spool"></div>
+            <div id="ksinger-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
+          </div>
+          <div id="ksinger-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">HOLD TO SING BACKWARDS</div>
+          <div id="ksinger-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-karaoke-mixer" class="screen">
+      <div class="topbar" style="justify-content:space-between;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <div class="slur-title" style="font-size:24px;">CHOIR STUDIO</div>
+        <div style="width:42px;"></div>
+      </div>
+      <div class="scroll-body" style="align-items:center;gap:12px;">
+        <div id="kmixer-song-label" style="font-size:13px;font-weight:900;color:var(--gold);text-align:center;"></div>
+        <div class="chip-row">
+          <div id="kmixer-tab-fwd" class="chip selected" onclick="setKaraokeBackwards(false)">🎵 FORWARDS CHOIR</div>
+          <div id="kmixer-tab-rev" class="chip" onclick="setKaraokeBackwards(true)">👹 BACKWARDS DEMONS</div>
+        </div>
+        <button id="kmixer-play-choir-btn" class="btn btn-gold" style="height:64px;font-size:17px;" onclick="playKaraokeChoir()">▶ PLAY CHOIR</button>
+        <div style="width:100%;font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1px;">CHECK TRACKS TO INCLUDE • TAP ▶ TO SOLO</div>
+        <div id="kmixer-tracks" style="width:100%;display:flex;flex-direction:column;gap:10px;"></div>
+        <button class="btn btn-ghost" style="color:var(--cyan);font-weight:900;" onclick="shareKaraokeChoir()">📤 SHARE CHOIR MIX</button>
+      </div>
+      <div style="padding:10px 18px 16px;display:flex;flex-direction:column;gap:6px;">
+        <button class="btn btn-cyan" onclick="openKaraokeSource()">NEW SONG</button>
+        <button class="btn btn-ghost" onclick="goHome()">Home</button>
+      </div>
+    </section>
+
+    <!-- 11. TAPE ROT (BACKWARDS TELEPHONE) -->
+    <section id="screen-taperot-source" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="goHome()">←</button>
+        <div>
+          <div class="slur-title" style="font-size:26px;line-height:1.05;">TAPE ROT</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">Backwards telephone — watch a phrase decay into madness.</div>
+        </div>
+      </div>
+      <div class="scroll-body" style="gap:16px;padding-top:16px;">
+        <div class="mode-banner" style="height:146px;border-color:rgba(0,245,212,0.55);" onclick="selectTapeRotSource(true)">
+          <img src="icons/mode_mixtape.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">MIXTAPE</div>
+            <div class="mode-desc" style="color:var(--cyan);">Player 1 gets a surprise phrase from our deck.</div>
+          </div>
+        </div>
+        <div class="mode-banner" style="height:146px;border-color:rgba(255,209,102,0.55);" onclick="selectTapeRotSource(false)">
+          <img src="icons/mode_freestyle.jpg" alt="" class="mode-banner-bg" />
+          <div class="mode-banner-scrim"></div>
+          <div class="mode-banner-content">
+            <div class="mode-title">FREESTYLE</div>
+            <div class="mode-desc" style="color:var(--gold);">Player 1 invents any phrase to start the rot.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-taperot-origin" class="screen">
+      <div id="trorig-record-aura" class="record-pulse-aura"></div>
+      <div class="topbar" style="justify-content:space-between;position:relative;z-index:2;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <span class="tag" style="background:rgba(255,209,102,0.18);color:var(--gold);border:1px solid var(--gold);">📼 PLAYER 1 • ORIGIN</span>
+        <div style="width:42px;"></div>
+      </div>
+      <div class="space-body" style="gap:10px;position:relative;z-index:2;">
+        <div id="trorig-prompt-card" class="card" style="text-align:center;border-color:rgba(255,209,102,0.55);"></div>
+        <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div id="trorig-live-wave" class="wave-bars" style="height:30px;opacity:0;"></div>
+          <div class="cassette-center-wrap" style="width:246px;height:246px;">
+            <div id="trorig-record-spool" class="cassette-reel-sprite record-spool"></div>
+            <div id="trorig-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
+          </div>
+          <div id="trorig-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">HOLD TO RECORD ORIGIN</div>
+          <div id="trorig-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-taperot-pass" class="screen">
+      <div class="topbar" style="justify-content:space-between;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <span id="trpass-count-tag" class="tag" style="background:rgba(255,209,102,0.18);color:var(--gold);border:1px solid var(--gold);">📼 CHAIN: 1</span>
+        <div style="width:42px;"></div>
+      </div>
+      <div class="space-body" style="justify-content:center;gap:22px;text-align:center;">
+        <div class="pass-emblem" style="border-color:var(--gold);">📼</div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <div id="trpass-kicker" style="font-size:13px;font-weight:900;letter-spacing:2px;color:var(--cyan);">PLAYER 1 LOCKED IN!</div>
+          <div id="trpass-title" class="slur-title" style="font-size:36px;color:#fff;">PASS TO PLAYER 2</div>
+          <div id="trpass-sub" class="subtext" style="max-width:300px;">They'll only hear the previous player's backwards slur!</div>
+        </div>
+        <div style="width:100%;display:flex;flex-direction:column;gap:12px;">
+          <button id="trpass-next-btn" class="btn btn-party" style="height:60px;" onclick="openTapeRotMimic()">+ PLAYER 2 — LISTEN &amp; MIMIC</button>
+          <button id="trpass-wrap-btn" class="btn btn-gold" style="display:none;height:60px;" onclick="openTapeRotReveal()">🎬 THAT'S A WRAP! PLAY EVOLUTION</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-taperot-mimic" class="screen">
+      <div id="trmimic-record-aura" class="record-pulse-aura"></div>
+      <div class="topbar" style="justify-content:space-between;position:relative;z-index:2;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <span id="trmimic-tag" class="tag" style="background:rgba(255,209,102,0.18);color:var(--gold);border:1px solid var(--gold);">📼 PLAYER 2</span>
+        <div style="width:42px;"></div>
+      </div>
+      <div class="space-body" style="gap:10px;position:relative;z-index:2;">
+        <div style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;">
+          <h2 id="trmimic-headline" class="headline" style="font-size:28px;">COPY PLAYER 1</h2>
+          <div class="audio-card" onclick="playTapeRotPrompt()">
+            <div class="audio-card-head">
+              <div class="play-circle" style="background:var(--gold);"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
+              <div style="font-size:17px;font-weight:900;flex:1;">PLAY BACKWARDS CLIP</div>
+              <div class="speed-pills" onclick="event.stopPropagation()">
+                <button class="speed-pill" data-speed="0.75" onclick="setSpeed(0.75)">0.75x</button>
+                <button class="speed-pill active" data-speed="1" onclick="setSpeed(1)">1.0x</button>
+              </div>
+            </div>
+            <div id="trmimic-prompt-wave" class="wave-bars"></div>
+          </div>
+        </div>
+        <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div id="trmimic-live-wave" class="wave-bars" style="height:28px;opacity:0;"></div>
+          <div class="cassette-center-wrap" style="width:240px;height:240px;">
+            <div id="trmimic-record-spool" class="cassette-reel-sprite record-spool"></div>
+            <div id="trmimic-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
+          </div>
+          <div id="trmimic-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">HOLD TO MIMIC</div>
+          <div id="trmimic-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-taperot-reveal" class="screen">
+      <div class="topbar" style="justify-content:space-between;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <div class="slur-title" style="font-size:24px;">TAPE EVOLUTION</div>
+        <div style="width:42px;"></div>
+      </div>
+      <div class="scroll-body" style="align-items:center;gap:12px;">
+        <div id="trreveal-origin-wrap" style="display:none;text-align:center;">
+          <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:1.6px;">ORIGINAL PHRASE</div>
+          <div id="trreveal-origin-phrase" class="slur-title" style="font-size:28px;color:#fff;margin-top:4px;"></div>
+        </div>
+        <button id="trreveal-evo-btn" class="btn btn-gold" style="height:64px;font-size:16px;" onclick="playTapeRotFullEvolution()">▶ PLAY FULL EVOLUTION</button>
+        <div id="trreveal-steps" style="width:100%;display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+      <div style="padding:10px 18px 16px;display:flex;flex-direction:column;gap:6px;">
+        <button class="btn btn-cyan" onclick="openTapeRotSource()">NEW CHAIN</button>
+        <button class="btn btn-ghost" onclick="goHome()">Home</button>
+      </div>
+    </section>
+
+    <!-- 12. 60-SECOND BLITZ -->
+    <section id="screen-blitz-setup" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" onclick="openBattleHub()">←</button>
+        <div>
+          <div class="slur-title" style="font-size:26px;line-height:1.05;">60S BLITZ</div>
+          <div style="font-size:12px;font-weight:700;color:var(--sub);">Rapid-fire 1–2 word sprint on one clock.</div>
+        </div>
+      </div>
+      <div class="scroll-body">
+        <div id="blitz-best-card" class="card" style="display:none;border-color:rgba(255,209,102,0.55);background:rgba(255,209,102,0.10);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:900;color:var(--gold);letter-spacing:1.2px;">🏆 BLITZ RECORD</span>
+            <span id="blitz-best-val" style="font-size:18px;font-weight:900;color:#fff;">0 SOLVED</span>
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.2px;">CLOCK DURATION</div>
+        <div class="chip-row" id="blitz-dur-chips">
+          <div class="chip selected slur-title" style="font-size:22px;padding:18px 10px;" data-sec="60" onclick="setBlitzDuration(60)">60S</div>
+          <div class="chip slur-title" style="font-size:22px;padding:18px 10px;" data-sec="90" onclick="setBlitzDuration(90)">90S</div>
+          <div class="chip slur-title" style="font-size:22px;padding:18px 10px;" data-sec="120" onclick="setBlitzDuration(120)">120S</div>
+        </div>
+      </div>
+      <div style="padding:12px 18px 16px;">
+        <button class="btn btn-coral" style="height:64px;font-size:17px;" onclick="startBlitzMatch()">⚡ START BLITZ</button>
+      </div>
+    </section>
+
+    <section id="screen-blitz-play" class="screen">
+      <div id="blitz-record-aura" class="record-pulse-aura"></div>
+      <div class="topbar" style="justify-content:space-between;position:relative;z-index:2;">
+        <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
+        <div id="blitz-clock" class="slur-title" style="font-size:34px;color:var(--gold);">60S</div>
+        <div id="blitz-score-pill" class="tag" style="background:rgba(0,245,212,0.18);color:#fff;border:1.5px solid var(--cyan);font-size:14px;">⚡ 0</div>
+      </div>
+      <div class="scroll-body" style="align-items:center;gap:10px;position:relative;z-index:2;">
+        <div id="blitz-cat-pill" style="font-size:13px;font-weight:900;letter-spacing:1.6px;color:var(--cyan);"></div>
+        <div id="blitz-slots" class="slots-wrap"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;">
+          <button class="btn" style="height:54px;background:rgba(255,60,172,0.22);border:1.5px solid var(--magenta);color:#fff;" onclick="togglePlayPromptReverse()">⏪ REVERSE</button>
+          <button id="blitz-flipped-btn" class="btn" style="height:54px;background:rgba(0,245,212,0.14);border:1.5px solid rgba(0,245,212,0.4);color:#fff;" onclick="playBlitzFlipped()" disabled>↻ FLIPPED</button>
+        </div>
+        <div class="cassette-center-wrap" style="width:164px;height:164px;">
+          <div id="blitz-record-spool" class="cassette-reel-sprite record-spool"></div>
+          <div id="blitz-mic-btn" class="hold-mic-btn" style="width:92px;height:92px;position:relative;z-index:2;"><svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
+        </div>
+        <div id="blitz-rec-status" style="font-size:11.5px;font-weight:900;letter-spacing:1px;color:var(--sub);">HOLD TO MIMIC (AUTO-PLAYS FLIPPED)</div>
+        <div id="blitz-guess-wrap" style="width:100%;display:flex;flex-direction:column;gap:8px;">
+          <div class="input-row" style="background:rgba(11,9,26,0.72);border-color:rgba(255,255,255,0.22);">
+            <input id="blitz-guess-input" type="text" placeholder="Type answer..." autocomplete="off" autocorrect="off" />
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+            <button class="btn btn-cyan" style="height:50px;" onclick="submitBlitzGuess()">SUBMIT</button>
+            <button class="btn" style="height:50px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;" onclick="skipBlitzPhrase()">SKIP ⏭</button>
+          </div>
+          <div id="blitz-feedback" style="font-size:13px;font-weight:900;color:var(--coral);text-align:center;min-height:18px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-blitz-summary" class="screen">
+      <div class="scroll-body" style="align-items:center;padding-top:16px;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+          <img src="icons/mascot-plain.png" alt="" class="mascot-bob" style="width:94px;height:auto;display:block;" />
+          <div id="blitz-sum-sprite" class="sprite-4x4" style="width:128px;height:128px;"></div>
+        </div>
+        <div style="text-align:center;">
+          <div id="blitz-sum-kicker" style="font-size:14px;font-weight:900;color:var(--gold);letter-spacing:2px;">⚡ TIME'S UP!</div>
+          <div id="blitz-sum-score" class="slur-title" style="font-size:44px;color:#fff;margin-top:4px;">0 SOLVED</div>
+          <div id="blitz-sum-sub" style="font-size:13px;font-weight:800;color:var(--cyan);margin-top:4px;"></div>
+        </div>
+        <div id="blitz-sum-history-wrap" style="width:100%;display:none;flex-direction:column;gap:8px;margin-top:8px;">
+          <div style="font-size:11px;font-weight:900;color:var(--sub);letter-spacing:1.4px;">BLITZ RECAP • TAP TO REPLAY CLIPS</div>
+          <div id="blitz-sum-history" class="history-wrap"></div>
+        </div>
+      </div>
+      <div style="padding:10px 18px 16px;display:flex;flex-direction:column;gap:6px;">
+        <button class="btn btn-coral" onclick="startBlitzMatch()">⚡ PLAY AGAIN</button>
+        <button class="btn btn-ghost" onclick="goHome()">Home</button>
+      </div>
+    </section>
   </div>
 
   <!-- How to Play Modal -->
   <div id="rules-modal" class="modal-backdrop" onclick="if(event.target===this) openModal(false)">
     <div class="modal-card">
-      <h3 style="font-size:20px;font-weight:900;">How to Play</h3>
+      <h3 class="slur-title" style="font-size:24px;">HOW TO PLAY</h3>
       <p style="font-size:13px;color:var(--sub);line-height:1.5;">
         <strong>Co-op:</strong> Hidden answers, up to 20 rounds. Copy the reverse tape and crack it together.<br><br>
-        <strong>Battle (Solo, 1v1 &amp; Teams):</strong> Pick <strong>Mixtape</strong> (our categories) or <strong>Freestyle</strong> (record your own), then play <strong>Traditional</strong> or <strong>Pass the Bomb</strong> (+1 for every rival that fails — stops the second someone cracks it!).<br><br>
-        <strong>Free Play:</strong> Zero rules, zero scores — say or type anything and laugh at the rewind.
+        <strong>Battle (Solo, 1v1, Teams &amp; 60s Blitz):</strong> Play Mixtape or Freestyle in Traditional or Pass the Bomb, or race the clock in 60s Blitz.<br><br>
+        <strong>Backwards Karaoke:</strong> Sing a lyric up to 20s, pass the reversed vocal around endless singers, then mix the whole cursed choir together!<br><br>
+        <strong>Tape Rot &amp; Free Play:</strong> Mutate a phrase down an endless backwards telephone chain in Tape Rot, or mess around freely in Free Play.
       </p>
       <button class="btn btn-cyan" style="height:46px;" onclick="openModal(false)">GOT IT</button>
     </div>
@@ -2324,13 +2828,25 @@
       return (state.mode === 'battle_1v1' || state.mode === 'battle_teams') && state.phraseSource === 'freestyle';
     }
     function shouldHideAnswer() {
-      return true;
+      // Teams • Mixtape • Traditional reveals the phrase to the speaker ONLY (with a bold gate on Dice Roll)!
+      // Solo, Co-op, 1v1, Pass the Bomb opponents, & Freestyle stay ALWAYS hidden.
+      return !(state.mode === 'battle_teams' && state.battleRule === 'traditional' && state.phraseSource === 'mixtape');
+    }
+
+    function getActiveCategories() {
+      return state.afterDark && window.SLUR_AFTER_DARK_CATEGORY
+        ? [...window.SLUR_CATEGORIES, window.SLUR_AFTER_DARK_CATEGORY]
+        : window.SLUR_CATEGORIES;
     }
 
     function syncBlindDiceButton() {
       const gate = document.getElementById('hide-screen-gate');
       if (!gate) return;
-      gate.textContent = isPassTheBomb() ? '💣 PASS THE BOMB' : 'START';
+      const isSpeakerReveal = !shouldHideAnswer();
+      gate.className = isSpeakerReveal ? 'btn btn-coral' : 'btn btn-cyan';
+      gate.textContent = isPassTheBomb()
+        ? '💣 PASS THE BOMB'
+        : (isSpeakerReveal ? '🙈 SPEAKER ONLY — REVEAL' : 'START');
     }
 
     function proceedFromDice() {
@@ -2350,28 +2866,46 @@
 
     function applyBlindPromptUi() {
       const secretEl = document.getElementById('secret-phrase-text');
-      if (secretEl) secretEl.style.display = 'none';
       const kicker = document.getElementById('prompt-bomb-kicker');
+      const dotsEl = document.getElementById('prompt-blind-dots');
+      const showVisible = !shouldHideAnswer() && Boolean(state.phrase);
+
       if (kicker) {
         if (isPassTheBomb()) {
           kicker.style.display = 'block';
+          kicker.style.color = 'var(--gold)';
           kicker.textContent = `💣 ${guesserName().toUpperCase()} — MIMIC THE BOMB`;
+        } else if (showVisible) {
+          kicker.style.display = 'block';
+          kicker.style.color = '#FF6B81';
+          kicker.textContent = `🙈 ${speakerName().toUpperCase()} SPEAKER ONLY`;
         } else {
           kicker.style.display = 'none';
         }
       }
-      const dotsEl = document.getElementById('prompt-blind-dots');
+
+      if (showVisible) {
+        if (secretEl) {
+          secretEl.style.display = 'block';
+          secretEl.className = 'slur-title';
+          secretEl.textContent = state.phrase.toUpperCase();
+        }
+        if (dotsEl) dotsEl.innerHTML = '';
+        return;
+      }
+
+      if (secretEl) secretEl.style.display = 'none';
       if (!dotsEl) return;
       const phrase = (state.phrase || '').trim();
       const words = phrase ? phrase.split(/\s+/) : [];
       if (words.length > 0) {
         const wcLabel = words.length === 1 ? '1 WORD' : `${words.length} WORDS`;
         dotsEl.innerHTML = `
-          <div style="font-size:32px;font-weight:900;letter-spacing:0.6px;color:#fff;">${wcLabel}</div>
+          <div class="slur-title" style="font-size:34px;color:#fff;">${wcLabel}</div>
           <div class="slots-wrap" style="margin:0;">${words.map((w) => `<div class="slot-pill">${'●'.repeat(Math.max(3, Math.min(9, w.length)))}</div>`).join('')}</div>
         `;
       } else {
-        dotsEl.innerHTML = `<div style="font-size:28px;font-weight:900;letter-spacing:0.8px;color:#fff;">LISTEN &amp; MIMIC</div>`;
+        dotsEl.innerHTML = `<div class="slur-title" style="font-size:30px;color:#fff;">LISTEN &amp; MIMIC</div>`;
       }
     }
 
@@ -2466,6 +3000,8 @@
       const prev = state.screen;
       clearTimeout(autoTimer);
       stopPlayback();
+      if (typeof stopChoirPlayback === 'function') stopChoirPlayback();
+      if (typeof stopBlitzTimer === 'function' && id !== 'blitz-play') stopBlitzTimer();
       stopReverseRecordSpool();
       stopGuessTimer();
       stopDiceFxLoop();
@@ -2477,7 +3013,7 @@
       if (prev && prev !== id && id !== 'splash' && id !== 'result-splash' && id !== 'pass') {
         vibe(20);
       }
-      if (id !== 'result-splash' && id !== 'replay' && id !== 'victory') {
+      if (id !== 'result-splash' && id !== 'replay' && id !== 'victory' && id !== 'karaoke-mixer' && id !== 'taperot-reveal' && id !== 'blitz-summary') {
         confettiActive = false;
       }
       renderTopbars();
@@ -2790,12 +3326,10 @@
       }
       const fLabel = state.battleOneOnOne ? '1v1' : 'Teams';
       const sLabel = src === 'mixtape' ? 'Mixtape' : 'Freestyle';
-      document.getElementById('scoring-title').textContent = `${fLabel} • ${sLabel}`;
+      document.getElementById('scoring-title').textContent = `${fLabel.toUpperCase()} • ${sLabel.toUpperCase()}`;
       document.getElementById('traditional-score-desc').textContent = state.battleOneOnOne
-        ? 'Mimic the hidden tape and crack your own rewind for +1.'
-        : (src === 'freestyle'
-          ? 'Record any phrase, mimic it backwards — your squad cracks it for +1.'
-          : 'Mimic the hidden tape. Your squad races the clock for +1.');
+        ? 'Score points by answering your own clip correctly.'
+        : 'Score points by your team answering correctly.';
       showScreen('battle-scoring');
     }
 
@@ -3288,7 +3822,7 @@
     }
 
     function renderWheelTiles() {
-      const cats = window.SLUR_CATEGORIES;
+      const cats = getActiveCategories();
       const center = Math.round(wheelPos);
       const wrap = document.getElementById('wheel-tiles');
       let html = '';
@@ -3314,7 +3848,7 @@
       ensureAudioCtx();
       if (wheelSpinning || wheelLanded) return;
       wheelSpinning = true;
-      const cats = window.SLUR_CATEGORIES;
+      const cats = getActiveCategories();
       const startPos = wheelPos;
       const targetPos = Math.floor(startPos) + extraPower + Math.floor(Math.random() * cats.length);
       const startTime = performance.now();
@@ -4295,6 +4829,895 @@
       };
       step();
     }
+
+    // ==================== v3.0.0 AFTER DARK, KARAOKE CHOIR STUDIO, TAPE ROT & 60s BLITZ ====================
+    const AFTER_DARK_KEY = 'slur_after_dark';
+    const BLITZ_BEST_KEY = 'slur_blitz_best_score';
+    Object.assign(state, {
+      afterDark: localStorage.getItem(AFTER_DARK_KEY) === '1',
+      karaokeIsMixtape: true,
+      karaokeGenre: null,
+      karaokeSong: null,
+      karaokeTracks: [], // { id, label, isOriginal, color, forwardBuf, reverseBuf, bars, selected }
+      karaokeBackwards: false,
+      tapeRotIsMixtape: true,
+      tapeRotOriginPhrase: '',
+      tapeRotSteps: [], // { stepNumber, label, color, forwardBuf, reverseBuf, bars }
+      tapeRotPromptBuf: null,
+      tapeRotPromptBars: [],
+      blitzDuration: 60,
+      blitzLeft: 60,
+      blitzScore: 0,
+      blitzSkipped: 0,
+      blitzBestScore: Number(localStorage.getItem(BLITZ_BEST_KEY) || 0),
+      blitzIsNewBest: false,
+      blitzHasRecorded: false
+    });
+
+    let activeChoirSources = [];
+    let blitzTimerInterval = null;
+
+    function syncAfterDarkButton() {
+      const btn = document.getElementById('after-dark-btn');
+      if (!btn) return;
+      btn.classList.toggle('on', !!state.afterDark);
+      btn.textContent = state.afterDark ? '🌶️ AFTER DARK: ON' : '🌶️ AFTER DARK';
+    }
+    function toggleAfterDark() {
+      vibe(18);
+      state.afterDark = !state.afterDark;
+      try { localStorage.setItem(AFTER_DARK_KEY, state.afterDark ? '1' : '0'); } catch (_) {}
+      syncAfterDarkButton();
+    }
+    syncAfterDarkButton();
+
+    function stopChoirPlayback() {
+      for (const s of activeChoirSources) {
+        try { s.stop(); } catch (_) {}
+      }
+      activeChoirSources = [];
+    }
+
+    function stopBlitzTimer() {
+      if (blitzTimerInterval) {
+        clearInterval(blitzTimerInterval);
+        blitzTimerInterval = null;
+      }
+    }
+
+    // Reusable hold-to-record wiring (drag-off to cancel + optional maxSec auto-stop + progress bar!)
+    function attachHoldMic(cfg) {
+      const btn = document.getElementById(cfg.btnId);
+      if (!btn) return;
+      let holding = false;
+      let draggedOff = false;
+      let activePointerId = null;
+      let timerInt = null;
+      let autoCapTimeout = null;
+
+      const statusEl = () => document.getElementById(cfg.statusId);
+      const errEl = () => cfg.errId ? document.getElementById(cfg.errId) : null;
+      const liveWaveEl = () => cfg.liveWaveId ? document.getElementById(cfg.liveWaveId) : null;
+      const progEl = () => cfg.progressId ? document.getElementById(cfg.progressId) : null;
+      const timeTxtEl = () => cfg.timeTxtId ? document.getElementById(cfg.timeTxtId) : null;
+
+      const resetVisuals = () => {
+        btn.classList.remove('recording', 'cancel-hover');
+        btn.innerHTML = cfg.micSvg || SVG_MIC;
+        if (liveWaveEl()) liveWaveEl().style.opacity = '0';
+        if (progEl()) progEl().style.width = '0%';
+        if (timeTxtEl() && cfg.maxSec) timeTxtEl().textContent = `0.0s / ${cfg.maxSec}s`;
+        if (statusEl()) {
+          statusEl().style.color = cfg.idleColor || '#fff';
+          statusEl().textContent = cfg.idleLabel || 'HOLD TO RECORD';
+        }
+      };
+
+      const setCancelVisual = (outside) => {
+        draggedOff = outside;
+        btn.classList.toggle('cancel-hover', outside);
+        btn.innerHTML = outside ? SVG_CLOSE : (cfg.micSvg || SVG_MIC);
+        const spool = document.getElementById(cfg.spoolPrefix + '-record-spool');
+        if (spool) spool.classList.toggle('active', !outside && holding);
+      };
+
+      const finish = (forceCancel) => {
+        if (!holding) return;
+        const shouldCancel = forceCancel || draggedOff;
+        holding = false;
+        draggedOff = false;
+        activePointerId = null;
+        clearInterval(timerInt);
+        clearTimeout(autoCapTimeout);
+        resetVisuals();
+
+        if (shouldCancel) {
+          cancelMicCapture();
+          vibe(14);
+          return;
+        }
+        const res = stopMicCapture();
+        vibe(26);
+        if (!res || res.error) {
+          if (errEl()) errEl().textContent = res?.error || 'Hold while speaking!';
+          return;
+        }
+        SFX.pop();
+        cfg.onComplete(res);
+      };
+
+      btn.addEventListener('pointerdown', async (e) => {
+        e.preventDefault();
+        ensureAudioCtx();
+        stopChoirPlayback();
+        if (holding) return;
+        holding = true;
+        draggedOff = false;
+        activePointerId = e.pointerId;
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        if (errEl()) errEl().textContent = '';
+        btn.classList.add('recording');
+        btn.innerHTML = cfg.micSvg || SVG_MIC;
+        if (liveWaveEl()) liveWaveEl().style.opacity = '1';
+        if (statusEl()) {
+          statusEl().style.color = 'var(--coral)';
+          statusEl().textContent = cfg.maxSec ? `● 0.0s / ${cfg.maxSec}.0s — RELEASE` : '● 0.0s — RELEASE';
+        }
+        vibe(42);
+        startReverseRecordSpool(cfg.spoolPrefix);
+
+        try {
+          await new Promise((r) => setTimeout(r, 75));
+          if (!holding) return;
+          await startMicCapture(cfg.liveWaveId || '');
+          if (!holding) { cancelMicCapture(); return; }
+          timerInt = setInterval(() => {
+            if (!holding) return;
+            const sec = (Date.now() - micStartedAt) / 1000;
+            const clamped = cfg.maxSec ? Math.min(cfg.maxSec, sec) : sec;
+            if (statusEl()) {
+              statusEl().textContent = cfg.maxSec
+                ? `● ${clamped.toFixed(1)}s / ${cfg.maxSec}.0s — RELEASE`
+                : `● ${clamped.toFixed(1)}s — RELEASE`;
+            }
+            if (progEl() && cfg.maxSec) {
+              progEl().style.width = `${Math.min(100, (clamped / cfg.maxSec) * 100)}%`;
+            }
+            if (timeTxtEl() && cfg.maxSec) {
+              timeTxtEl().textContent = `${clamped.toFixed(1)}s / ${cfg.maxSec}s`;
+            }
+          }, 80);
+          if (cfg.maxSec) {
+            autoCapTimeout = setTimeout(() => {
+              if (holding) finish(false);
+            }, cfg.maxSec * 1000);
+          }
+        } catch (err) {
+          holding = false;
+          draggedOff = false;
+          activePointerId = null;
+          cancelMicCapture();
+          resetVisuals();
+          if (errEl()) errEl().textContent = 'Allow microphone access to record';
+        }
+      });
+
+      btn.addEventListener('pointermove', (e) => {
+        if (!holding || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+        const rect = btn.getBoundingClientRect();
+        const dist = Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
+        const outside = dist > rect.width * 0.72;
+        if (outside !== draggedOff) setCancelVisual(outside);
+      });
+
+      btn.addEventListener('pointerup', () => finish(false));
+      btn.addEventListener('pointercancel', () => finish(true));
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
+    // --- 1. BACKWARDS KARAOKE (CHOIR STUDIO) ---
+    function openKaraokeSource() {
+      ensureAudioCtx();
+      state.mode = 'karaoke';
+      state.karaokeTracks = [];
+      state.karaokeBackwards = false;
+      showScreen('karaoke-source');
+    }
+
+    function selectKaraokeSource(isMixtape) {
+      vibe(18);
+      state.karaokeIsMixtape = isMixtape;
+      state.karaokeTracks = [];
+      if (isMixtape) {
+        const grid = document.getElementById('karaoke-genre-grid');
+        grid.innerHTML = (window.SLUR_KARAOKE_GENRES || []).map((g, idx) => `
+          <div class="genre-card" style="border-color:${g.accent}99;background:linear-gradient(180deg,${g.accent}38,rgba(22,19,50,0.94));" onclick="selectKaraokeGenre(${idx})">
+            <div style="font-size:30px;">${g.emoji}</div>
+            <div class="slur-title" style="font-size:15px;color:#fff;line-height:1.15;">${escapeHtml(g.name)}</div>
+          </div>
+        `).join('');
+        showScreen('karaoke-genre');
+      } else {
+        state.karaokeGenre = null;
+        state.karaokeSong = null;
+        renderKaraokeLeadCard();
+        showScreen('karaoke-lead');
+      }
+    }
+
+    function selectKaraokeGenre(idx) {
+      vibe(18);
+      const genre = window.SLUR_KARAOKE_GENRES[idx];
+      if (!genre) return;
+      state.karaokeGenre = genre;
+      state.karaokeSong = genre.songs[Math.floor(Math.random() * genre.songs.length)];
+      renderKaraokeLeadCard();
+      showScreen('karaoke-lead');
+    }
+
+    function shuffleKaraokeSong() {
+      vibe(16);
+      if (!state.karaokeGenre) return;
+      const pool = state.karaokeGenre.songs.filter((s) => !state.karaokeSong || s.title !== state.karaokeSong.title);
+      const list = pool.length ? pool : state.karaokeGenre.songs;
+      state.karaokeSong = list[Math.floor(Math.random() * list.length)];
+      renderKaraokeLeadCard();
+    }
+
+    function renderKaraokeLeadCard() {
+      const card = document.getElementById('klead-song-card');
+      if (state.karaokeIsMixtape && state.karaokeSong) {
+        const g = state.karaokeGenre;
+        card.style.borderColor = (g?.accent || '#FF3CAC') + '99';
+        card.innerHTML = `
+          <div style="font-size:12px;font-weight:900;letter-spacing:1.2px;color:${g?.accent || 'var(--magenta)'};">${g?.emoji || '🎵'} ${escapeHtml(state.karaokeSong.title.toUpperCase())} — ${escapeHtml(state.karaokeSong.artist.toUpperCase())}</div>
+          <div class="slur-title" style="font-size:21px;color:#fff;margin:10px 0;line-height:1.25;">"${escapeHtml(state.karaokeSong.lyric)}"</div>
+          <button class="mini-play-btn rewind" onclick="shuffleKaraokeSong()">🔀 SHUFFLE SONG</button>
+        `;
+      } else {
+        card.style.borderColor = 'rgba(255,60,172,0.55)';
+        card.innerHTML = `
+          <div class="slur-title" style="font-size:28px;color:#fff;">SING ANY LINE</div>
+          <div style="font-size:13px;font-weight:700;color:var(--sub);margin-top:6px;">Belt out a chorus forwards — max 20 seconds!</div>
+        `;
+      }
+      document.getElementById('klead-err').textContent = '';
+    }
+
+    function openKaraokePass() {
+      const choirCount = Math.max(0, state.karaokeTracks.length - 1);
+      const nextNum = choirCount + 1;
+      document.getElementById('kpass-count-tag').textContent = `🎤 CHOIR: ${choirCount} RECORDED`;
+      document.getElementById('kpass-kicker').textContent = choirCount === 0 ? 'LEAD VOCAL LOCKED IN!' : `SINGER ${choirCount} RECORDED!`;
+      document.getElementById('kpass-title').textContent = `PASS TO SINGER ${nextNum}`;
+      document.getElementById('kpass-next-btn').textContent = `+ SINGER ${nextNum} — STEP UP!`;
+      const wrapBtn = document.getElementById('kpass-wrap-btn');
+      if (choirCount >= 1) {
+        wrapBtn.style.display = 'flex';
+        wrapBtn.textContent = `🎬 THAT'S A WRAP! MIX CHOIR (${choirCount})`;
+      } else {
+        wrapBtn.style.display = 'none';
+      }
+      showScreen('karaoke-pass');
+    }
+
+    function openKaraokeSinger() {
+      ensureAudioCtx();
+      const num = Math.max(1, state.karaokeTracks.length);
+      state.speed = 1.0;
+      syncSpeedPills();
+      document.getElementById('ksinger-tag').textContent = `🎤 SINGER ${num}`;
+      const nameInp = document.getElementById('ksinger-name');
+      nameInp.value = '';
+      nameInp.placeholder = `Singer ${num} (optional name)`;
+      document.getElementById('ksinger-err').textContent = '';
+      renderWave('ksinger-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
+      showScreen('karaoke-singer');
+    }
+
+    function playKaraokeLeadReverse() {
+      ensureAudioCtx();
+      vibe(16);
+      if (!state.promptRevBuf) return;
+      playBuffer(state.promptRevBuf, 'ksinger_rev', state.speed, 'ksinger-rev-wave', state.promptRevBars, '#FF3CAC');
+    }
+
+    function openKaraokeMixer() {
+      SFX.win();
+      vibe([28, 45, 38, 45, 70]);
+      state.karaokeBackwards = false;
+      renderKaraokeMixer();
+      showScreen('karaoke-mixer');
+      launchConfetti();
+    }
+
+    function setKaraokeBackwards(back) {
+      vibe(16);
+      stopPlayback();
+      stopChoirPlayback();
+      state.karaokeBackwards = back;
+      renderKaraokeMixer();
+    }
+
+    function toggleKaraokeTrack(id) {
+      vibe(14);
+      stopPlayback();
+      stopChoirPlayback();
+      const t = state.karaokeTracks.find((x) => x.id === id);
+      if (t) t.selected = !t.selected;
+      renderKaraokeMixer();
+    }
+
+    function renderKaraokeMixer() {
+      const songEl = document.getElementById('kmixer-song-label');
+      songEl.textContent = state.karaokeSong ? `🎵 ${state.karaokeSong.title} — ${state.karaokeSong.artist}` : '🎤 Freestyle Choir Session';
+      document.getElementById('kmixer-tab-fwd').classList.toggle('selected', !state.karaokeBackwards);
+      document.getElementById('kmixer-tab-rev').classList.toggle('selected', state.karaokeBackwards);
+
+      const selCount = state.karaokeTracks.filter((t) => t.selected).length;
+      const playBtn = document.getElementById('kmixer-play-choir-btn');
+      playBtn.disabled = selCount === 0;
+      playBtn.textContent = selCount === 0
+        ? 'SELECT TRACKS BELOW'
+        : `▶ PLAY ${state.karaokeBackwards ? 'DEMON CHOIR' : 'CHOIR'} (${selCount} TRACKS)`;
+
+      const wrap = document.getElementById('kmixer-tracks');
+      wrap.innerHTML = state.karaokeTracks.map((t) => `
+        <div class="mixer-track" style="border-color:${t.selected ? t.color : 'rgba(255,255,255,0.12)'};background:${t.selected ? t.color + '22' : 'var(--surface)'};">
+          <div class="mixer-check" style="border:1.5px solid ${t.color};background:${t.selected ? t.color : 'rgba(255,255,255,0.08)'};color:#0A0918;" onclick="toggleKaraokeTrack(${t.id})">${t.selected ? '✓' : ''}</div>
+          <div style="flex:1;min-width:0;cursor:pointer;" onclick="toggleKaraokeTrack(${t.id})">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.label)}</span>
+              ${t.isOriginal ? `<span style="font-size:9px;font-weight:900;padding:2px 6px;border-radius:6px;background:var(--gold);color:#1A0E00;">ORIGINAL</span>` : ''}
+            </div>
+            <div id="kmixer-wave-${t.id}" class="wave-bars" style="height:20px;margin-top:4px;"></div>
+          </div>
+          <button class="play-circle" style="width:42px;height:42px;border:none;background:${t.color};cursor:pointer;" onclick="playKaraokeSolo(${t.id})">▶</button>
+        </div>
+      `).join('');
+
+      for (const t of state.karaokeTracks) {
+        renderWave(`kmixer-wave-${t.id}`, t.bars, 0, t.color, false);
+      }
+    }
+
+    function playKaraokeSolo(id) {
+      ensureAudioCtx();
+      vibe(16);
+      stopChoirPlayback();
+      const t = state.karaokeTracks.find((x) => x.id === id);
+      if (!t) return;
+      const buf = state.karaokeBackwards ? t.reverseBuf : t.forwardBuf;
+      if (!buf) return;
+      playBuffer(buf, `ksolo-${id}`, 1.0, `kmixer-wave-${id}`, t.bars, t.color);
+    }
+
+    function playKaraokeChoir() {
+      const ctx = ensureAudioCtx();
+      vibe(20);
+      stopPlayback();
+      stopChoirPlayback();
+      const selected = state.karaokeTracks.filter((t) => t.selected);
+      if (!selected.length) return;
+      const gainVal = 1.0 / Math.sqrt(selected.length);
+      const startAt = ctx.currentTime + 0.04;
+      for (const t of selected) {
+        const buf = state.karaokeBackwards ? t.reverseBuf : t.forwardBuf;
+        if (!buf) continue;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const g = ctx.createGain();
+        g.gain.value = gainVal;
+        src.connect(g);
+        g.connect(ctx.destination);
+        src.start(startAt);
+        activeChoirSources.push(src);
+      }
+    }
+
+    function buildChoirMixedBlob() {
+      const selected = state.karaokeTracks.filter((t) => t.selected);
+      if (!selected.length) return null;
+      const bufs = selected.map((t) => (state.karaokeBackwards ? t.reverseBuf : t.forwardBuf)).filter(Boolean);
+      if (!bufs.length) return null;
+      const sr = bufs[0].sampleRate;
+      const maxLen = Math.max(...bufs.map((b) => Math.round((b.length / b.sampleRate) * sr)));
+      const mixed = new Float32Array(maxLen);
+      const scale = 1.0 / Math.sqrt(bufs.length);
+      for (const b of bufs) {
+        const ch = b.getChannelData(0);
+        const ratio = b.sampleRate / sr;
+        const outLen = Math.round(ch.length / ratio);
+        for (let i = 0; i < outLen && i < maxLen; i++) {
+          const srcIdx = Math.min(ch.length - 1, Math.floor(i * ratio));
+          mixed[i] += ch[srcIdx] * scale;
+        }
+      }
+      let peak = 0;
+      for (let i = 0; i < maxLen; i++) {
+        mixed[i] = Math.tanh(mixed[i] * 1.15);
+        peak = Math.max(peak, Math.abs(mixed[i]));
+      }
+      if (peak > 0.01) {
+        const norm = 0.92 / peak;
+        for (let i = 0; i < maxLen; i++) mixed[i] = Math.max(-1, Math.min(1, mixed[i] * norm));
+      }
+      return encodeWavBlob(mixed, sr);
+    }
+
+    async function shareKaraokeChoir() {
+      vibe(16);
+      const blob = buildChoirMixedBlob();
+      if (!blob) return;
+      const file = new File([blob], 'slur-choir-mix.wav', { type: 'audio/wav' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'SLUR Backwards Choir 🎤😂', text: 'Listen to our cursed SLUR Backwards Choir!' });
+          return;
+        } catch (_) {}
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'slur-choir-mix.wav';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    attachHoldMic({
+      btnId: 'klead-mic-btn',
+      statusId: 'klead-rec-status',
+      errId: 'klead-err',
+      liveWaveId: 'klead-live-wave',
+      progressId: 'klead-progress',
+      timeTxtId: 'klead-time-txt',
+      spoolPrefix: 'klead',
+      idleLabel: 'HOLD TO SING (MAX 20s)',
+      maxSec: 20,
+      onComplete: (res) => {
+        state.promptFwdBuf = res.rawBuf;
+        state.promptRevBuf = res.flippedBuf;
+        state.promptRevBars = res.flippedBars;
+        state.karaokeTracks = [{
+          id: 0,
+          label: 'Original Lead',
+          isOriginal: true,
+          color: '#FFD166',
+          forwardBuf: res.rawBuf,
+          reverseBuf: res.flippedBuf,
+          bars: res.rawBars,
+          selected: false
+        }];
+        openKaraokePass();
+      }
+    });
+
+    attachHoldMic({
+      btnId: 'ksinger-mic-btn',
+      statusId: 'ksinger-rec-status',
+      errId: 'ksinger-err',
+      liveWaveId: 'ksinger-live-wave',
+      progressId: 'ksinger-progress',
+      timeTxtId: 'ksinger-time-txt',
+      spoolPrefix: 'ksinger',
+      idleLabel: 'HOLD TO SING BACKWARDS',
+      maxSec: 20,
+      onComplete: (res) => {
+        const num = state.karaokeTracks.length;
+        const rawName = (document.getElementById('ksinger-name')?.value || '').trim();
+        state.karaokeTracks.push({
+          id: num,
+          label: rawName || `Singer ${num}`,
+          isOriginal: false,
+          color: TEAM_COLORS[(num - 1) % TEAM_COLORS.length],
+          forwardBuf: res.flippedBuf, // Flipped forwards = their singing!
+          reverseBuf: res.rawBuf,     // Raw backwards = demon chant!
+          bars: res.flippedBars,
+          selected: true
+        });
+        openKaraokePass();
+      }
+    });
+
+    // --- 2. TAPE ROT (BACKWARDS TELEPHONE) ---
+    function openTapeRotSource() {
+      ensureAudioCtx();
+      state.mode = 'taperot';
+      state.tapeRotSteps = [];
+      state.tapeRotOriginPhrase = '';
+      showScreen('taperot-source');
+    }
+
+    function pickRandomTapeRotPhrase() {
+      const cats = getActiveCategories();
+      const cat = cats[Math.floor(Math.random() * cats.length)];
+      const wc = [2, 3, 4][Math.floor(Math.random() * 3)];
+      const pool = cat.phrases[wc] || Object.values(cat.phrases).flat();
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function selectTapeRotSource(isMixtape) {
+      vibe(18);
+      state.tapeRotIsMixtape = isMixtape;
+      state.tapeRotSteps = [];
+      state.tapeRotOriginPhrase = isMixtape ? pickRandomTapeRotPhrase() : '';
+      renderTapeRotOriginCard();
+      showScreen('taperot-origin');
+    }
+
+    function shuffleTapeRotPhrase() {
+      vibe(16);
+      state.tapeRotOriginPhrase = pickRandomTapeRotPhrase();
+      renderTapeRotOriginCard();
+    }
+
+    function renderTapeRotOriginCard() {
+      const card = document.getElementById('trorig-prompt-card');
+      if (state.tapeRotIsMixtape && state.tapeRotOriginPhrase) {
+        card.innerHTML = `
+          <div style="font-size:11.5px;font-weight:900;letter-spacing:1.4px;color:#FF6B81;">🙈 PLAYER 1 ONLY — SAY FORWARDS</div>
+          <div class="slur-title" style="font-size:30px;color:#fff;margin:10px 0;line-height:1.15;">${escapeHtml(state.tapeRotOriginPhrase)}</div>
+          <button class="mini-play-btn rewind" onclick="shuffleTapeRotPhrase()">🔀 SHUFFLE PHRASE</button>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="slur-title" style="font-size:28px;color:#fff;">START THE CHAIN</div>
+          <div style="font-size:13px;font-weight:700;color:var(--sub);margin-top:6px;">Hold to say any phrase forwards. Everyone else will only hear the backwards decay!</div>
+        `;
+      }
+      document.getElementById('trorig-err').textContent = '';
+    }
+
+    function openTapeRotPass() {
+      const count = state.tapeRotSteps.length;
+      const next = count + 1;
+      document.getElementById('trpass-count-tag').textContent = `📼 CHAIN: ${count}`;
+      document.getElementById('trpass-kicker').textContent = `PLAYER ${count} LOCKED IN!`;
+      document.getElementById('trpass-title').textContent = `PASS TO PLAYER ${next}`;
+      document.getElementById('trpass-sub').textContent = `They'll only hear Player ${count}'s backwards slur — and mimic THAT backwards!`;
+      document.getElementById('trpass-next-btn').textContent = `+ PLAYER ${next} — LISTEN & MIMIC`;
+      const wrapBtn = document.getElementById('trpass-wrap-btn');
+      if (count >= 2) {
+        wrapBtn.style.display = 'flex';
+        wrapBtn.textContent = `🎬 THAT'S A WRAP! PLAY EVOLUTION (${count})`;
+      } else {
+        wrapBtn.style.display = 'none';
+      }
+      showScreen('taperot-pass');
+    }
+
+    function openTapeRotMimic() {
+      ensureAudioCtx();
+      const num = state.tapeRotSteps.length + 1;
+      state.speed = 1.0;
+      syncSpeedPills();
+      document.getElementById('trmimic-tag').textContent = `📼 PLAYER ${num}`;
+      document.getElementById('trmimic-headline').textContent = `COPY PLAYER ${num - 1}`;
+      document.getElementById('trmimic-err').textContent = '';
+      renderWave('trmimic-prompt-wave', state.tapeRotPromptBars, 0, '#FFD166', false);
+      showScreen('taperot-mimic');
+    }
+
+    function playTapeRotPrompt() {
+      ensureAudioCtx();
+      vibe(16);
+      if (!state.tapeRotPromptBuf) return;
+      playBuffer(state.tapeRotPromptBuf, 'tr_prompt', state.speed, 'trmimic-prompt-wave', state.tapeRotPromptBars, '#FFD166');
+    }
+
+    function openTapeRotReveal() {
+      SFX.win();
+      vibe([28, 45, 38, 45, 70]);
+      const origWrap = document.getElementById('trreveal-origin-wrap');
+      if (state.tapeRotOriginPhrase) {
+        origWrap.style.display = 'block';
+        document.getElementById('trreveal-origin-phrase').textContent = state.tapeRotOriginPhrase.toUpperCase();
+      } else {
+        origWrap.style.display = 'none';
+      }
+      document.getElementById('trreveal-evo-btn').textContent = `▶ PLAY FULL EVOLUTION (${state.tapeRotSteps.length} STEPS)`;
+      const wrap = document.getElementById('trreveal-steps');
+      wrap.innerHTML = state.tapeRotSteps.map((s, idx) => `
+        <div class="mixer-track" style="border-color:${s.color}66;">
+          <div style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:${s.color};border:1.5px solid ${s.color};background:${s.color}22;flex-shrink:0;">${s.stepNumber}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:900;color:#fff;">${escapeHtml(s.label)}</div>
+            <div id="tr-step-wave-${idx}" class="wave-bars" style="height:18px;margin-top:4px;"></div>
+          </div>
+          <button class="mini-play-btn rewind" onclick="playTapeRotStep(${idx}, false)">▶ Fwd</button>
+          <button class="mini-play-btn slur" onclick="playTapeRotStep(${idx}, true)">◀ Slur</button>
+        </div>
+      `).join('');
+      state.tapeRotSteps.forEach((s, idx) => renderWave(`tr-step-wave-${idx}`, s.bars, 0, s.color, false));
+      showScreen('taperot-reveal');
+      launchConfetti();
+    }
+
+    function playTapeRotStep(idx, backwards) {
+      ensureAudioCtx();
+      vibe(16);
+      const s = state.tapeRotSteps[idx];
+      if (!s) return;
+      const buf = backwards ? s.reverseBuf : s.forwardBuf;
+      playBuffer(buf, `tr-${idx}-${backwards ? 'rev' : 'fwd'}`, 1.0, `tr-step-wave-${idx}`, s.bars, s.color);
+    }
+
+    function playTapeRotFullEvolution() {
+      ensureAudioCtx();
+      vibe(20);
+      const bufs = state.tapeRotSteps.map((s) => s.forwardBuf).filter(Boolean);
+      if (!bufs.length) return;
+      const sr = bufs[0].sampleRate;
+      const gapSamples = Math.floor(sr * 0.38);
+      const resampled = bufs.map((b) => {
+        const ch = b.getChannelData(0);
+        if (b.sampleRate === sr) return ch;
+        const ratio = b.sampleRate / sr;
+        const out = new Float32Array(Math.round(ch.length / ratio));
+        for (let i = 0; i < out.length; i++) out[i] = ch[Math.min(ch.length - 1, Math.floor(i * ratio))];
+        return out;
+      });
+      const totalLen = resampled.reduce((sum, a) => sum + a.length, 0) + gapSamples * Math.max(0, resampled.length - 1);
+      const merged = new Float32Array(totalLen);
+      let pos = 0;
+      resampled.forEach((a, i) => {
+        merged.set(a, pos);
+        pos += a.length;
+        if (i < resampled.length - 1) pos += gapSamples;
+      });
+      const evoBuf = floatToAudioBuffer(merged, sr);
+      playBuffer(evoBuf, 'tr_evolution', 1.0, '', [], '#FFD166');
+    }
+
+    attachHoldMic({
+      btnId: 'trorig-mic-btn',
+      statusId: 'trorig-rec-status',
+      errId: 'trorig-err',
+      liveWaveId: 'trorig-live-wave',
+      spoolPrefix: 'trorig',
+      idleLabel: 'HOLD TO RECORD ORIGIN',
+      onComplete: (res) => {
+        state.tapeRotSteps = [{
+          stepNumber: 1,
+          label: 'Player 1 (Origin)',
+          color: '#FFD166',
+          forwardBuf: res.rawBuf,
+          reverseBuf: res.flippedBuf,
+          bars: res.rawBars
+        }];
+        state.tapeRotPromptBuf = res.flippedBuf;
+        state.tapeRotPromptBars = res.flippedBars;
+        openTapeRotPass();
+      }
+    });
+
+    attachHoldMic({
+      btnId: 'trmimic-mic-btn',
+      statusId: 'trmimic-rec-status',
+      errId: 'trmimic-err',
+      liveWaveId: 'trmimic-live-wave',
+      spoolPrefix: 'trmimic',
+      idleLabel: 'HOLD TO MIMIC',
+      onComplete: (res) => {
+        const num = state.tapeRotSteps.length + 1;
+        state.tapeRotSteps.push({
+          stepNumber: num,
+          label: `Player ${num}`,
+          color: TEAM_COLORS[Math.max(0, num - 2) % TEAM_COLORS.length],
+          forwardBuf: res.flippedBuf, // Degraded forwards!
+          reverseBuf: res.rawBuf,     // Raw backwards for next player!
+          bars: res.flippedBars
+        });
+        state.tapeRotPromptBuf = res.rawBuf;
+        state.tapeRotPromptBars = res.rawBars;
+        openTapeRotPass();
+      }
+    });
+
+    // --- 3. 60-SECOND BLITZ ---
+    function openBlitzSetup() {
+      ensureAudioCtx();
+      state.mode = 'blitz';
+      const bestCard = document.getElementById('blitz-best-card');
+      if (state.blitzBestScore > 0) {
+        bestCard.style.display = 'block';
+        document.getElementById('blitz-best-val').textContent = `${state.blitzBestScore} SOLVED`;
+      } else {
+        bestCard.style.display = 'none';
+      }
+      document.querySelectorAll('#blitz-dur-chips .chip').forEach((c) => {
+        c.classList.toggle('selected', Number(c.dataset.sec) === state.blitzDuration);
+      });
+      showScreen('blitz-setup');
+    }
+
+    function setBlitzDuration(sec) {
+      vibe(16);
+      state.blitzDuration = sec;
+      document.querySelectorAll('#blitz-dur-chips .chip').forEach((c) => {
+        c.classList.toggle('selected', Number(c.dataset.sec) === sec);
+      });
+    }
+
+    function startBlitzMatch() {
+      ensureAudioCtx();
+      stopBlitzTimer();
+      state.mode = 'blitz';
+      state.blitzLeft = state.blitzDuration;
+      state.blitzScore = 0;
+      state.blitzSkipped = 0;
+      state.blitzIsNewBest = false;
+      state.blitzHasRecorded = false;
+      state.roundHistory = [];
+      state.usedPhrases.clear();
+      showScreen('blitz-play');
+      loadNextBlitzPhrase();
+      updateBlitzHud();
+
+      blitzTimerInterval = setInterval(() => {
+        state.blitzLeft -= 1;
+        updateBlitzHud();
+        if (state.blitzLeft >= 1 && state.blitzLeft <= 5) {
+          SFX.countdownTick(state.blitzLeft <= 2);
+          vibe(state.blitzLeft <= 2 ? 26 : 14);
+        }
+        if (state.blitzLeft <= 0) {
+          stopBlitzTimer();
+          openBlitzSummary();
+        }
+      }, 1000);
+    }
+
+    function updateBlitzHud() {
+      const clk = document.getElementById('blitz-clock');
+      if (clk) {
+        clk.textContent = `${Math.max(0, state.blitzLeft)}S`;
+        clk.style.color = state.blitzLeft <= 10 ? '#FF2A54' : 'var(--gold)';
+      }
+      const sc = document.getElementById('blitz-score-pill');
+      if (sc) sc.textContent = `⚡ ${state.blitzScore}`;
+    }
+
+    function loadNextBlitzPhrase() {
+      const cats = getActiveCategories();
+      const cat = cats[Math.floor(Math.random() * cats.length)];
+      const wc = Math.random() < 0.5 ? 1 : 2;
+      const pool = cat.phrases[wc] || Object.values(cat.phrases).flat();
+      const unused = pool.filter((p) => !state.usedPhrases.has(p.toLowerCase()));
+      const pickPool = unused.length ? unused : pool;
+      const phrase = pickPool[Math.floor(Math.random() * pickPool.length)];
+      state.category = cat;
+      state.phrase = phrase;
+      state.hasKnownPhrase = true;
+      state.usedPhrases.add(phrase.toLowerCase());
+      state.rawBuf = null;
+      state.flippedBuf = null;
+      state.blitzHasRecorded = false;
+
+      const catEl = document.getElementById('blitz-cat-pill');
+      catEl.textContent = `${cat.emoji} ${cat.name.toUpperCase()}`;
+      catEl.style.color = cat.accent;
+      const words = phrase.trim().split(/\s+/);
+      document.getElementById('blitz-slots').innerHTML = words
+        .map((w) => `<div class="slot-pill">${'●'.repeat(Math.max(3, Math.min(9, w.length)))}</div>`)
+        .join('');
+      document.getElementById('blitz-flipped-btn').disabled = true;
+      document.getElementById('blitz-guess-input').value = '';
+      document.getElementById('blitz-feedback').textContent = '';
+      synthesizePhrase(phrase);
+    }
+
+    function playBlitzFlipped() {
+      ensureAudioCtx();
+      vibe(16);
+      if (!state.flippedBuf) return;
+      playBuffer(state.flippedBuf, 'blitz_flipped', 1.0, '', [], '#00F5D4');
+    }
+
+    function submitBlitzGuess() {
+      ensureAudioCtx();
+      const inp = document.getElementById('blitz-guess-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      if (isPhraseMatch(state.phrase, val)) {
+        stopPlayback();
+        SFX.win();
+        vibe([24, 35, 50]);
+        state.blitzScore += 1;
+        if (state.blitzScore > state.blitzBestScore) {
+          state.blitzBestScore = state.blitzScore;
+          state.blitzIsNewBest = true;
+          try { localStorage.setItem(BLITZ_BEST_KEY, String(state.blitzBestScore)); } catch (_) {}
+        }
+        state.roundHistory.push({
+          round: state.roundHistory.length + 1,
+          phrase: state.phrase,
+          ownerName: state.category ? state.category.name : 'Blitz',
+          won: true,
+          solveTimeSec: null,
+          rawBuf: state.rawBuf,
+          flippedBuf: state.flippedBuf
+        });
+        updateBlitzHud();
+        loadNextBlitzPhrase();
+      } else {
+        SFX.fail();
+        vibe([40, 35, 55]);
+        document.getElementById('blitz-feedback').textContent = `Not "${val}"!`;
+        const wrap = document.getElementById('blitz-guess-wrap');
+        wrap.classList.remove('shake');
+        void wrap.offsetWidth;
+        wrap.classList.add('shake');
+      }
+    }
+
+    function skipBlitzPhrase() {
+      stopPlayback();
+      vibe(16);
+      state.blitzSkipped += 1;
+      state.roundHistory.push({
+        round: state.roundHistory.length + 1,
+        phrase: state.phrase,
+        ownerName: state.category ? state.category.name : 'Skipped',
+        won: false,
+        solveTimeSec: null,
+        rawBuf: state.rawBuf,
+        flippedBuf: state.flippedBuf
+      });
+      loadNextBlitzPhrase();
+    }
+
+    document.getElementById('blitz-guess-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitBlitzGuess(); }
+    });
+
+    function openBlitzSummary() {
+      stopPlayback();
+      SFX.win();
+      vibe([28, 45, 38, 45, 70]);
+      document.getElementById('blitz-sum-kicker').textContent = state.blitzIsNewBest ? '🔥 NEW BLITZ RECORD!' : "⚡ TIME'S UP!";
+      document.getElementById('blitz-sum-score').textContent = `${state.blitzScore} SOLVED`;
+      document.getElementById('blitz-sum-sub').textContent = `Skipped: ${state.blitzSkipped} • All-Time Best: ${state.blitzBestScore}`;
+      const wrap = document.getElementById('blitz-sum-history-wrap');
+      const hist = document.getElementById('blitz-sum-history');
+      if (state.roundHistory.length > 0) {
+        wrap.style.display = 'flex';
+        hist.innerHTML = state.roundHistory.map((rec, i) => `
+          <div class="history-row ${rec.won ? 'won' : 'lost'}">
+            <div class="history-info">
+              <div class="history-phrase">${rec.won ? '✅' : '⏭'} ${escapeHtml(rec.phrase)}</div>
+              <div class="history-meta"><span>${escapeHtml(rec.ownerName)}</span></div>
+            </div>
+            <div class="history-btns">
+              ${rec.rawBuf ? `<button class="mini-play-btn slur" onclick="playHistoryClip(${i}, 'raw', this)">▶ Slur</button>` : ''}
+              ${rec.flippedBuf ? `<button class="mini-play-btn rewind" onclick="playHistoryClip(${i}, 'flipped', this)">↻ Rewind</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        wrap.style.display = 'none';
+      }
+      showScreen('blitz-summary');
+      startMascotSprite('blitz-sum-sprite', 'icons/sprite_correct.png', 10);
+      launchConfetti();
+    }
+
+    attachHoldMic({
+      btnId: 'blitz-mic-btn',
+      statusId: 'blitz-rec-status',
+      spoolPrefix: 'blitz',
+      idleLabel: 'HOLD TO MIMIC (AUTO-PLAYS FLIPPED)',
+      idleColor: 'var(--sub)',
+      micSvg: '<svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>',
+      onComplete: (res) => {
+        state.rawBuf = res.rawBuf;
+        state.flippedBuf = res.flippedBuf;
+        state.blitzHasRecorded = true;
+        document.getElementById('blitz-flipped-btn').disabled = false;
+        playBlitzFlipped();
+      }
+    });
 
     syncPlayButtons();
 

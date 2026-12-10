@@ -83,6 +83,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -103,6 +104,7 @@ import com.nurrels.game.ui.components.NeonBackground
 import com.nurrels.game.ui.components.NeonSlurTimerText
 import com.nurrels.game.ui.components.RecordingPulseAura
 import com.nurrels.game.ui.components.ScoreboardBar
+import com.nurrels.game.ui.components.SlurDisplayFontFamily
 import com.nurrels.game.ui.components.SpriteSheetAnimation
 import com.nurrels.game.ui.components.TopicTickerWheel
 import com.nurrels.game.ui.components.TumblingNeonDice
@@ -118,7 +120,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 @Composable
-private fun MinimalTopBar(
+fun MinimalTopBar(
     onHomeClick: () -> Unit,
     centerContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null
@@ -223,16 +225,19 @@ fun TopicWheelScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Swipe Up for a Topic",
+                    text = "SWIPE UP FOR A TOPIC",
                     color = Color.White,
                     fontSize = 28.sp,
+                    fontFamily = SlurDisplayFontFamily,
+                    fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Black,
+                    letterSpacing = 0.6.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 4.dp, bottom = 6.dp, start = 20.dp, end = 20.dp)
                 )
 
                 TopicTickerWheel(
-                    categories = WordBank.categories,
+                    categories = WordBank.activeCategories(state.afterDarkEnabled),
                     onTick = { pitch ->
                         viewModel.soundEffects.playWheelTick(pitch)
                         viewModel.haptics.wheelTick(pitch)
@@ -286,7 +291,7 @@ fun TopicWheelScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 2: SHAKE TO ROLL 1-4 WORD DICE (HAPTIC CLACK EVERY TUMBLE + BOLD HIDE SCREEN)
+// SCREEN 2: SHAKE TO ROLL 1-4 WORD DICE (HAPTIC CLACK EVERY TUMBLE + SPEAKER GATE)
 // -----------------------------------------------------------------------------
 @Composable
 fun DiceRollScreen(
@@ -366,7 +371,7 @@ fun DiceRollScreen(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 val headline = when (rolled) {
-                    null -> "Shake to Roll"
+                    null -> "SHAKE TO ROLL"
                     1 -> "1 WORD!"
                     4 -> "4 WORDS!"
                     else -> "$rolled WORDS"
@@ -379,8 +384,11 @@ fun DiceRollScreen(
                 Text(
                     text = headline,
                     color = headlineColor,
-                    fontSize = 34.sp,
+                    fontSize = 36.sp,
+                    fontFamily = SlurDisplayFontFamily,
+                    fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Black,
+                    letterSpacing = 0.8.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp)
                 )
@@ -399,18 +407,24 @@ fun DiceRollScreen(
                         .padding(bottom = 14.dp)
                 ) {
                     if (rolled != null) {
+                        val isSpeakerReveal = !state.shouldHideAnswerOnPrompt
+                        val btnText = when {
+                            state.isPassTheBomb -> "💣 PASS THE BOMB"
+                            isSpeakerReveal -> "🙈 SPEAKER ONLY — REVEAL"
+                            else -> "START"
+                        }
                         NeonActionButton(
-                            text = if (state.isPassTheBomb) "💣 PASS THE BOMB" else "START",
+                            text = btnText,
                             onClick = {
                                 viewModel.haptics.tap()
                                 viewModel.proceedToPromptAndRecord()
                             },
-                            gradient = if (state.isPassTheBomb) {
-                                listOf(NurrelsColors.Gold, NurrelsColors.Magenta)
-                            } else {
-                                listOf(category.accentColor, category.secondaryColor)
+                            gradient = when {
+                                state.isPassTheBomb -> listOf(NurrelsColors.Gold, NurrelsColors.Magenta)
+                                isSpeakerReveal -> listOf(Color(0xFFFF4D6D), Color(0xFFFF8C42))
+                                else -> listOf(category.accentColor, category.secondaryColor)
                             },
-                            textColor = Color(0xFF0A0A16),
+                            textColor = if (isSpeakerReveal) Color.White else Color(0xFF0A0A16),
                             height = 64.dp
                         )
                     } else {
@@ -429,7 +443,8 @@ fun DiceRollScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 3: MERGED PROMPT + HOLD-TO-RECORD (ALWAYS HIDDEN — MIMIC BY EAR!)
+// SCREEN 3: MERGED PROMPT + HOLD-TO-RECORD
+// (TEAMS TRADITIONAL MIXTAPE: SPEAKER SEES PHRASE! ALL OTHERS: HIDDEN!)
 // -----------------------------------------------------------------------------
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -439,6 +454,7 @@ fun PromptAndRecordScreen(
     onEnsureMicPermission: (() -> Unit) -> Unit
 ) {
     val accent = state.selectedCategory?.accentColor ?: NurrelsColors.Magenta
+    val showPhraseToSpeaker = !state.shouldHideAnswerOnPrompt && state.secretPhrase.isNotBlank()
 
     NeonBackground(
         accentColor = if (state.isRecording) Color(0xFFFF1E4D) else accent,
@@ -474,7 +490,6 @@ fun PromptAndRecordScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // OPEN, FLOATING CATEGORY + BLIND WORD-COUNT DOTS (WRITTEN PHRASE ALWAYS HIDDEN!)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -502,6 +517,16 @@ fun PromptAndRecordScreen(
                                 textAlign = TextAlign.Center
                             )
                             Spacer(Modifier.height(10.dp))
+                        } else if (showPhraseToSpeaker) {
+                            Text(
+                                text = "🙈 ${state.currentTeam.name.uppercase()} SPEAKER ONLY",
+                                color = Color(0xFFFF6B81),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 1.8.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(8.dp))
                         }
 
                         state.selectedCategory?.let { cat ->
@@ -513,48 +538,69 @@ fun PromptAndRecordScreen(
                                 letterSpacing = 2.sp,
                                 textAlign = TextAlign.Center
                             )
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(Modifier.height(10.dp))
                         }
 
-                        val words = state.secretPhrase.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-                        val wordCount = state.rolledWordCount ?: words.size
-                        if (wordCount > 0) {
+                        if (showPhraseToSpeaker) {
                             Text(
-                                text = if (wordCount == 1) "1 WORD" else "$wordCount WORDS",
+                                text = state.secretPhrase.uppercase(),
                                 color = Color.White,
-                                fontSize = 36.sp,
+                                fontSize = when {
+                                    state.secretPhrase.length > 26 -> 26.sp
+                                    state.secretPhrase.length > 16 -> 32.sp
+                                    else -> 40.sp
+                                },
+                                fontFamily = SlurDisplayFontFamily,
+                                fontStyle = FontStyle.Italic,
                                 fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
+                                lineHeight = 42.sp
                             )
-                            if (words.isNotEmpty()) {
-                                Spacer(Modifier.height(12.dp))
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    words.forEach { w ->
-                                        Text(
-                                            text = "●".repeat(w.length.coerceIn(3, 9)),
-                                            color = Color.White.copy(alpha = 0.65f),
-                                            fontSize = 14.sp,
-                                            letterSpacing = 2.5.sp,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(8.dp))
-                                                .background(Color.White.copy(alpha = 0.08f))
-                                                .padding(horizontal = 10.dp, vertical = 5.dp)
-                                        )
+                        } else {
+                            val words = state.secretPhrase.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+                            val wordCount = state.rolledWordCount ?: words.size
+                            if (wordCount > 0) {
+                                Text(
+                                    text = if (wordCount == 1) "1 WORD" else "$wordCount WORDS",
+                                    color = Color.White,
+                                    fontSize = 36.sp,
+                                    fontFamily = SlurDisplayFontFamily,
+                                    fontStyle = FontStyle.Italic,
+                                    fontWeight = FontWeight.Black,
+                                    textAlign = TextAlign.Center
+                                )
+                                if (words.isNotEmpty()) {
+                                    Spacer(Modifier.height(12.dp))
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        words.forEach { w ->
+                                            Text(
+                                                text = "●".repeat(w.length.coerceIn(3, 9)),
+                                                color = Color.White.copy(alpha = 0.65f),
+                                                fontSize = 14.sp,
+                                                letterSpacing = 2.5.sp,
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(Color.White.copy(alpha = 0.08f))
+                                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                                            )
+                                        }
                                     }
                                 }
+                            } else {
+                                Text(
+                                    text = "LISTEN & MIMIC",
+                                    color = Color.White,
+                                    fontSize = 32.sp,
+                                    fontFamily = SlurDisplayFontFamily,
+                                    fontStyle = FontStyle.Italic,
+                                    fontWeight = FontWeight.Black,
+                                    textAlign = TextAlign.Center
+                                )
                             }
-                        } else {
-                            Text(
-                                text = "LISTEN & MIMIC",
-                                color = Color.White,
-                                fontSize = 32.sp,
-                                fontWeight = FontWeight.Black,
-                                textAlign = TextAlign.Center
-                            )
                         }
                     }
                 }
@@ -763,6 +809,8 @@ fun PassDeviceScreen(
                         text = mainTitle,
                         color = Color.White,
                         fontSize = if (mainTitle.length > 14) 32.sp else 40.sp,
+                        fontFamily = SlurDisplayFontFamily,
+                        fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center,
                         lineHeight = 44.sp
@@ -882,10 +930,13 @@ fun TeamGuessScreen(
                     else -> "${state.currentGuesserName}'s Guess"
                 }
                 Text(
-                    text = guessHeadline,
+                    text = guessHeadline.uppercase(),
                     color = Color.White,
                     fontSize = 28.sp,
+                    fontFamily = SlurDisplayFontFamily,
+                    fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Black,
+                    letterSpacing = 0.6.sp,
                     textAlign = TextAlign.Center
                 )
 
@@ -1146,6 +1197,8 @@ fun ResultSplashScreen(
                         state.secretPhrase.length > 16 -> 44.sp
                         else -> 54.sp
                     },
+                    fontFamily = SlurDisplayFontFamily,
+                    fontStyle = FontStyle.Italic,
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center,
                     lineHeight = 56.sp
@@ -1296,6 +1349,8 @@ fun ComedyReplayScreen(
                                     state.secretPhrase.length > 16 -> 34.sp
                                     else -> 40.sp
                                 },
+                                fontFamily = SlurDisplayFontFamily,
+                                fontStyle = FontStyle.Italic,
                                 fontWeight = FontWeight.Black,
                                 textAlign = TextAlign.Center,
                                 lineHeight = 44.sp
@@ -1673,7 +1728,9 @@ fun VictoryScreen(
                     Text(
                         text = if (targetRounds != null) "${state.coopScore} / $targetRounds" else "${state.coopScore} PTS",
                         color = Color.White,
-                        fontSize = 44.sp,
+                        fontSize = 46.sp,
+                        fontFamily = SlurDisplayFontFamily,
+                        fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black
                     )
                     Text(
@@ -1693,9 +1750,11 @@ fun VictoryScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = champ.name,
+                        text = champ.name.uppercase(),
                         color = Color.White,
-                        fontSize = 34.sp,
+                        fontSize = 36.sp,
+                        fontFamily = SlurDisplayFontFamily,
+                        fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center
                     )
@@ -1833,7 +1892,7 @@ fun VictoryScreen(
 }
 
 @Composable
-private fun RoundHistoryRow(
+fun RoundHistoryRow(
     index: Int,
     record: RoundRecord,
     playingTag: String?,
@@ -1950,7 +2009,7 @@ private fun SpeedPill(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AudioPlayCard(
+fun AudioPlayCard(
     title: String,
     isPlaying: Boolean,
     progress: Float,

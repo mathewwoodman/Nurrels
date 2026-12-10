@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slur-v2.9-cache';
+const CACHE_NAME = 'slur-v3.0-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,9 @@ const ASSETS = [
   './icons/mode_freestyle.jpg',
   './icons/mode_traditional.jpg',
   './icons/mode_bomb.jpg',
+  './icons/mode_karaoke.jpg',
+  './icons/mode_taperot.jpg',
+  './icons/mode_blitz.jpg',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png'

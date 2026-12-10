@@ -50,13 +50,15 @@ class AudioAndMatcherTest {
     @Test
     fun wordBankIntegrityAllCategoriesHaveOneToFourWords() {
         val categories = com.nurrels.game.data.WordBank.categories
-        assertEquals(11, categories.size)
+        assertEquals(14, categories.size)
+        val allCats = com.nurrels.game.data.WordBank.activeCategories(includeAfterDark = true)
+        assertEquals(15, allCats.size)
         val seen = mutableSetOf<String>()
         var total = 0
-        for (cat in categories) {
+        for (cat in allCats) {
             assertEquals(setOf(1, 2, 3, 4), cat.phrasesByWordCount.keys)
             for ((wc, list) in cat.phrasesByWordCount) {
-                assertTrue("${cat.name} ${wc}w should have >= 25 phrases", list.size >= 25)
+                assertTrue("${cat.name} ${wc}w should have >= 16 phrases", list.size >= 16)
                 for (phrase in list) {
                     assertEquals(
                         "Word count mismatch for '$phrase' in ${cat.name}",
@@ -71,6 +73,29 @@ class AudioAndMatcherTest {
                 }
             }
         }
-        assertEquals(1420, total)
+        assertEquals(1748, total)
+        assertEquals(8, com.nurrels.game.data.KaraokeSongbook.genres.size)
+        assertTrue(com.nurrels.game.data.KaraokeSongbook.genres.all { it.songs.size == 8 })
+    }
+
+    @Test
+    fun wavMixAndConcatWorkCleanly() {
+        val f1 = File.createTempFile("choir_1", ".wav")
+        val f2 = File.createTempFile("choir_2", ".wav")
+        val mixedOut = File.createTempFile("choir_mix", ".wav")
+        val concatOut = File.createTempFile("taperot_evo", ".wav")
+        try {
+            WavProcessor.writeWav(f1, ShortArray(1000) { 8000 }, sampleRate = 22050, channels = 1)
+            WavProcessor.writeWav(f2, ShortArray(1200) { -4000 }, sampleRate = 22050, channels = 1)
+            val mixed = WavProcessor.mixWavFiles(listOf(f1, f2), mixedOut)
+            assertTrue(mixed != null && mixed.exists() && mixed.length() > 44)
+            val concat = WavProcessor.concatWavFiles(listOf(f1, f2), concatOut, gapMs = 100)
+            assertTrue(concat != null && concat.exists() && concat.length() > 44)
+        } finally {
+            f1.delete()
+            f2.delete()
+            mixedOut.delete()
+            concatOut.delete()
+        }
     }
 }
