@@ -393,7 +393,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Dice Roll (1..6 words with Golden 1 & Flaming Devil 6!) ---
+    // --- Dice Roll (1..4 words with Golden 1 & Flaming Devil 4!) ---
 
     fun onDiceRolled(wordCount: Int) {
         when (wordCount) {
@@ -401,7 +401,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 soundEffects.playHeavenlyChime()
                 haptics.goldenOne()
             }
-            6 -> {
+            4 -> {
                 soundEffects.playDevilRumble()
                 haptics.devilSix()
             }

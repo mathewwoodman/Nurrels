@@ -229,7 +229,7 @@ fun HomeScreen(
             title = { Text("How to Play", fontWeight = FontWeight.Black) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    RuleStep("1", "Spin & Shake", "Pick a topic and roll 1–6 words.")
+                    RuleStep("1", "Spin & Shake", "Pick a topic and roll 1–4 words.")
                     RuleStep("2", "Listen & Hold", "Hear it in reverse, then hold to mimic it backwards.")
                     RuleStep("3", "Beat the Tape", "Pass the phone and crack the flipped clip before the reel runs out.")
                     RuleStep("4", "The Slur", "Play back the raw gibberish and compare.")

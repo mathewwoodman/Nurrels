@@ -263,7 +263,7 @@ fun TopicWheelScreen(
 }
 
 // -----------------------------------------------------------------------------
-// SCREEN 2: SHAKE TO ROLL 1-6 WORD DICE (HAPTIC CLACK EVERY TUMBLE + BOLD HIDE SCREEN)
+// SCREEN 2: SHAKE TO ROLL 1-4 WORD DICE (HAPTIC CLACK EVERY TUMBLE + BOLD HIDE SCREEN)
 // -----------------------------------------------------------------------------
 @Composable
 fun DiceRollScreen(
@@ -283,12 +283,12 @@ fun DiceRollScreen(
         scope.launch {
             val steps = 16
             for (i in 0 until steps) {
-                displayFace = Random.nextInt(1, 7)
+                displayFace = Random.nextInt(1, 5)
                 viewModel.soundEffects.playDiceClack()
                 viewModel.haptics.diceClack(i.toFloat() / steps.toFloat())
                 delay(48L + i * 10L)
             }
-            val finalWords = Random.nextInt(1, 7)
+            val finalWords = Random.nextInt(1, 5)
             displayFace = finalWords
             isRolling = false
             viewModel.onDiceRolled(finalWords)
@@ -304,7 +304,7 @@ fun DiceRollScreen(
     val rolled = state.rolledWordCount
     val bgAccent = when (rolled) {
         1 -> Color(0xFFFFD166)
-        6 -> Color(0xFFFF2A54)
+        4 -> Color(0xFFFF2A54)
         else -> category.accentColor
     }
 
@@ -345,12 +345,12 @@ fun DiceRollScreen(
                 val headline = when (rolled) {
                     null -> "Shake to Roll"
                     1 -> "1 WORD!"
-                    6 -> "6 WORDS!"
+                    4 -> "4 WORDS!"
                     else -> "$rolled WORDS"
                 }
                 val headlineColor = when (rolled) {
                     1 -> Color(0xFFFFE066)
-                    6 -> Color(0xFFFF4D6D)
+                    4 -> Color(0xFFFF4D6D)
                     else -> Color.White
                 }
                 Text(

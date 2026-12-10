@@ -46,4 +46,31 @@ class AudioAndMatcherTest {
         assertFalse(PhraseMatcher.matchGuess("Aston Villa", listOf("Manchester United")).isMatch)
         assertFalse(PhraseMatcher.matchGuess("Jurassic Park", listOf("Banana Smoothie")).isMatch)
     }
+
+    @Test
+    fun wordBankIntegrityAllCategoriesHaveOneToFourWords() {
+        val categories = com.nurrels.game.data.WordBank.categories
+        assertEquals(11, categories.size)
+        val seen = mutableSetOf<String>()
+        var total = 0
+        for (cat in categories) {
+            assertEquals(setOf(1, 2, 3, 4), cat.phrasesByWordCount.keys)
+            for ((wc, list) in cat.phrasesByWordCount) {
+                assertTrue("${cat.name} ${wc}w should have >= 25 phrases", list.size >= 25)
+                for (phrase in list) {
+                    assertEquals(
+                        "Word count mismatch for '$phrase' in ${cat.name}",
+                        wc,
+                        phrase.trim().split(Regex("\\s+")).size
+                    )
+                    assertTrue(
+                        "Duplicate phrase '$phrase'",
+                        seen.add(phrase.lowercase())
+                    )
+                    total++
+                }
+            }
+        }
+        assertEquals(1420, total)
+    }
 }

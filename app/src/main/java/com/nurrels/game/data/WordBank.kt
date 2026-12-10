@@ -14,7 +14,7 @@ data class GameCategory(
 object WordBank {
     val categories: List<GameCategory> = listOf(
         GameCategory(
-            id = "sports",
+            id = "sports_teams",
             name = "Sports Teams",
             emoji = "⚽",
             accentColor = Color(0xFF00F5D4),
@@ -23,93 +23,83 @@ object WordBank {
                 1 to listOf(
                     "Arsenal", "Liverpool", "Chelsea", "Barcelona", "Juventus",
                     "Everton", "Celtic", "Rangers", "Fulham", "Brentford",
-                    "Bournemouth", "Sunderland", "Benfica", "Dortmund", "Burnley", "Millwall"
+                    "Bournemouth", "Sunderland", "Benfica", "Dortmund", "Burnley",
+                    "Millwall", "Watford", "Blackburn", "Middlesbrough", "Portsmouth",
+                    "Southampton", "Napoli", "Ajax", "Feyenoord", "Galatasaray",
+                    "Sevilla", "Valencia", "Villarreal", "Marseille", "Monaco"
                 ),
                 2 to listOf(
-                    "Aston Villa", "Manchester United", "Real Madrid", "West Ham",
-                    "Crystal Palace", "Newcastle United", "Leeds United", "Bayern Munich",
-                    "Inter Milan", "Boston Celtics", "Chicago Bulls", "Miami Heat",
-                    "Dallas Cowboys", "Tottenham Hotspur", "Leicester City", "Sheffield Wednesday",
-                    "Nottingham Forest", "Wolverhampton Wanderers", "Birmingham City", "Coventry City"
+                    "Aston Villa", "Manchester United", "Manchester City", "Real Madrid", "Ipswich Town",
+                    "Crystal Palace", "Newcastle United", "Leeds United", "Bayern Munich", "Inter Milan",
+                    "AC Milan", "Atletico Madrid", "Tottenham Hotspur", "Leicester City", "Sheffield Wednesday",
+                    "Sheffield United", "Nottingham Forest", "Wolverhampton Wanderers", "Birmingham City", "Coventry City",
+                    "Cardiff City", "Swansea City", "Stoke City", "Derby County", "Norwich City",
+                    "Boston Celtics", "Chicago Bulls", "Miami Heat", "Dallas Cowboys", "Houston Rockets",
+                    "Detroit Pistons", "Chicago Cubs", "Boston Bruins", "Philadelphia Eagles", "Miami Dolphins",
+                    "Denver Broncos", "Seattle Seahawks", "Bath Rugby", "Leicester Tigers", "Exeter Chiefs"
                 ),
                 3 to listOf(
-                    "Los Angeles Lakers", "New York Yankees", "Paris Saint Germain",
-                    "Golden State Warriors", "Green Bay Packers", "San Francisco Giants",
-                    "West Bromwich Albion", "Kansas City Chiefs", "New England Patriots",
-                    "New York Knicks", "Tampa Bay Buccaneers", "West Ham United",
-                    "Queens Park Rangers", "Milton Keynes Dons"
+                    "Los Angeles Lakers", "Los Angeles Clippers", "Los Angeles Dodgers", "Los Angeles Rams", "Los Angeles Chargers",
+                    "New York Yankees", "New York Mets", "New York Knicks", "New York Giants", "New York Jets",
+                    "New York Rangers", "Paris Saint Germain", "Golden State Warriors", "Green Bay Packers", "San Francisco Giants",
+                    "West Bromwich Albion", "Kansas City Chiefs", "Kansas City Royals", "New England Patriots", "Tampa Bay Buccaneers",
+                    "Tampa Bay Rays", "Tampa Bay Lightning", "West Ham United", "Queens Park Rangers", "Milton Keynes Dons",
+                    "Preston North End", "Toronto Maple Leafs", "Boston Red Sox", "Chicago White Sox", "Detroit Red Wings",
+                    "San Antonio Spurs", "Oklahoma City Thunder", "Portland Trail Blazers", "Vegas Golden Knights", "St Louis Cardinals"
                 ),
                 4 to listOf(
-                    "Brighton and Hove Albion", "New York Red Bulls", "Los Angeles Football Club",
-                    "Aston Villa Football Club", "Manchester City Football Club",
-                    "Real Madrid Football Club", "San Francisco Forty Niners",
-                    "Newcastle United Football Club", "Tottenham Hotspur Football Club"
-                ),
-                5 to listOf(
-                    "West Bromwich Albion Football Club", "Nottingham Forest Champions of Europe",
-                    "Manchester United at Old Trafford", "Liverpool Singing Never Walk Alone",
-                    "England Winning the World Cup", "Aston Villa at Villa Park",
-                    "Chelsea Playing at Stamford Bridge"
-                ),
-                6 to listOf(
-                    "Aston Villa Winning the Premier League",
-                    "West Ham United Blowing Forever Bubbles",
-                    "Brighton and Hove Albion Football Club",
-                    "Manchester United Playing at Old Trafford",
-                    "Los Angeles Lakers Winning Another Championship",
-                    "England Losing on Penalties Once Again"
+                    "Brighton and Hove Albion", "San Francisco Forty Niners", "British and Irish Lions", "New Zealand All Blacks", "New York Red Bulls",
+                    "New York City FC", "Los Angeles Football Club", "Queen of the South", "Oracle Red Bull Racing", "McLaren Formula One Team",
+                    "Ferrari Formula One Team", "Mercedes Formula One Team", "Williams Formula One Team", "Aston Martin Racing Team", "West Indies Cricket Team",
+                    "England Womens Football Team", "Brazil National Football Team", "Argentina National Football Team", "South Africa Rugby Team", "Australia National Cricket Team",
+                    "India National Cricket Team", "USA Mens Basketball Team", "Jamaica Bobsleigh Olympic Team", "Great Britain Cycling Team", "Ireland National Rugby Team"
                 )
             )
         ),
         GameCategory(
-            id = "movies",
-            name = "Movies & TV",
-            emoji = "🎬",
-            accentColor = Color(0xFFFF3CAC),
-            secondaryColor = Color(0xFF784BA0),
+            id = "sports_events",
+            name = "Sports & Events",
+            emoji = "🏅",
+            accentColor = Color(0xFFFFB703),
+            secondaryColor = Color(0xFFFB8500),
             phrasesByWordCount = mapOf(
                 1 to listOf(
-                    "Inception", "Gladiator", "Frozen", "Titanic", "Avatar",
-                    "Shrek", "Jaws", "Friends", "Seinfeld", "Godfather",
-                    "Interstellar", "Beetlejuice", "Ratatouille", "EastEnders", "Sherlock"
+                    "Wimbledon", "Football", "Basketball", "Baseball", "Tennis",
+                    "Cricket", "Rugby", "Boxing", "Golf", "Bobsleigh",
+                    "Taekwondo", "Badminton", "Gymnastics", "Snowboarding", "Skateboarding",
+                    "Decathlon", "Triathlon", "Javelin", "Curling", "Fencing",
+                    "Archery", "Rowing", "Surfing", "Snooker", "Darts",
+                    "Wrestling", "Karate", "Judo", "Squash", "Netball"
                 ),
                 2 to listOf(
-                    "Jurassic Park", "Breaking Bad", "Stranger Things", "Pulp Fiction",
-                    "Toy Story", "Squid Game", "Fight Club", "Peaky Blinders",
-                    "Star Wars", "Finding Nemo", "Harry Potter", "Top Gun",
-                    "Home Alone", "Forrest Gump", "Doctor Who", "Black Mirror",
-                    "Fawlty Towers", "Coronation Street", "Love Island", "Gavin Stacey"
+                    "Formula One", "NASCAR Racing", "Ice Hockey", "Ski Jump", "Triple Jump",
+                    "High Jump", "Long Jump", "Pole Vault", "Shot Put", "Super Bowl",
+                    "World Cup", "Six Nations", "Ryder Cup", "Stanley Cup", "The Ashes",
+                    "The Masters", "Grand National", "Table Tennis", "Water Polo", "Horse Racing",
+                    "Figure Skating", "Speed Skating", "Beach Volleyball", "Rock Climbing", "Show Jumping",
+                    "Synchronized Swimming", "American Football", "Rugby League", "Rugby Union", "Arm Wrestling",
+                    "Ice Skating", "Kick Boxing", "Motor Racing", "Power Lifting", "Olympic Games",
+                    "World Series", "Freestyle Motocross", "Clay Shooting", "Alpine Skiing", "Mountain Biking"
                 ),
                 3 to listOf(
-                    "The Dark Knight", "Game of Thrones", "The Lion King", "Men in Black",
-                    "The Great Gatsby", "Good Will Hunting", "The Truman Show",
-                    "The Walking Dead", "The Inbetweeners Movie", "Only Fools Horses",
-                    "The Big Lebowski", "Gavin and Stacey", "Hot Fuzz Film"
+                    "Tour de France", "Monaco Grand Prix", "British Grand Prix", "Daytona Five Hundred", "Indianapolis Five Hundred",
+                    "Rugby World Cup", "Cricket World Cup", "Womens World Cup", "Europa League Final", "The Premier League",
+                    "The FA Cup", "The US Open", "The French Open", "The Australian Open", "The Winter Olympics",
+                    "The Summer Olympics", "The Commonwealth Games", "Mixed Martial Arts", "Ten Pin Bowling", "Track and Field",
+                    "Cross Country Skiing", "Cross Country Running", "The Boat Race", "The London Marathon", "The Kentucky Derby",
+                    "World Snooker Championship", "World Darts Championship", "Tour of Britain", "European Cup Final", "World Athletics Championships"
                 ),
                 4 to listOf(
-                    "Lord of the Rings", "Back to the Future", "Silence of the Lambs",
-                    "Pirates of the Caribbean", "Fast and the Furious", "Raiders of the Ark",
-                    "Guardians of the Galaxy", "Only Fools and Horses", "Once Upon a Time",
-                    "Shaun of the Dead", "Great British Bake Off"
-                ),
-                5 to listOf(
-                    "The Great British Bake Off", "The Lord of the Rings",
-                    "The Wolf of Wall Street", "No Country for Old Men",
-                    "Monty Python and Holy Grail", "How I Met Your Mother",
-                    "Harry Potter and Goblet Fire"
-                ),
-                6 to listOf(
-                    "The Pirates of the Caribbean Curse",
-                    "Harry Potter and the Chamber Secrets",
-                    "Monty Python and the Holy Grail",
-                    "Wallace and Gromit Wrong Trousers Adventure",
-                    "The Good the Bad the Ugly",
-                    "Star Wars the Empire Strikes Back"
+                    "FIFA Club World Cup", "UEFA Champions League Final", "Formula One World Championship", "One Hundred Metre Sprint", "Four Hundred Metre Hurdles",
+                    "Four Hundred Metre Relay", "Two Hundred Metre Freestyle", "Ten Metre Platform Diving", "Three Metre Springboard Diving", "New York City Marathon",
+                    "The Great North Run", "Isle of Man TT", "NBA Slam Dunk Contest", "NBA All Star Game", "MLB All Star Game",
+                    "Cheltenham Festival Gold Cup", "Royal Ascot Horse Racing", "Red Bull Air Race", "Red Bull Cliff Diving", "World Strongest Man Competition",
+                    "Wimbledon Mens Singles Final", "Indian Premier League Cricket", "World Table Tennis Championships", "Winter X Games Snowboarding", "UFC Heavyweight Title Fight"
                 )
             )
         ),
         GameCategory(
-            id = "celebs",
+            id = "celebrities",
             name = "Celebrities",
             emoji = "🌟",
             accentColor = Color(0xFFFFD166),
@@ -118,42 +108,207 @@ object WordBank {
                 1 to listOf(
                     "Beyonce", "Adele", "Madonna", "Rihanna", "Eminem",
                     "Shakira", "Zendaya", "Elvis", "Oprah", "Drake",
-                    "Prince", "Bono", "Banksy", "Stormzy", "Skepta"
+                    "Prince", "Bono", "Banksy", "Stormzy", "Skepta",
+                    "Cher", "Usher", "Lizzo", "Sia", "Sting",
+                    "Pele", "Maradona", "Kanye", "Pharrell", "Pitbull",
+                    "Bieber", "Kardashian", "Gaga", "Tupac", "Bowie"
                 ),
                 2 to listOf(
-                    "Taylor Swift", "David Beckham", "Gordon Ramsay", "Elon Musk",
-                    "Dolly Parton", "Morgan Freeman", "Keanu Reeves", "Harry Styles",
-                    "Tom Hanks", "Bruno Mars", "Ed Sheeran", "Billie Eilish",
-                    "Lionel Messi", "Cristiano Ronaldo", "Usain Bolt", "Lewis Hamilton",
-                    "Jeremy Clarkson", "Ricky Gervais", "Louis Theroux", "Danny Dyer"
+                    "Taylor Swift", "David Beckham", "Gordon Ramsay", "Elon Musk", "Dolly Parton",
+                    "Morgan Freeman", "Keanu Reeves", "Harry Styles", "Tom Hanks", "Bruno Mars",
+                    "Ed Sheeran", "Billie Eilish", "Lionel Messi", "Cristiano Ronaldo", "Usain Bolt",
+                    "Lewis Hamilton", "Jeremy Clarkson", "Ricky Gervais", "Louis Theroux", "Danny Dyer",
+                    "Snoop Dogg", "Will Smith", "Brad Pitt", "Tom Cruise", "Johnny Depp",
+                    "Ryan Reynolds", "Hugh Jackman", "Margot Robbie", "Emma Watson", "Daniel Radcliffe",
+                    "Jack Black", "Jim Carrey", "Eddie Murphy", "Adam Sandler", "Rowan Atkinson",
+                    "Stephen Fry", "Graham Norton", "Simon Cowell", "Idris Elba", "Cillian Murphy"
                 ),
                 3 to listOf(
-                    "Robert Downey Junior", "Samuel L Jackson", "Martin Luther King",
-                    "Sir David Attenborough", "Sir Elton John", "Sir Paul McCartney",
-                    "Sir Alex Ferguson", "Neil Patrick Harris", "Millie Bobby Brown",
-                    "Sacha Baron Cohen", "Helena Bonham Carter", "Ant and Dec"
+                    "Robert Downey Junior", "Samuel L Jackson", "Sir Isaac Newton", "Sir David Attenborough", "Sir Elton John",
+                    "Sir Paul McCartney", "Sir Alex Ferguson", "Sir Ian McKellen", "Sir Patrick Stewart", "Sir Richard Branson",
+                    "Neil Patrick Harris", "Millie Bobby Brown", "Sacha Baron Cohen", "Helena Bonham Carter", "Ant and Dec",
+                    "Sarah Jessica Parker", "Jamie Lee Curtis", "Tommy Lee Jones", "Joseph Gordon Levitt", "Philip Seymour Hoffman",
+                    "Leonardo da Vinci", "Vincent van Gogh", "John F Kennedy", "Billy Ray Cyrus", "Lana Del Rey",
+                    "Jon Bon Jovi", "Olivia Newton John", "Sir Michael Caine", "Dame Judi Dench", "Catherine Zeta Jones"
                 ),
                 4 to listOf(
-                    "Dwayne The Rock Johnson", "Martin Luther King Junior",
-                    "Queen Elizabeth the Second", "King Charles the Third",
-                    "Gordon Ramsay Idiot Sandwich", "Sir David Attenborough Voice",
-                    "Jeremy Clarkson Driving Fast", "David Beckham Free Kick"
+                    "Queen Elizabeth the Second", "King Charles the Third", "King Henry the Eighth", "King George the Sixth", "Mary Queen of Scots",
+                    "Dwayne the Rock Johnson", "Jean Claude Van Damme", "Martin Luther King Junior", "J R R Tolkien", "George R R Martin",
+                    "George H W Bush", "Sir Andrew Lloyd Webber", "Sir Daniel Day Lewis", "Sir Arthur Conan Doyle", "Sir Tim Berners Lee",
+                    "Dame Jessica Ennis Hill", "Stone Cold Steve Austin", "Macho Man Randy Savage", "Oscar de la Hoya", "Edwin van der Sar",
+                    "Phil the Power Taylor", "Luke the Nuke Littler", "Eddie the Eagle Edwards", "Mary Kate and Ashley", "Clarkson Hammond and May"
+                )
+            )
+        ),
+        GameCategory(
+            id = "characters",
+            name = "Fictional Characters",
+            emoji = "🦸",
+            accentColor = Color(0xFFFF006E),
+            secondaryColor = Color(0xFF8338EC),
+            phrasesByWordCount = mapOf(
+                1 to listOf(
+                    "Shrek", "Pikachu", "Batman", "Superman", "Deadpool",
+                    "Wolverine", "Gollum", "Gandalf", "Voldemort", "Dumbledore",
+                    "Yoda", "Chewbacca", "SpongeBob", "Garfield", "Snoopy",
+                    "Mario", "Luigi", "Bowser", "Hagrid", "Simba",
+                    "Aladdin", "Pinocchio", "Cinderella", "Tarzan", "Dracula",
+                    "Frankenstein", "Godzilla", "Thor", "Loki", "Elsa"
                 ),
-                5 to listOf(
-                    "Sir David Attenborough Whispering Softly",
-                    "Gordon Ramsay Shouting About Lamb",
-                    "Taylor Swift Writing Another Song",
-                    "David Beckham Bending Free Kicks",
-                    "Lewis Hamilton Winning Another Race",
-                    "Elon Musk Launching Big Rockets"
+                2 to listOf(
+                    "Darth Vader", "Luke Skywalker", "Han Solo", "Princess Leia", "Baby Yoda",
+                    "Harry Potter", "Hermione Granger", "Ron Weasley", "Spider Man", "Iron Man",
+                    "Captain America", "Black Widow", "Doctor Strange", "Wonder Woman", "Harley Quinn",
+                    "Homer Simpson", "Bart Simpson", "Peter Griffin", "Stewie Griffin", "Rick Sanchez",
+                    "Sherlock Holmes", "James Bond", "Indiana Jones", "Tony Stark", "Forrest Gump",
+                    "Walter White", "Jesse Pinkman", "Tommy Shelby", "Mister Bean", "Paddington Bear",
+                    "Mickey Mouse", "Donald Duck", "Bugs Bunny", "Scooby Doo", "Buzz Lightyear",
+                    "Master Chief", "Lara Croft", "Willy Wonka", "King Kong", "Optimus Prime"
                 ),
-                6 to listOf(
-                    "Gordon Ramsay Calling You Idiot Sandwich",
-                    "Sir David Attenborough Narrating Wild Penguins",
-                    "Taylor Swift Playing at Wembley Stadium",
-                    "Jeremy Clarkson Arguing With James May",
-                    "Cristiano Ronaldo Doing His Famous Celebration",
-                    "Ed Sheeran Busking With Acoustic Guitar"
+                3 to listOf(
+                    "Winnie the Pooh", "Kermit the Frog", "Sonic the Hedgehog", "Puss in Boots", "Captain Jack Sparrow",
+                    "The Mad Hatter", "The Pink Panther", "The Grim Reaper", "The Tooth Fairy", "The Easter Bunny",
+                    "The Lone Ranger", "The Green Goblin", "The Winter Soldier", "The Silver Surfer", "The Scarlet Witch",
+                    "The White Rabbit", "Wallace and Gromit", "Tom and Jerry", "Barbie and Ken", "Lilo and Stitch",
+                    "Obi Wan Kenobi", "Professor Charles Xavier", "Cruella de Vil", "Jabba the Hutt", "Count von Count",
+                    "Dora the Explorer", "Bob the Builder", "Wile E Coyote", "Dennis the Menace", "The Iron Giant"
+                ),
+                4 to listOf(
+                    "Cat in the Hat", "Thomas the Tank Engine", "Popeye the Sailor Man", "Casper the Friendly Ghost", "Dobby the House Elf",
+                    "Little Red Riding Hood", "The Big Bad Wolf", "The Queen of Hearts", "The Three Little Pigs", "The Three Blind Mice",
+                    "The Very Hungry Caterpillar", "Stay Puft Marshmallow Man", "Pennywise the Dancing Clown", "The Bride of Frankenstein", "Phantom of the Opera",
+                    "Alvin and the Chipmunks", "Huey Dewey and Louie", "Blossom Bubbles and Buttercup", "Beavis and Butt Head", "The Loch Ness Monster",
+                    "The Boy Who Lived", "Doctor Victor Von Doom", "Captain Jean Luc Picard", "Captain James T Kirk", "The Dread Pirate Roberts"
+                )
+            )
+        ),
+        GameCategory(
+            id = "movies",
+            name = "Movies",
+            emoji = "🎬",
+            accentColor = Color(0xFFFF3CAC),
+            secondaryColor = Color(0xFF784BA0),
+            phrasesByWordCount = mapOf(
+                1 to listOf(
+                    "Inception", "Gladiator", "Frozen", "Titanic", "Avatar",
+                    "Jaws", "Interstellar", "Beetlejuice", "Ratatouille", "Oppenheimer",
+                    "Barbie", "Dune", "Rocky", "Rambo", "Alien",
+                    "Predator", "Terminator", "Ghostbusters", "Gremlins", "Scarface",
+                    "Goodfellas", "Braveheart", "Mulan", "Tangled", "Trainspotting",
+                    "Snatch", "Superbad", "Anchorman", "Zoolander", "Skyfall"
+                ),
+                2 to listOf(
+                    "Jurassic Park", "Pulp Fiction", "Toy Story", "Fight Club", "Star Wars",
+                    "Finding Nemo", "Top Gun", "Home Alone", "Hot Fuzz", "Die Hard",
+                    "Mean Girls", "Legally Blonde", "Dirty Dancing", "Pretty Woman", "Notting Hill",
+                    "Love Actually", "Bridget Jones", "Shutter Island", "The Matrix", "The Godfather",
+                    "The Shining", "The Exorcist", "The Notebook", "Monsters Inc", "Mad Max",
+                    "John Wick", "Black Panther", "Blade Runner", "American Pie", "Step Brothers",
+                    "Casino Royale", "Inside Out", "Finding Dory", "Austin Powers", "The Prestige",
+                    "The Departed", "The Incredibles", "The Hangover", "Ghost Rider", "Happy Gilmore"
+                ),
+                3 to listOf(
+                    "The Dark Knight", "The Lion King", "Men in Black", "The Great Gatsby", "Good Will Hunting",
+                    "The Truman Show", "The Big Lebowski", "Saving Private Ryan", "The Hunger Games", "The Jungle Book",
+                    "The Breakfast Club", "The Addams Family", "The Princess Bride", "The Sixth Sense", "The Shawshank Redemption",
+                    "The Green Mile", "The Social Network", "The Fifth Element", "The Kings Speech", "The Polar Express",
+                    "School of Rock", "Meet the Parents", "Meet the Fockers", "About a Boy", "Kung Fu Panda",
+                    "Dead Poets Society", "The Karate Kid", "The Blues Brothers", "A Quiet Place", "The Iron Lady"
+                ),
+                4 to listOf(
+                    "Lord of the Rings", "Back to the Future", "Silence of the Lambs", "Pirates of the Caribbean", "Fast and the Furious",
+                    "Guardians of the Galaxy", "Shaun of the Dead", "Nightmare on Elm Street", "Night at the Museum", "The Wizard of Oz",
+                    "Planet of the Apes", "The Sound of Music", "The Empire Strikes Back", "Return of the Jedi", "Revenge of the Sith",
+                    "Attack of the Clones", "The Da Vinci Code", "Snakes on a Plane", "Bend It Like Beckham", "The Day After Tomorrow",
+                    "The Pursuit of Happyness", "Beauty and the Beast", "Lady and the Tramp", "There Will Be Blood", "Dude Wheres My Car",
+                    "Ferris Buellers Day Off", "Dawn of the Dead", "Gone with the Wind", "The Blair Witch Project", "The Grand Budapest Hotel"
+                )
+            )
+        ),
+        GameCategory(
+            id = "tv_shows",
+            name = "TV Shows",
+            emoji = "📺",
+            accentColor = Color(0xFF3A86FF),
+            secondaryColor = Color(0xFF8338EC),
+            phrasesByWordCount = mapOf(
+                1 to listOf(
+                    "Friends", "Seinfeld", "EastEnders", "Sherlock", "Bridgerton",
+                    "Succession", "Euphoria", "Yellowstone", "Lost", "Dexter",
+                    "Scrubs", "Frasier", "Cheers", "Futurama", "Bluey",
+                    "Narcos", "Ozark", "Severance", "Chernobyl", "Fleabag",
+                    "Luther", "Broadchurch", "Skins", "Misfits", "Spaced",
+                    "Countdown", "Pointless", "Taskmaster", "MasterChef", "Gogglebox"
+                ),
+                2 to listOf(
+                    "Breaking Bad", "Stranger Things", "Squid Game", "Peaky Blinders", "Doctor Who",
+                    "Black Mirror", "Fawlty Towers", "Coronation Street", "Love Island", "The Office",
+                    "The Simpsons", "Family Guy", "South Park", "The Crown", "The Bear",
+                    "The Sopranos", "The Wire", "The Boys", "The Mandalorian", "The Witcher",
+                    "Twin Peaks", "Ted Lasso", "Modern Family", "Schitts Creek", "Top Gear",
+                    "Dragons Den", "Red Dwarf", "Peep Show", "Killing Eve", "Derry Girls",
+                    "Father Ted", "Greys Anatomy", "Arrested Development", "Desperate Housewives", "The Apprentice",
+                    "The Traitors", "The Chase", "The Inbetweeners", "Downton Abbey", "Black Books"
+                ),
+                3 to listOf(
+                    "Game of Thrones", "The Walking Dead", "Gavin and Stacey", "Better Call Saul", "Parks and Recreation",
+                    "RuPauls Drag Race", "Saturday Night Live", "The X Factor", "Britains Got Talent", "Line of Duty",
+                    "The IT Crowd", "Friday Night Dinner", "Mock the Week", "Brooklyn Nine Nine", "Strictly Come Dancing",
+                    "Curb Your Enthusiasm", "Made in Chelsea", "The Grand Tour", "The Good Place", "The West Wing",
+                    "The Twilight Zone", "The X Files", "The Muppet Show", "The Golden Girls", "One Tree Hill",
+                    "Sons of Anarchy", "Band of Brothers", "The White Lotus", "American Horror Story", "Rick and Morty"
+                ),
+                4 to listOf(
+                    "Only Fools and Horses", "Great British Bake Off", "Once Upon a Time", "The Big Bang Theory", "House of the Dragon",
+                    "Avatar the Last Airbender", "Buffy the Vampire Slayer", "Deal or No Deal", "Match of the Day", "Sex and the City",
+                    "The Great British Menu", "The Wheel of Time", "Law and Order SVU", "Married at First Sight", "Come Dine With Me",
+                    "Four in a Bed", "I May Destroy You", "Escape to the Country", "Homes Under the Hammer", "Cash in the Attic",
+                    "Live at the Apollo", "The Graham Norton Show", "The Jonathan Ross Show", "The Late Late Show", "Malcolm in the Middle",
+                    "Sabrina the Teenage Witch", "Teenage Mutant Ninja Turtles", "Courage the Cowardly Dog", "The Fairly Odd Parents", "Pinky and the Brain"
+                )
+            )
+        ),
+        GameCategory(
+            id = "music",
+            name = "Hit Songs & Bands",
+            emoji = "🎵",
+            accentColor = Color(0xFF9B5DE5),
+            secondaryColor = Color(0xFFF15BB5),
+            phrasesByWordCount = mapOf(
+                1 to listOf(
+                    "Coldplay", "Nirvana", "Metallica", "Radiohead", "Oasis",
+                    "Queen", "Blur", "Gorillaz", "Slipknot", "Paramore",
+                    "ABBA", "Pulp", "Kasabian", "Aerosmith", "Wonderwall",
+                    "Thriller", "Respect", "Imagine", "Believe", "Superstition",
+                    "Toxic", "Umbrella", "Shallow", "Firework", "Jolene",
+                    "Creep", "Africa", "Zombie", "Levitating", "Despacito"
+                ),
+                2 to listOf(
+                    "Arctic Monkeys", "Spice Girls", "Rolling Stones", "Fleetwood Mac", "Pink Floyd",
+                    "Daft Punk", "Foo Fighters", "Green Day", "Led Zeppelin", "Black Sabbath",
+                    "Iron Maiden", "Linkin Park", "Imagine Dragons", "The Beatles", "The Smiths",
+                    "The Killers", "The Clash", "Biffy Clyro", "Bohemian Rhapsody", "Purple Rain",
+                    "Hotel California", "Hey Jude", "Yellow Submarine", "Uptown Funk", "Poker Face",
+                    "Bad Guy", "Single Ladies", "Sweet Caroline", "Dancing Queen", "Mister Brightside",
+                    "Blinding Lights", "Careless Whisper", "Space Oddity", "Teenage Dirtbag", "Smooth Criminal",
+                    "Billie Jean", "Beat It", "Purple Haze", "Champagne Supernova", "Chasing Cars"
+                ),
+                3 to listOf(
+                    "The Beach Boys", "Guns N Roses", "The Stone Roses", "My Chemical Romance", "Simon and Garfunkel",
+                    "Sweet Home Alabama", "Walking on Sunshine", "Dont Stop Believing", "Take on Me", "Stairway to Heaven",
+                    "Call Me Maybe", "Shake It Off", "Back in Black", "Highway to Hell", "I Will Survive",
+                    "Ring of Fire", "Stand by Me", "Born This Way", "Paint It Black", "Born to Run",
+                    "Let It Be", "We Are Family", "Nothing Else Matters", "Like a Prayer", "Come on Eileen",
+                    "Killing Me Softly", "Wake Me Up", "Seven Nation Army", "Viva la Vida", "Bitter Sweet Symphony"
+                ),
+                4 to listOf(
+                    "Red Hot Chili Peppers", "Smells Like Teen Spirit", "We Are the Champions", "Sweet Child O Mine", "Living on a Prayer",
+                    "Rage Against the Machine", "We Will Rock You", "Eye of the Tiger", "Every Breath You Take", "Rolling in the Deep",
+                    "Welcome to the Jungle", "Dancing in the Moonlight", "No Woman No Cry", "Here Comes the Sun", "What Makes You Beautiful",
+                    "I Want It All", "Sympathy for the Devil", "Love Is All Around", "Take Me to Church", "All Along the Watchtower",
+                    "Walk Like an Egyptian", "Wake Me Up Inside", "Nothing Compares to You", "What a Wonderful World", "Put Your Records On",
+                    "I Kissed a Girl", "Party in the USA", "Boulevard of Broken Dreams", "Summer of Sixty Nine", "Dont Stop Me Now",
+                    "Wish You Were Here", "Riders on the Storm", "Fight for Your Right", "Can I Kick It", "Since U Been Gone"
                 )
             )
         ),
@@ -167,93 +322,35 @@ object WordBank {
                 1 to listOf(
                     "Avocado", "Croissant", "Espresso", "Lasagna", "Burrito",
                     "Tiramisu", "Guacamole", "Cappuccino", "Pancakes", "Sourdough",
-                    "Pepperoni", "Spaghetti", "Cheesecake", "Crumpet", "Marmite", "Greggs"
+                    "Pepperoni", "Spaghetti", "Cheesecake", "Crumpet", "Marmite",
+                    "Prosecco", "Champagne", "Mojito", "Margarita", "Tequila",
+                    "Waffles", "Doughnut", "Brownie", "Pretzel", "Bagel",
+                    "Quesadilla", "Falafel", "Hummus", "Tzatziki", "Ramen"
                 ),
                 2 to listOf(
-                    "Pepperoni Pizza", "Garlic Bread", "Chicken Tikka", "Bacon Sandwich",
-                    "Chocolate Milkshake", "Peanut Butter", "Sparkling Water", "Sunday Roast",
-                    "Ice Cream", "Sticky Toffee", "Apple Crumble", "Jacket Potato",
-                    "Yorkshire Pudding", "Sausage Roll", "Hot Chocolate", "Cornish Pasty",
-                    "Scotch Egg", "Mushy Peas", "Beans Toast", "Pork Scratchings"
+                    "Pepperoni Pizza", "Garlic Bread", "Bacon Sandwich", "Chocolate Milkshake", "Peanut Butter",
+                    "Sparkling Water", "Sunday Roast", "Ice Cream", "Apple Crumble", "Jacket Potato",
+                    "Yorkshire Pudding", "Sausage Roll", "Hot Chocolate", "Cornish Pasty", "Scotch Egg",
+                    "Mushy Peas", "Pork Scratchings", "Bubble Tea", "Espresso Martini", "French Toast",
+                    "Scrambled Eggs", "Poached Eggs", "Hash Browns", "Onion Rings", "Chicken Wings",
+                    "Buffalo Wings", "Spring Rolls", "Pad Thai", "Beef Burger", "Shepherds Pie",
+                    "Cottage Pie", "Pulled Pork", "Beef Wellington", "Iced Coffee", "Cinnamon Roll",
+                    "Ginger Beer", "Pina Colada", "Bloody Mary", "Aperol Spritz", "Banoffee Pie"
                 ),
                 3 to listOf(
-                    "Fish and Chips", "Full English Breakfast", "Mac and Cheese",
-                    "Salt and Vinegar", "Strawberries and Cream", "Bangers and Mash",
-                    "Chips and Gravy", "Chicken Tikka Masala", "Cookies and Cream",
-                    "Gin and Tonic", "Cheese on Toast", "Toad in Hole", "Pigs in Blankets"
+                    "Fish and Chips", "Full English Breakfast", "Mac and Cheese", "Salt and Vinegar", "Strawberries and Cream",
+                    "Bangers and Mash", "Chips and Gravy", "Chicken Tikka Masala", "Cookies and Cream", "Gin and Tonic",
+                    "Cheese on Toast", "Pigs in Blankets", "Beans on Toast", "Sticky Toffee Pudding", "Salted Caramel Latte",
+                    "Spaghetti and Meatballs", "Chicken Fried Rice", "Egg Fried Rice", "Garlic Butter Naan", "Lamb Rogan Josh",
+                    "Beef Chow Mein", "Sweet Chilli Chicken", "Crispy Duck Pancakes", "Prawn Cocktail Crisps", "Rum and Coke",
+                    "Vodka and Lemonade", "Bacon and Eggs", "Chocolate Fudge Cake", "Rhubarb and Custard", "Steak and Chips"
                 ),
                 4 to listOf(
-                    "Peanut Butter and Jelly", "Bacon Lettuce and Tomato",
-                    "Tea with Two Sugars", "Sausage Egg and Chips",
-                    "Cheese and Onion Crisps", "Pigs in a Blanket",
-                    "Ham and Cheese Toastie", "Pint of Cold Lager",
-                    "Greggs Festive Bake Pie", "Cheeky Nandos Extra Hot"
-                ),
-                5 to listOf(
-                    "Fish Chips and Mushy Peas",
-                    "A Proper Cup of Tea",
-                    "Full English With Black Pudding",
-                    "Sunday Roast With Yorkshire Pudding",
-                    "Greggs Sausage Roll Straight Oven",
-                    "Extra Cheese Garlic Bread Slices"
-                ),
-                6 to listOf(
-                    "Fish and Chips With Curry Sauce",
-                    "Put the Kettle on Right Now",
-                    "Two Sugars and a Splash Milk",
-                    "Cheeky Nandos With Peri Peri Chips",
-                    "Full English Breakfast With Hash Browns",
-                    "Sticky Toffee Pudding With Hot Custard"
-                )
-            )
-        ),
-        GameCategory(
-            id = "music",
-            name = "Music & Bands",
-            emoji = "🎸",
-            accentColor = Color(0xFF9B5DE5),
-            secondaryColor = Color(0xFFF15BB5),
-            phrasesByWordCount = mapOf(
-                1 to listOf(
-                    "Coldplay", "Nirvana", "Metallica", "Radiohead", "Oasis",
-                    "Queen", "Beatles", "Blur", "Gorillaz", "Slipknot",
-                    "Paramore", "ABBA", "Pulp", "Kasabian", "Biffy"
-                ),
-                2 to listOf(
-                    "Arctic Monkeys", "Spice Girls", "Rolling Stones", "Fleetwood Mac",
-                    "Pink Floyd", "Daft Punk", "Foo Fighters", "Bohemian Rhapsody",
-                    "Purple Rain", "Green Day", "Led Zeppelin", "Black Sabbath",
-                    "Iron Maiden", "Linkin Park", "Imagine Dragons", "Stone Roses",
-                    "The Smiths", "The Clash", "The Killers", "Mister Brightside"
-                ),
-                3 to listOf(
-                    "The Beach Boys", "Guns N Roses", "Sweet Home Alabama",
-                    "Walking on Sunshine", "The Rolling Stones", "The Spice Girls",
-                    "Rage Against Machine", "Dont Stop Believing", "Take on Me",
-                    "The Stone Roses", "Champagne Supernova Song", "Parklife by Blur"
-                ),
-                4 to listOf(
-                    "Red Hot Chili Peppers", "Smells Like Teen Spirit",
-                    "We Are the Champions", "Sweet Child O Mine",
-                    "Living on a Prayer", "Stairway to the Heaven",
-                    "Another One Bites Dust", "Dont Look Back Anger",
-                    "Coming Out My Cage"
-                ),
-                5 to listOf(
-                    "Dont Look Back in Anger",
-                    "Another One Bites the Dust",
-                    "I Bet You Look Good",
-                    "Hit Me Baby One Time",
-                    "We Will Rock You Loudly",
-                    "Sweet Caroline Good Times Never"
-                ),
-                6 to listOf(
-                    "Coming Out of My Cage Doing",
-                    "I Bet You Look Good Dancefloor",
-                    "Is This the Real Life Fantasy",
-                    "Maybe You Are Gonna Save Me",
-                    "Tell Me What You Really Want",
-                    "Never Gonna Give You Up Ever"
+                    "Peanut Butter and Jelly", "Bacon Lettuce and Tomato", "Tea with Two Sugars", "Sausage Egg and Chips", "Cheese and Onion Crisps",
+                    "Toad in the Hole", "Ham and Cheese Toastie", "Pint of Cold Lager", "Double Bacon Cheese Burger", "Long Island Iced Tea",
+                    "Spotted Dick and Custard", "Apple Pie and Custard", "Chicken and Mushroom Pie", "Steak and Kidney Pie", "Egg and Cress Sandwich",
+                    "Ham Egg and Chips", "Beef and Ale Pie", "Jam Roly Poly Pudding", "Salt and Pepper Chips", "Sweet and Sour Chicken",
+                    "Chocolate Chip Cookie Dough", "Roast Beef and Gravy", "Whisky on the Rocks", "Cup of Builders Tea", "Treacle Tart and Custard"
                 )
             )
         ),
@@ -266,92 +363,124 @@ object WordBank {
             phrasesByWordCount = mapOf(
                 1 to listOf(
                     "Stonehenge", "Colosseum", "Antarctica", "Hollywood", "Kilimanjaro",
-                    "Disneyland", "Barcelona", "Alcatraz", "Sahara", "Everest",
-                    "Venice", "Santorini", "Reykjavik", "Blackpool", "Snowdonia"
+                    "Disneyland", "Timbuktu", "Alcatraz", "Sahara", "Everest",
+                    "Venice", "Santorini", "Reykjavik", "Blackpool", "Snowdonia",
+                    "Atlantis", "Pompeii", "Ibiza", "Dubai", "Tokyo",
+                    "Manhattan", "Brooklyn", "Vatican", "Acropolis", "Petra",
+                    "Serengeti", "Patagonia", "Himalayas", "Amazon", "Bermuda"
                 ),
                 2 to listOf(
-                    "Eiffel Tower", "Big Ben", "Taj Mahal", "Grand Canyon",
-                    "Mount Everest", "Buckingham Palace", "Loch Ness", "Times Square",
-                    "Tower Bridge", "Machu Picchu", "Bondi Beach", "Central Park",
-                    "Niagara Falls", "Las Vegas", "Trafalgar Square", "Lake District",
-                    "Blackpool Tower", "Edinburgh Castle", "Wembley Stadium"
+                    "Eiffel Tower", "Big Ben", "Taj Mahal", "Grand Canyon", "Mount Everest",
+                    "Buckingham Palace", "Loch Ness", "Times Square", "Tower Bridge", "Machu Picchu",
+                    "Bondi Beach", "Central Park", "Niagara Falls", "Las Vegas", "Trafalgar Square",
+                    "Lake District", "Blackpool Tower", "Edinburgh Castle", "Wembley Stadium", "Abbey Road",
+                    "Mount Fuji", "Mount Rushmore", "Red Square", "Burj Khalifa", "Sistine Chapel",
+                    "Trevi Fountain", "Brandenburg Gate", "Angkor Wat", "Victoria Falls", "Table Mountain",
+                    "Copacabana Beach", "Waikiki Beach", "Coney Island", "Oxford Street", "Piccadilly Circus",
+                    "Covent Garden", "Windsor Castle", "Cornwall Coast", "Peak District", "Ben Nevis"
                 ),
                 3 to listOf(
-                    "Statue of Liberty", "Golden Gate Bridge", "Great Barrier Reef",
-                    "Empire State Building", "Tower of London", "Sydney Opera House",
-                    "London Eye Wheel", "White Cliffs Dover", "Piccadilly Circus London",
-                    "Ben Nevis Scotland", "Giants Causeway Ireland"
+                    "Statue of Liberty", "Golden Gate Bridge", "Great Barrier Reef", "Empire State Building", "Tower of London",
+                    "Sydney Opera House", "The London Eye", "Sydney Harbour Bridge", "The Bermuda Triangle", "Area Fifty One",
+                    "The North Pole", "The South Pole", "Route Sixty Six", "The Louvre Museum", "The Forbidden City",
+                    "The Panama Canal", "The Suez Canal", "Las Vegas Strip", "Yellowstone National Park", "Yosemite National Park",
+                    "The British Museum", "The White House", "The Space Needle", "The Hollywood Sign", "The Great Sphinx",
+                    "The Dead Sea", "The Nile River", "The River Thames", "The Scottish Highlands", "The Giant Causeway"
                 ),
                 4 to listOf(
-                    "Great Wall of China", "Leaning Tower of Pisa",
-                    "Christ the Redeemer Statue", "Pyramids of Giza Egypt",
-                    "Big Ben in London", "Eiffel Tower in Paris",
-                    "White Cliffs of Dover", "Grand Canyon National Park"
-                ),
-                5 to listOf(
-                    "The Great Wall of China",
-                    "The Leaning Tower of Pisa",
-                    "The White Cliffs of Dover",
-                    "Stuck on the M25 Motorway",
-                    "Rainy Weekend in Skegness Beach",
-                    "Sunny Holiday in Costa Sol"
-                ),
-                6 to listOf(
-                    "Queueing Forever at Heathrow Airport Terminal",
-                    "Watching Fireworks Over the River Thames",
-                    "Looking for the Loch Ness Monster",
-                    "Riding the Donkey on Blackpool Beach",
-                    "Climbing Up Mount Everest Without Oxygen",
-                    "Getting Lost Inside the London Underground"
+                    "Great Wall of China", "Leaning Tower of Pisa", "White Cliffs of Dover", "Cape of Good Hope", "Hollywood Walk of Fame",
+                    "The Isle of Wight", "Great Pyramid of Giza", "The Palace of Versailles", "The Isle of Skye", "The Gulf of Mexico",
+                    "The Bay of Pigs", "The Horn of Africa", "The Valley of Kings", "The Great Rift Valley", "The Great Salt Lake",
+                    "The Clifton Suspension Bridge", "The Forth Rail Bridge", "The Kennedy Space Center", "The Large Hadron Collider", "The Arc de Triomphe",
+                    "The Royal Albert Hall", "The Natural History Museum", "The Houses of Parliament", "Angel of the North", "The Bridge of Sighs",
+                    "The Cliffs of Moher", "The Rock of Gibraltar", "The Sea of Galilee", "The Bay of Naples", "The Strait of Gibraltar"
                 )
             )
         ),
         GameCategory(
-            id = "phrases",
-            name = "Slang & Twisters",
+            id = "games",
+            name = "Video Games",
+            emoji = "🎮",
+            accentColor = Color(0xFF06D6A0),
+            secondaryColor = Color(0xFF118AB2),
+            phrasesByWordCount = mapOf(
+                1 to listOf(
+                    "Minecraft", "Fortnite", "Tetris", "Pokemon", "Roblox",
+                    "Zelda", "Halo", "Doom", "Overwatch", "Valorant",
+                    "Fallout", "Skyrim", "PacMan", "Pong", "FIFA",
+                    "Portal", "Terraria", "Subnautica", "Cuphead", "Hades",
+                    "Splatoon", "Kirby", "Metroid", "Spyro", "Tekken",
+                    "Rayman", "Limbo", "RuneScape", "Bioshock", "Dishonored"
+                ),
+                2 to listOf(
+                    "Mario Kart", "Donkey Kong", "Mortal Kombat", "Street Fighter", "Candy Crush",
+                    "Angry Birds", "Rocket League", "Elden Ring", "Final Fantasy", "Space Invaders",
+                    "Among Us", "Animal Crossing", "Clash Royale", "Subway Surfers", "Temple Run",
+                    "Fruit Ninja", "Flappy Bird", "Fall Guys", "Apex Legends", "Dead Space",
+                    "Resident Evil", "Silent Hill", "Tomb Raider", "Crash Bandicoot", "Guitar Hero",
+                    "Rock Band", "Wii Sports", "Just Dance", "Club Penguin", "Stardew Valley",
+                    "Hollow Knight", "Mass Effect", "Half Life", "Team Fortress", "Counter Strike",
+                    "Super Mario", "Sim City", "Rollercoaster Tycoon", "Sonic Mania", "Pokemon Go"
+                ),
+                3 to listOf(
+                    "Grand Theft Auto", "Call of Duty", "Super Mario Bros", "Dead by Daylight", "World of Warcraft",
+                    "Red Dead Redemption", "League of Legends", "Super Smash Bros", "Metal Gear Solid", "God of War",
+                    "Age of Empires", "Clash of Clans", "Need for Speed", "Plants vs Zombies", "Final Fantasy Seven",
+                    "Super Mario World", "Super Mario Odyssey", "Super Mario Galaxy", "Super Mario Sunshine", "Donkey Kong Country",
+                    "Rainbow Six Siege", "Sea of Thieves", "No Mans Sky", "It Takes Two", "Ghost of Tsushima",
+                    "Horizon Zero Dawn", "Gears of War", "Prince of Persia", "Fallout New Vegas", "Left Four Dead"
+                ),
+                4 to listOf(
+                    "Grand Theft Auto Five", "Grand Theft Auto Online", "Call of Duty Warzone", "Call of Duty Ghosts", "The Legend of Zelda",
+                    "The Last of Us", "Mario Kart Double Dash", "Mario Kart Eight Deluxe", "Super Smash Bros Ultimate", "Super Mario All Stars",
+                    "Super Mario Maker Two", "Need for Speed Underground", "Red Dead Redemption Two", "The Elder Scrolls Skyrim", "Left Four Dead Two",
+                    "God of War Ragnarok", "World of Warcraft Classic", "Counter Strike Global Offensive", "Star Wars Battlefront Two", "Tony Hawks Pro Skater",
+                    "Age of Empires Two", "The Binding of Isaac", "Shadow of the Colossus", "Breath of the Wild", "Tears of the Kingdom",
+                    "Five Nights at Freddys", "Doki Doki Literature Club", "Super Mario Party Jamboree", "Spider Man Miles Morales", "The Wolf Among Us"
+                )
+            )
+        ),
+        GameCategory(
+            id = "slang",
+            name = "Slang & Catchphrases",
             emoji = "💬",
             accentColor = Color(0xFF38B000),
             secondaryColor = Color(0xFF70E000),
             phrasesByWordCount = mapOf(
                 1 to listOf(
-                    "Bamboozled", "Shenanigans", "Flabbergasted", "Kerfuffle",
-                    "Gobsmacked", "Hullabaloo", "Serendipity", "Catastrophe",
-                    "Discombobulated", "Brouhaha", "Lollygagging", "Codswallop",
-                    "Poppycock", "Whippersnapper", "Skedaddle"
+                    "Bamboozled", "Shenanigans", "Flabbergasted", "Kerfuffle", "Gobsmacked",
+                    "Hullabaloo", "Serendipity", "Catastrophe", "Discombobulated", "Brouhaha",
+                    "Lollygagging", "Codswallop", "Poppycock", "Whippersnapper", "Skedaddle",
+                    "Rizzler", "Gobbledygook", "Snollygoster", "Bumfuzzle", "Malarkey",
+                    "Tomfoolery", "Gibberish", "Balderdash", "Hogwash", "Fiddlesticks",
+                    "Nincompoop", "Scallywag", "Riffraff", "Chuffed", "Knackered"
                 ),
                 2 to listOf(
-                    "Good Morning", "Happy Birthday", "Sweet Dreams", "No Worries",
-                    "Fair Enough", "Game Over", "High Five", "Plot Twist",
-                    "Cheers Mate", "Hang Tight", "Mind Blown", "Full Send",
-                    "Sorted Mate", "Proper Mint", "Absolute Scenes", "Lovely Jubbly"
+                    "Good Morning", "Happy Birthday", "Sweet Dreams", "No Worries", "Fair Enough",
+                    "Game Over", "High Five", "Plot Twist", "Cheers Mate", "Hang Tight",
+                    "Mind Blown", "Full Send", "Sorted Mate", "Proper Mint", "Absolute Scenes",
+                    "Lovely Jubbly", "Cheeky Pint", "Main Character", "Vibe Check", "No Cap",
+                    "Touch Wood", "Time Flies", "Sit Tight", "Money Talks", "No Brainer",
+                    "Silver Lining", "Think Twice", "Kill Time", "You Bet", "From Scratch",
+                    "Half Baked", "Under Wraps", "All Ears", "Stick Around", "Drop Dead"
                 ),
                 3 to listOf(
-                    "Break a Leg", "Piece of Cake", "Hit the Road", "Bite the Bullet",
-                    "Spill the Beans", "Call it Quits", "Under the Weather",
-                    "Cost a Fortune", "Cut Some Slack", "Time Will Tell",
-                    "Bob Your Uncle", "Cant Be Bothered", "Not My Cup"
+                    "Break a Leg", "Piece of Cake", "Hit the Road", "Bite the Bullet", "Spill the Beans",
+                    "Call it Quits", "Under the Weather", "Cost a Fortune", "Cut Some Slack", "Time Will Tell",
+                    "Cant Be Bothered", "Bobs Your Uncle", "Hold My Beer", "Mic Drop Moment", "Not My Circus",
+                    "Living Rent Free", "Long Story Short", "Off the Hook", "On the Fence", "Out of Hand",
+                    "Over the Moon", "Up in Arms", "Worth a Shot", "Against All Odds", "Back to Basics",
+                    "By the Book", "Down to Earth", "Every Little Helps", "Give or Take", "Good as Gold",
+                    "In a Nutshell", "Jump the Gun", "Like a Boss", "Make Ends Meet", "Miss the Boat"
                 ),
                 4 to listOf(
-                    "Better Late Than Never", "Speak of the Devil", "Best of Both Worlds",
-                    "Beat Around the Bush", "Easy Come Easy Go", "Birds of a Feather",
-                    "No Pain No Gain", "Out of the Blue", "Bobs Your Uncle Mate",
-                    "Red Lorry Yellow Lorry", "Unique New York City", "She Sells Sea Shells"
-                ),
-                5 to listOf(
-                    "Red Lorry Yellow Lorry Fast",
-                    "She Sells Sea Shells Shore",
-                    "Peter Piper Picked Pickled Peppers",
-                    "Not My Cup of Tea",
-                    "Put Your Kettle on Mate",
-                    "Absolute Nightmare on Elm Street"
-                ),
-                6 to listOf(
-                    "She Sells Sea Shells by Seashore",
-                    "How Much Wood Would Woodchuck Chuck",
-                    "Peter Piper Picked Peck Pickled Peppers",
-                    "Red Lorry Yellow Lorry Red Lorry",
-                    "It Is Raining Cats and Dogs",
-                    "You Cannot Park There Sir Mate"
+                    "Better Late Than Never", "Speak of the Devil", "Best of Both Worlds", "Beat Around the Bush", "Easy Come Easy Go",
+                    "A Blessing in Disguise", "No Pain No Gain", "Out of the Blue", "Red Lorry Yellow Lorry", "She Sells Sea Shells",
+                    "You Cannot Park There", "Not My First Rodeo", "All in Good Time", "Back to Square One", "Burn the Midnight Oil",
+                    "Calm Before the Storm", "Cry Over Spilt Milk", "Curiosity Killed the Cat", "Cut to the Chase", "All Bark No Bite",
+                    "Fit as a Fiddle", "Throw in the Towel", "Give Me a Break", "Go the Extra Mile", "Jump on the Bandwagon",
+                    "Keep Your Fingers Crossed", "Let Sleeping Dogs Lie", "Off the Beaten Track", "On the Same Page", "Over My Dead Body",
+                    "Penny for Your Thoughts", "Play by the Rules", "Rain on Your Parade", "Read Between the Lines", "Saved by the Bell"
                 )
             )
         )

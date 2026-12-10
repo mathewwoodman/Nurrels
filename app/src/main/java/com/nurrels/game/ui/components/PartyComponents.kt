@@ -842,9 +842,9 @@ fun TopicTickerWheel(
 }
 
 /**
- * 1-6 Pip Neon Die with legendary special effects:
+ * 1-4 Pip Neon Die with legendary special effects:
  * - Rolled 1: Heavenly golden spotlight beam from above + glowing halo sparkles!
- * - Rolled 6: Animated roaring flames + rising embers + crimson devil horns!
+ * - Rolled 4: Animated roaring flames + rising embers + crimson devil horns!
  */
 @Composable
 fun TumblingNeonDice(
@@ -858,7 +858,7 @@ fun TumblingNeonDice(
     val scale = remember { Animatable(1f) }
 
     val isGoldenOne = isFinalResult && !isRolling && displayFace == 1
-    val isDevilSix = isFinalResult && !isRolling && displayFace == 6
+    val isDevilSix = isFinalResult && !isRolling && displayFace == 4
 
     val fxTransition = rememberInfiniteTransition(label = "diceFx")
     val fxPhase by fxTransition.animateFloat(

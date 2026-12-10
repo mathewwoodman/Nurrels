@@ -57,7 +57,8 @@ class TtsManager(context: Context) {
     private val initDeferred = CompletableDeferred<Boolean>()
     private val pendingUtterances = ConcurrentHashMap<String, (Result<Unit>) -> Unit>()
     private var tts: TextToSpeech? = null
-    private var englishVoices: List<Voice> = emptyList()
+    private var primaryEnglishVoices: List<Voice> = emptyList()
+    private var localFallbackVoices: List<Voice> = emptyList()
     private var lastVoiceName: String? = null
 
     private val preferredLocales = listOf(
@@ -70,32 +71,65 @@ class TtsManager(context: Context) {
         Locale.CANADA
     )
 
+    private fun isPreferredDialect(voice: Voice): Boolean {
+        val loc = voice.locale ?: return false
+        if (!loc.language.equals("en", ignoreCase = true)) return false
+        val country = loc.country.uppercase()
+        return country.isEmpty() || country in setOf("GB", "US", "AU", "IE", "CA", "ZA", "IN")
+    }
+
+    private fun voiceScore(voice: Voice): Int {
+        var score = voice.quality // QUALITY_VERY_HIGH=500, QUALITY_HIGH=400, NORMAL=300, LOW=200
+        val lower = voice.name.lowercase()
+        // Boost Google's modern neural/wavenet/network voices over older concatenative voices
+        if (lower.contains("network") || lower.contains("neural") || lower.contains("wavenet")) {
+            score += 60
+        }
+        if (lower.contains("-local") && voice.quality >= Voice.QUALITY_HIGH) {
+            score += 35
+        }
+        // Slight boost for crisp UK/US/AU party accents
+        val country = voice.locale?.country?.uppercase().orEmpty()
+        if (country == "GB" || country == "US" || country == "AU") {
+            score += 20
+        }
+        // Penalize robotic / legacy low-latency voices
+        if (lower.contains("legacy") || lower.contains("espeak") || voice.quality <= Voice.QUALITY_LOW) {
+            score -= 150
+        }
+        return score
+    }
+
     init {
         tts = TextToSpeech(appContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val engine = tts
                 if (engine != null) {
-                    // Discover all offline/local English voices across dialects & genders
-                    val allVoices = try {
+                    val allEnglish = try {
                         engine.voices?.filter { v ->
-                            v.locale?.language.equals("en", ignoreCase = true) &&
-                                !v.isNetworkConnectionRequired
+                            isPreferredDialect(v) &&
+                                !v.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
                         }.orEmpty()
                     } catch (_: Throwable) {
                         emptyList()
                     }
 
-                    // Fall back to any English voice if local filter empty
-                    englishVoices = if (allVoices.isNotEmpty()) {
-                        allVoices
-                    } else {
-                        try {
-                            engine.voices?.filter { v ->
-                                v.locale?.language.equals("en", ignoreCase = true)
-                            }.orEmpty()
-                        } catch (_: Throwable) {
-                            emptyList()
-                        }
+                    val rankedAll = allEnglish.sortedByDescending { voiceScore(it) }
+                    val localOnly = rankedAll.filter { !it.isNetworkConnectionRequired }
+
+                    // Prefer top-tier natural neural voices (HIGH / VERY_HIGH) when available
+                    val highQualityPool = rankedAll.filter { it.quality >= Voice.QUALITY_HIGH }
+                    primaryEnglishVoices = when {
+                        highQualityPool.isNotEmpty() -> highQualityPool.take(16)
+                        localOnly.isNotEmpty() -> localOnly.take(12)
+                        else -> rankedAll.take(12)
+                    }
+
+                    val highQualityLocal = localOnly.filter { it.quality >= Voice.QUALITY_HIGH }
+                    localFallbackVoices = when {
+                        highQualityLocal.isNotEmpty() -> highQualityLocal.take(12)
+                        localOnly.isNotEmpty() -> localOnly.take(12)
+                        else -> primaryEnglishVoices
                     }
 
                     val ukResult = engine.setLanguage(Locale.UK)
@@ -137,11 +171,13 @@ class TtsManager(context: Context) {
     }
 
     /**
-     * Randomizes voice across male/female and regional English dialects each round!
+     * Picks a high-quality natural English voice (preferring neural voices across dialects),
+     * or falls back to the highest-quality local offline voice if [localOnly] is true.
      */
-    private fun pickRandomVoice(engine: TextToSpeech): String {
-        val candidates = englishVoices.filterNot { it.name == lastVoiceName }
-            .ifEmpty { englishVoices }
+    private fun pickVoice(engine: TextToSpeech, localOnly: Boolean): Pair<String, Boolean> {
+        val pool = if (localOnly) localFallbackVoices else primaryEnglishVoices
+        val candidates = pool.filterNot { it.name == lastVoiceName }
+            .ifEmpty { pool }
 
         if (candidates.isNotEmpty()) {
             val chosen = candidates[Random.nextInt(candidates.size)]
@@ -151,18 +187,17 @@ class TtsManager(context: Context) {
             } catch (_: Throwable) {
                 engine.setLanguage(chosen.locale ?: Locale.UK)
             }
-            // Add slight natural personality pitch/rate diversity when pool is small
+            // Keep neural voices close to natural pitch/cadence so they sound crisp & lifelike
             val pitch = if (candidates.size <= 3) {
-                listOf(0.84f, 1.0f, 1.16f).random()
+                listOf(0.92f, 1.0f, 1.08f).random()
             } else {
-                0.94f + Random.nextFloat() * 0.12f
+                0.96f + Random.nextFloat() * 0.08f
             }
             engine.setPitch(pitch)
-            engine.setSpeechRate(0.92f + Random.nextFloat() * 0.08f)
-            return formatVoiceLabel(chosen.locale, chosen.name, pitch)
+            engine.setSpeechRate(0.94f + Random.nextFloat() * 0.06f)
+            return formatVoiceLabel(chosen.locale, chosen.name, pitch) to chosen.isNetworkConnectionRequired
         }
 
-        // Fallback: cycle available English locales + vary pitch for male/female feel
         val availableLocales = preferredLocales.filter { loc ->
             val avail = engine.isLanguageAvailable(loc)
             avail >= TextToSpeech.LANG_AVAILABLE
@@ -170,10 +205,10 @@ class TtsManager(context: Context) {
 
         val locale = availableLocales.random()
         engine.setLanguage(locale)
-        val pitch = listOf(0.82f, 0.96f, 1.14f).random()
+        val pitch = listOf(0.92f, 1.0f, 1.08f).random()
         engine.setPitch(pitch)
-        engine.setSpeechRate(0.94f)
-        return formatVoiceLabel(locale, "", pitch)
+        engine.setSpeechRate(0.95f)
+        return formatVoiceLabel(locale, "", pitch) to false
     }
 
     private fun formatVoiceLabel(locale: Locale?, voiceName: String, pitch: Float): String {
@@ -199,11 +234,34 @@ class TtsManager(context: Context) {
             lower.contains("-gba-") || lower.contains("-gbc-") ||
                 lower.contains("-gbg-") || lower.contains("-tpf-") ||
                 lower.contains("-aua-") || lower.contains("-iog-") -> "Female"
-            pitch < 0.90f -> "Deep"
-            pitch > 1.08f -> "Bright"
+            pitch < 0.94f -> "Deep"
+            pitch > 1.05f -> "Bright"
             else -> "Voice"
         }
         return "$region $tone"
+    }
+
+    private suspend fun runSynthesizeToFile(
+        engine: TextToSpeech,
+        phrase: String,
+        rawFile: File
+    ): Result<Unit> {
+        rawFile.delete()
+        val utteranceId = "slur_${UUID.randomUUID()}"
+        return suspendCancellableCoroutine { cont ->
+            pendingUtterances[utteranceId] = { res ->
+                if (cont.isActive) cont.resume(res)
+            }
+            val params = Bundle()
+            val code = engine.synthesizeToFile(phrase, params, rawFile, utteranceId)
+            if (code != TextToSpeech.SUCCESS) {
+                pendingUtterances.remove(utteranceId)
+                if (cont.isActive) {
+                    cont.resume(Result.failure(IllegalStateException("TTS queue error ($code)")))
+                }
+            }
+            cont.invokeOnCancellation { pendingUtterances.remove(utteranceId) }
+        }
     }
 
     suspend fun synthesizePhrase(phrase: String, outputDir: File): Result<SynthesizedAudio> {
@@ -219,24 +277,16 @@ class TtsManager(context: Context) {
                 val rawFile = File(outputDir, "tts_raw.wav")
                 val forwardFile = File(outputDir, "tts_forward.wav")
                 val reverseFile = File(outputDir, "tts_reverse.wav")
-                rawFile.delete()
 
-                val voiceLabel = pickRandomVoice(engine)
+                var (voiceLabel, usedNetwork) = pickVoice(engine, localOnly = false)
+                var synthResult = runSynthesizeToFile(engine, phrase, rawFile)
 
-                val utteranceId = "slur_${UUID.randomUUID()}"
-                val synthResult = suspendCancellableCoroutine<Result<Unit>> { cont ->
-                    pendingUtterances[utteranceId] = { res ->
-                        if (cont.isActive) cont.resume(res)
-                    }
-                    val params = Bundle()
-                    val code = engine.synthesizeToFile(phrase, params, rawFile, utteranceId)
-                    if (code != TextToSpeech.SUCCESS) {
-                        pendingUtterances.remove(utteranceId)
-                        if (cont.isActive) {
-                            cont.resume(Result.failure(IllegalStateException("TTS queue error ($code)")))
-                        }
-                    }
-                    cont.invokeOnCancellation { pendingUtterances.remove(utteranceId) }
+                // If an online neural voice failed (e.g. offline/weak signal) or wrote an empty file,
+                // seamlessly fall back to the highest-quality local offline voice!
+                if (usedNetwork && (synthResult.isFailure || !rawFile.exists() || rawFile.length() < 128L)) {
+                    val fallback = pickVoice(engine, localOnly = true)
+                    voiceLabel = fallback.first
+                    synthResult = runSynthesizeToFile(engine, phrase, rawFile)
                 }
 
                 if (synthResult.isFailure) {
