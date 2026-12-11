@@ -65,6 +65,7 @@ import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.TheaterComedy
 import androidx.compose.material.icons.rounded.Tv
@@ -967,8 +968,9 @@ fun CompactTimerBadge(
 }
 
 /**
- * Translucent neon cassette deck housing the Hold-to-Record button.
- * Both cassette hubs spin smoothly while recording, with live audio-reactive EQ bars pulsing to mic input.
+ * Translucent neon Walkman cassette deck housing a Hybrid Tap-OR-Hold record button:
+ * - Quick tap (< 460ms): latches hands-free recording with a pulsing STOP icon (tap again to finish).
+ * - Press & hold (>= 460ms): stops & flips immediately on release (drag off to cancel).
  */
 @Composable
 fun HoldToRecordButton(
@@ -983,17 +985,27 @@ fun HoldToRecordButton(
     onStartRecording: () -> Unit,
     onCompleteRecording: () -> Unit,
     onCancelRecording: () -> Unit,
+    onLatchedChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var isDraggedOff by remember { mutableStateOf(false) }
+    var isLatched by remember { mutableStateOf(false) }
 
+    val latestIsRecording = rememberUpdatedState(isRecording)
     val latestEnsurePerm = rememberUpdatedState(onEnsureMicPermission)
     val latestStart = rememberUpdatedState(onStartRecording)
     val latestComplete = rememberUpdatedState(onCompleteRecording)
     val latestCancel = rememberUpdatedState(onCancelRecording)
+    val latestLatchedChange = rememberUpdatedState(onLatchedChange)
 
     LaunchedEffect(isRecording) {
-        if (!isRecording) isDraggedOff = false
+        if (!isRecording) {
+            isDraggedOff = false
+            if (isLatched) {
+                isLatched = false
+                latestLatchedChange.value(false)
+            }
+        }
     }
 
     val spinTransition = rememberInfiniteTransition(label = "recordDeckSpin")
@@ -1137,7 +1149,7 @@ fun HoldToRecordButton(
             }
         }
 
-        // Centered Circular Hold-to-Record Mic Button with damped spring press
+        // Centered Circular Hybrid Tap-OR-Hold Mic Button with damped spring press
         Box(
             modifier = Modifier
                 .size(buttonSize)
@@ -1166,7 +1178,7 @@ fun HoldToRecordButton(
                     color = Color.White.copy(
                         alpha = when {
                             isDraggedOff -> 0.45f
-                            isRecording -> 0.85f
+                            isRecording -> 0.88f
                             else -> 0.30f
                         }
                     ),
@@ -1176,17 +1188,41 @@ fun HoldToRecordButton(
                     if (!enabled || isProcessing) return@pointerInput
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        val center = Offset(size.width / 2f, size.height / 2f)
+                        val cancelRadius = size.width * 0.72f
                         isDraggedOff = false
+
+                        // Case 1: Already recording (latched tap-to-record mode) -> tap stops & flips!
+                        if (latestIsRecording.value) {
+                            var cancelled = false
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id }
+                                    ?: event.changes.firstOrNull()
+                                if (change == null) break
+                                val outside = (change.position - center).getDistance() > cancelRadius
+                                if (outside != isDraggedOff) isDraggedOff = outside
+                                if (!change.pressed) {
+                                    cancelled = isDraggedOff
+                                    break
+                                }
+                            }
+                            isDraggedOff = false
+                            isLatched = false
+                            latestLatchedChange.value(false)
+                            if (cancelled) latestCancel.value() else latestComplete.value()
+                            return@awaitEachGesture
+                        }
+
+                        // Case 2: Idle -> start recording; quick tap latches, hold finishes on release!
+                        val downMs = System.currentTimeMillis()
                         var startedHere = false
                         latestEnsurePerm.value {
                             startedHere = true
                             latestStart.value()
                         }
 
-                        val center = Offset(size.width / 2f, size.height / 2f)
-                        val cancelRadius = size.width * 0.72f
                         var cancelled = false
-
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id }
@@ -1206,12 +1242,25 @@ fun HoldToRecordButton(
                             }
                         }
 
+                        val heldMs = System.currentTimeMillis() - downMs
                         isDraggedOff = false
                         if (startedHere) {
-                            if (cancelled) {
-                                latestCancel.value()
-                            } else {
-                                latestComplete.value()
+                            when {
+                                cancelled -> {
+                                    isLatched = false
+                                    latestLatchedChange.value(false)
+                                    latestCancel.value()
+                                }
+                                heldMs < 460L -> {
+                                    // Quick tap! Latch hands-free recording so older/casual players can tap-to-stop
+                                    isLatched = true
+                                    latestLatchedChange.value(true)
+                                }
+                                else -> {
+                                    isLatched = false
+                                    latestLatchedChange.value(false)
+                                    latestComplete.value()
+                                }
                             }
                         }
                     }
@@ -1234,16 +1283,51 @@ fun HoldToRecordButton(
                         modifier = Modifier.size(46.dp)
                     )
                 }
+                isRecording && isLatched -> {
+                    Icon(
+                        imageVector = Icons.Rounded.Stop,
+                        contentDescription = "Tap to Stop",
+                        tint = Color.White,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
                 else -> {
                     Icon(
                         imageVector = Icons.Rounded.Mic,
-                        contentDescription = "Hold to Record",
+                        contentDescription = "Tap or Hold to Record",
                         tint = Color.White,
                         modifier = Modifier.size(48.dp)
                     )
                 }
             }
         }
+    }
+}
+
+/**
+ * Compact numbered step pill placed at the top of active gameplay screens
+ * so anyone handed the phone immediately knows which step of the round they're on.
+ */
+@Composable
+fun StepBadgePill(
+    stepText: String,
+    accentColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(999.dp),
+        color = accentColor.copy(alpha = 0.16f),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.65f))
+    ) {
+        Text(
+            text = stepText,
+            color = accentColor,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 1.2.sp,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+        )
     }
 }
 

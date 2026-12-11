@@ -36,6 +36,7 @@ import android.content.Context
 
 enum class GameScreen {
     SPLASH,
+    WALKTHROUGH,
     HOME,
     COOP_SETUP,
     BATTLE_HUB,
@@ -244,7 +245,18 @@ data class GameUiState(
     val blitzHasRecordedCurrent: Boolean = false,
 
     // Interactive 6-second Rules Audio Demo (0 = idle, 1 = forwards, 2 = backwards)
-    val demoStep: Int = 0
+    val demoStep: Int = 0,
+
+    // First-launch 3-card interactive walkthrough & live mic try-it
+    val hasSeenWalkthrough: Boolean = false,
+    val walkthroughStep: Int = 0,
+    val walkthroughSampleWaveFwd: List<Float> = emptyList(),
+    val walkthroughSampleWaveRev: List<Float> = emptyList(),
+    val walkthroughSampleLoading: Boolean = false,
+    val walkthroughTryAudio: RecordedAudio? = null,
+
+    // In-round guided step tracking (helps first-timers know to listen before mimicking)
+    val hasListenedReverseThisRound: Boolean = false
 ) {
     val currentTeam: Team
         get() = teams.getOrElse(currentTeamIndex) { teams.first() }
@@ -343,7 +355,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             soloBestStreak = prefs.getInt("solo_best_streak", 0),
             coopBestScore = prefs.getInt("coop_best_score", 0),
             coopBestStreak = prefs.getInt("coop_best_streak", 0),
-            blitzBestScore = prefs.getInt("blitz_best_score", 0)
+            blitzBestScore = prefs.getInt("blitz_best_score", 0),
+            hasSeenWalkthrough = prefs.getBoolean("has_seen_walkthrough", false)
         )
     )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
@@ -351,13 +364,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private var timerJob: Job? = null
     private var autoAdvanceJob: Job? = null
     private var demoJob: Job? = null
+    private var walkthroughSampleSynth: SynthesizedAudio? = null
 
     init {
         viewModelScope.launch {
             delay(1350)
             if (_uiState.value.screen == GameScreen.SPLASH) {
                 haptics.pageTransition()
-                _uiState.update { it.copy(screen = GameScreen.HOME) }
+                if (!_uiState.value.hasSeenWalkthrough) {
+                    openWalkthrough()
+                } else {
+                    _uiState.update { it.copy(screen = GameScreen.HOME) }
+                }
             }
         }
         viewModelScope.launch {
@@ -395,6 +413,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update {
             GameUiState(
                 screen = GameScreen.HOME,
+                hasSeenWalkthrough = it.hasSeenWalkthrough,
                 soloTotalRounds = it.soloTotalRounds,
                 soloBestScore = it.soloBestScore,
                 soloBestStreak = it.soloBestStreak,
@@ -1092,6 +1111,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         soundEffects.playTapeClick()
         haptics.tap()
         val state = _uiState.value
+        _uiState.update { it.copy(hasListenedReverseThisRound = true) }
         state.promptReverseFile?.let { file ->
             audioPlayer.play(file, "prompt_rev", speed = state.playbackSpeed)
         }
@@ -2420,6 +2440,166 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // --- 3-Card Interactive Walkthrough + Live Mic Try-It ---
+
+    fun openWalkthrough() {
+        stopAllAudioAndTimers()
+        soundEffects.playTapeClick()
+        _uiState.update {
+            it.copy(
+                screen = GameScreen.WALKTHROUGH,
+                walkthroughStep = 0,
+                walkthroughTryAudio = null,
+                recordError = null,
+                isProcessingRecording = false
+            )
+        }
+        ensureWalkthroughSampleReady()
+    }
+
+    private fun ensureWalkthroughSampleReady() {
+        if (walkthroughSampleSynth != null) {
+            val s = walkthroughSampleSynth!!
+            _uiState.update {
+                it.copy(
+                    walkthroughSampleWaveFwd = s.forwardWaveform,
+                    walkthroughSampleWaveRev = s.reverseWaveform,
+                    walkthroughSampleLoading = false
+                )
+            }
+            return
+        }
+        _uiState.update { it.copy(walkthroughSampleLoading = true) }
+        viewModelScope.launch {
+            val demoDir = File(audioDir, "demo")
+            val synth = ttsManager.synthesizePhrase("Aston Villa", demoDir).getOrNull()
+            walkthroughSampleSynth = synth
+            _uiState.update {
+                it.copy(
+                    walkthroughSampleWaveFwd = synth?.forwardWaveform ?: emptyList(),
+                    walkthroughSampleWaveRev = synth?.reverseWaveform ?: emptyList(),
+                    walkthroughSampleLoading = false
+                )
+            }
+        }
+    }
+
+    fun setWalkthroughStep(step: Int) {
+        audioPlayer.stop()
+        if (voiceRecorder.isRecording.value) voiceRecorder.cancelRecording()
+        soundEffects.playTapeClick()
+        haptics.tap()
+        _uiState.update {
+            it.copy(
+                walkthroughStep = step.coerceIn(0, 2),
+                recordError = null
+            )
+        }
+    }
+
+    fun completeWalkthrough() {
+        prefs.edit().putBoolean("has_seen_walkthrough", true).apply()
+        stopAllAudioAndTimers()
+        soundEffects.playTapeEject()
+        haptics.pageTransition()
+        _uiState.update {
+            it.copy(
+                hasSeenWalkthrough = true,
+                walkthroughTryAudio = null,
+                recordError = null,
+                screen = GameScreen.HOME
+            )
+        }
+    }
+
+    fun playWalkthroughSample(backwards: Boolean) {
+        soundEffects.playTapeClick()
+        haptics.tap()
+        viewModelScope.launch {
+            if (walkthroughSampleSynth == null) {
+                val demoDir = File(audioDir, "demo")
+                walkthroughSampleSynth = ttsManager.synthesizePhrase("Aston Villa", demoDir).getOrNull()
+                _uiState.update {
+                    it.copy(
+                        walkthroughSampleWaveFwd = walkthroughSampleSynth?.forwardWaveform ?: emptyList(),
+                        walkthroughSampleWaveRev = walkthroughSampleSynth?.reverseWaveform ?: emptyList(),
+                        walkthroughSampleLoading = false
+                    )
+                }
+            }
+            val synth = walkthroughSampleSynth ?: return@launch
+            if (backwards) {
+                audioPlayer.play(synth.reverseFile, "wt_rev", speed = 1.0f)
+            } else {
+                audioPlayer.play(synth.forwardFile, "wt_fwd", speed = 1.0f)
+            }
+        }
+    }
+
+    fun startWalkthroughTryRecord() {
+        if (_uiState.value.isProcessingRecording || _uiState.value.isRecording) return
+        audioPlayer.stop()
+        _uiState.update { it.copy(recordError = null) }
+        haptics.recordStart()
+        if (!voiceRecorder.startRecording()) {
+            _uiState.update { it.copy(recordError = "Microphone could not start. Check audio permission.") }
+        }
+    }
+
+    fun completeWalkthroughTryRecord() {
+        if (!_uiState.value.isRecording) return
+        _uiState.update { it.copy(isProcessingRecording = true) }
+        viewModelScope.launch {
+            val demoDir = File(audioDir, "demo")
+            val res = voiceRecorder.stopAndProcess(
+                outputDir = demoDir,
+                rawFileName = "wt_try_raw.wav",
+                flippedFileName = "wt_try_flipped.wav"
+            )
+            haptics.recordStop()
+            res.fold(
+                onSuccess = { rec ->
+                    soundEffects.playTapeWhirr()
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            walkthroughTryAudio = rec,
+                            recordError = null
+                        )
+                    }
+                    // Immediately auto-play their voice flipped forwards so the room gets the instant laugh!
+                    audioPlayer.play(rec.flippedFile, "wt_try_flipped", speed = 1.0f)
+                },
+                onFailure = { err ->
+                    haptics.wrongBuzz()
+                    _uiState.update {
+                        it.copy(
+                            isProcessingRecording = false,
+                            recordError = err.message ?: "Tap to start, speak, then tap Stop!"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun playWalkthroughTryAudio(flipped: Boolean) {
+        val rec = _uiState.value.walkthroughTryAudio ?: return
+        if (flipped) soundEffects.playTapeWhirr() else soundEffects.playTapeClick()
+        haptics.tap()
+        if (flipped) {
+            audioPlayer.play(rec.flippedFile, "wt_try_flipped", speed = 1.0f)
+        } else {
+            audioPlayer.play(rec.rawFile, "wt_try_raw", speed = 1.0f)
+        }
+    }
+
+    fun resetWalkthroughTryAudio() {
+        audioPlayer.stop()
+        soundEffects.playTapeClick()
+        _uiState.update { it.copy(walkthroughTryAudio = null, recordError = null) }
+    }
+
     fun stopAllAudioAndTimers() {
         timerJob?.cancel()
         timerJob = null
@@ -2451,7 +2631,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 synthError = null,
                 isSynthesizing = false,
                 isProcessingRecording = false,
-                activeVoiceLabel = ""
+                activeVoiceLabel = "",
+                hasListenedReverseThisRound = false
             )
         }
     }

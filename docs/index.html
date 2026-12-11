@@ -253,6 +253,59 @@
       letter-spacing: 1.1px;
       text-transform: uppercase;
     }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      border: 1px solid rgba(0, 245, 212, 0.65);
+      background: rgba(0, 245, 212, 0.16);
+      color: var(--cyan);
+      margin: 0 auto 4px;
+    }
+    .step-badge.magenta {
+      border-color: rgba(255, 60, 172, 0.65);
+      background: rgba(255, 60, 172, 0.16);
+      color: var(--magenta);
+    }
+    .step-badge.gold {
+      border-color: rgba(255, 209, 102, 0.7);
+      background: rgba(255, 209, 102, 0.16);
+      color: var(--gold);
+    }
+    .start-here-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--gold);
+      color: #160D00;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .wt-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .wt-dot {
+      height: 7px;
+      width: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: width 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+    }
+    .wt-dot.active {
+      width: 28px;
+      background: var(--cyan);
+    }
     h1, h2, h3, p { margin: 0; }
     .slur-title {
       font-family: 'SlurDisplay', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1248,9 +1301,103 @@
       </p>
     </section>
 
+    <!-- 0B. 3-CARD INTERACTIVE WALKTHROUGH + LIVE MIC TRY-IT -->
+    <section id="screen-walkthrough" class="screen">
+      <div class="topbar" style="justify-content:space-between;">
+        <button id="wt-back-btn" class="icon-btn" style="visibility:hidden;" onclick="setWalkthroughStep(state.wtStep - 1)">←</button>
+        <div class="wt-dots">
+          <div id="wt-dot-0" class="wt-dot active"></div>
+          <div id="wt-dot-1" class="wt-dot"></div>
+          <div id="wt-dot-2" class="wt-dot"></div>
+        </div>
+        <button class="btn-ghost" style="border:none;font-size:13px;font-weight:900;letter-spacing:1px;color:var(--sub);cursor:pointer;padding:6px 8px;" onclick="completeWalkthrough()">SKIP</button>
+      </div>
+      <div class="scroll-body" style="justify-content:center;align-items:center;text-align:center;gap:14px;">
+        <!-- CARD 1: HEAR IT BACKWARDS -->
+        <div id="wt-card-0" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div class="step-badge">STEP 1 OF 3</div>
+          <img src="icons/mascot-plain.png" alt="SLUR" class="mascot-bob" style="width:136px;height:auto;" />
+          <h2 class="headline" style="font-size:29px;">HEAR IT BACKWARDS</h2>
+          <p class="subtext" style="max-width:320px;">We flip a normal phrase backwards into gibberish. Tap below to hear an example!</p>
+          <div class="audio-card" style="border-color:rgba(0,245,212,0.5);" onclick="playWalkthroughSample(false)">
+            <div class="audio-card-head">
+              <div class="play-circle" style="background:var(--cyan);"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+              <div style="font-size:15px;font-weight:900;flex:1;text-align:left;">NORMAL: "ASTON VILLA"</div>
+            </div>
+            <div id="wt-wave-fwd" class="wave-bars"></div>
+          </div>
+          <div class="audio-card" style="border-color:rgba(255,60,172,0.5);" onclick="playWalkthroughSample(true)">
+            <div class="audio-card-head">
+              <div class="play-circle" style="background:var(--magenta);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
+              <div style="font-size:15px;font-weight:900;flex:1;text-align:left;">FLIPPED BACKWARDS</div>
+            </div>
+            <div id="wt-wave-rev" class="wave-bars"></div>
+          </div>
+        </div>
+
+        <!-- CARD 2: MIMIC THE GIBBERISH -->
+        <div id="wt-card-1" style="width:100%;display:none;flex-direction:column;align-items:center;gap:14px;">
+          <div class="step-badge magenta">STEP 2 OF 3</div>
+          <div class="card" style="width:100%;padding:22px 18px;border-color:rgba(255,60,172,0.65);background:rgba(255,60,172,0.12);display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,var(--coral),var(--magenta));display:grid;place-items:center;color:#fff;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>
+            </div>
+            <div style="font-size:12.5px;font-weight:900;letter-spacing:1.6px;color:var(--gold);">DON'T GUESS YET!</div>
+            <h2 class="headline" style="font-size:27px;">MIMIC THE GIBBERISH</h2>
+            <p class="subtext" style="max-width:300px;">Just copy the weird backwards sounds as closely as you can. You don't need to know the real word!</p>
+          </div>
+          <div class="card" style="width:100%;padding:12px 14px;border-color:rgba(0,245,212,0.42);background:rgba(255,255,255,0.06);font-size:13px;font-weight:800;color:rgba(255,255,255,0.92);line-height:1.45;">
+            Tip: Tap the mic to start &amp; tap again to stop — or press and hold!
+          </div>
+        </div>
+
+        <!-- CARD 3: WE FLIP YOU FORWARDS + LIVE MIC TRY-IT -->
+        <div id="wt-card-2" style="width:100%;display:none;flex-direction:column;align-items:center;gap:11px;">
+          <div class="step-badge gold">STEP 3 OF 3 • TRY IT LIVE!</div>
+          <h2 class="headline" style="font-size:26px;">WE FLIP YOU FORWARDS!</h2>
+          <p class="subtext" style="max-width:320px;">Your gibberish turns back into English — now everyone guesses! Try copying "Aston Villa" backwards right now:</p>
+          <div class="audio-card" style="border-color:rgba(255,60,172,0.5);" onclick="playWalkthroughSample(true)">
+            <div class="audio-card-head">
+              <div class="play-circle" style="background:var(--magenta);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
+              <div style="font-size:14.5px;font-weight:900;flex:1;text-align:left;">1. HEAR BACKWARDS CLIP</div>
+            </div>
+            <div id="wt-wave-rev-3" class="wave-bars"></div>
+          </div>
+
+          <div id="wt-try-recorder" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div id="wt-live-wave" class="wave-bars" style="height:26px;opacity:0;"></div>
+            <div class="cassette-center-wrap" style="width:264px;height:146px;">
+              <canvas id="wt-record-spool" class="record-deck-canvas" width="264" height="146"></canvas>
+              <div id="wt-mic-btn" class="hold-mic-btn" style="width:94px;height:94px;position:relative;z-index:2;"><svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
+            </div>
+            <div id="wt-rec-status" style="font-size:12px;font-weight:900;letter-spacing:1.1px;color:#fff;">2. TAP OR HOLD TO TRY IT (OPTIONAL)</div>
+            <div id="wt-rec-err" style="font-size:12.5px;font-weight:800;color:var(--gold);min-height:16px;"></div>
+          </div>
+
+          <div id="wt-try-result" class="card" style="display:none;width:100%;border-color:rgba(74,222,128,0.7);background:rgba(74,222,128,0.12);padding:12px;">
+            <div style="font-size:12px;font-weight:900;letter-spacing:1.2px;color:var(--lime);margin-bottom:8px;">YOUR VOICE FLIPPED FORWARDS!</div>
+            <div class="audio-card" style="border-color:rgba(0,245,212,0.5);" onclick="playWalkthroughTry(true)">
+              <div class="audio-card-head">
+                <div class="play-circle" style="background:var(--cyan);"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></div>
+                <div style="font-size:14.5px;font-weight:900;flex:1;text-align:left;">PLAY YOUR FLIPPED VOICE</div>
+              </div>
+              <div id="wt-try-wave" class="wave-bars"></div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:14px;margin-top:8px;">
+              <button class="mini-play-btn slur" onclick="playWalkthroughTry(false)">Hear raw slur</button>
+              <button class="mini-play-btn" onclick="resetWalkthroughTry()">Try again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:10px 18px 16px;">
+        <button id="wt-next-btn" class="btn btn-cyan" onclick="advanceWalkthrough()">NEXT</button>
+      </div>
+    </section>
+
     <!-- 1. HOME SCREEN -->
     <section id="screen-home" class="screen">
-      <button class="icon-btn" style="position:absolute;top:10px;right:14px;z-index:10;width:38px;height:38px;font-size:15px;" onclick="vibe(18);openModal(true)">?</button>
+      <button class="icon-btn" style="position:absolute;top:10px;right:14px;z-index:10;width:38px;height:38px;font-size:15px;" onclick="vibe(18);openWalkthrough()" title="How to Play">?</button>
       <div class="scroll-body" style="padding:26px 18px 16px;gap:10px;">
         <!-- TOP HERO: Cassette Mascot + Provided Neon SLUR PNG -->
         <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0 6px;">
@@ -1260,11 +1407,11 @@
 
         <!-- VISUAL MODE ART BANNERS: Co-op / Battle / Karaoke + Side-by-side Tape Rot | Free Play -->
         <div style="display:flex;flex-direction:column;gap:10px;flex-shrink:0;">
-          <div class="mode-banner" style="height:90px;border-color:rgba(255,209,102,0.55);" onclick="openCoopSetup()">
+          <div class="mode-banner" style="height:92px;border-color:rgba(255,209,102,0.55);" onclick="openCoopSetup()">
             <img src="icons/mode_1v1.jpg" alt="" class="mode-banner-bg" />
             <div class="mode-banner-scrim"></div>
             <div class="mode-banner-content">
-              <div class="mode-title">CO-OP</div>
+              <div class="mode-title">CO-OP <span class="start-here-badge">START HERE</span></div>
               <div class="mode-desc" style="color:var(--gold);">Team up. Beat the tape.</div>
             </div>
           </div>
@@ -1546,7 +1693,7 @@
             <canvas id="bomb-record-spool" class="record-deck-canvas" width="280" height="172"></canvas>
             <div id="bomb-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
-          <div id="bomb-rec-status" style="font-size:14px;font-weight:900;letter-spacing:1.4px;color:#fff;text-align:center;">HOLD TO RECORD</div>
+          <div id="bomb-rec-status" style="font-size:14px;font-weight:900;letter-spacing:1.2px;color:#fff;text-align:center;">TAP OR HOLD TO RECORD</div>
         </div>
 
         <div id="bomb-err" style="color:var(--gold);font-size:13px;font-weight:800;text-align:center;min-height:18px;"></div>
@@ -1591,7 +1738,7 @@
             <canvas id="ffa-record-spool" class="record-deck-canvas" width="280" height="172"></canvas>
             <div id="ffa-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
-          <div id="ffa-rec-status" style="font-size:14px;font-weight:900;letter-spacing:1.4px;color:#fff;text-align:center;">HOLD TO RECORD</div>
+          <div id="ffa-rec-status" style="font-size:14px;font-weight:900;letter-spacing:1.2px;color:#fff;text-align:center;">TAP OR HOLD TO RECORD</div>
         </div>
 
         <div id="ffa-type-box" style="display:none;flex:1;flex-direction:column;justify-content:center;gap:14px;">
@@ -1656,15 +1803,16 @@
       </div>
     </section>
 
-    <!-- 5. MERGED PROMPT + HOLD-TO-RECORD (DUAL-HUB WALKMAN CASSETTE DECK) -->
+    <!-- 5. MERGED PROMPT + HYBRID TAP-OR-HOLD RECORD (DUAL-HUB WALKMAN CASSETTE DECK) -->
     <section id="screen-prompt" class="screen">
       <div id="prompt-record-aura" class="record-pulse-aura"></div>
       <div class="topbar" style="justify-content:space-between;position:relative;z-index:2;">
         <button class="icon-btn" onclick="goHome()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
         <span id="prompt-voice-pill" style="font-size:12px;font-weight:900;color:var(--gold);padding-right:6px;display:inline-flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg> British Bright</span>
       </div>
-      <div class="space-body" style="gap:10px;position:relative;z-index:2;">
-        <div id="prompt-hero-card" style="width:100%;padding:16px 12px;text-align:center;border-radius:32px;background:radial-gradient(circle at center,rgba(0,245,212,0.22),transparent 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+      <div class="space-body" style="gap:8px;position:relative;z-index:2;">
+        <div class="step-badge magenta">STEP 1 OF 2 • LISTEN &amp; MIMIC</div>
+        <div id="prompt-hero-card" style="width:100%;padding:12px 12px;text-align:center;border-radius:32px;background:radial-gradient(circle at center,rgba(0,245,212,0.22),transparent 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
           <span id="prompt-bomb-kicker" style="display:none;font-size:13px;font-weight:900;letter-spacing:1.6px;color:var(--gold);">MIMIC THE BOMB</span>
           <span id="prompt-cat-pill" style="font-size:14px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);display:inline-flex;align-items:center;gap:6px;">SPORTS TEAMS</span>
           <div id="secret-phrase-text" style="display:none;font-size:40px;font-weight:900;line-height:1.12;color:#fff;padding-right:0.12em;"></div>
@@ -1683,16 +1831,16 @@
           <div id="prompt-rev-wave" class="wave-bars"></div>
         </div>
 
-        <div style="width:100%;font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.88);text-align:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,60,172,0.28);border-radius:12px;padding:7px 10px;">1. Listen backwards &nbsp;•&nbsp; 2. Mimic the gibberish</div>
+        <div id="prompt-guided-hint" style="width:100%;font-size:12px;font-weight:800;color:rgba(255,255,255,0.92);text-align:center;background:rgba(255,60,172,0.14);border:1px solid rgba(255,60,172,0.45);border-radius:12px;padding:8px 10px;line-height:1.35;">Don't guess yet! Tap Play Reverse, then mimic the gibberish — we'll flip it next.</div>
 
         <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:6px;">
-          <div id="hold-live-wave" class="wave-bars" style="height:30px;opacity:0;"></div>
-          <div class="cassette-center-wrap" style="width:280px;height:164px;">
-            <canvas id="prompt-record-spool" class="record-deck-canvas" width="280" height="164"></canvas>
+          <div id="hold-live-wave" class="wave-bars" style="height:28px;opacity:0;"></div>
+          <div class="cassette-center-wrap" style="width:280px;height:160px;">
+            <canvas id="prompt-record-spool" class="record-deck-canvas" width="280" height="160"></canvas>
             <div id="hold-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
-          <div id="hold-mic-label" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">
-            HOLD TO RECORD
+          <div id="hold-mic-label" style="font-size:13px;font-weight:900;letter-spacing:1.2px;text-align:center;">
+            TAP OR HOLD TO RECORD
           </div>
           <div id="hold-mic-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
         </div>
@@ -1702,7 +1850,8 @@
     <!-- 6. TEAM GUESS (UNWINDING CASSETTE DECK 30s TIMER + KEYBOARD-SAFE COMPACT BADGE) -->
     <section id="screen-guess" class="screen">
       <div id="topbar-guess" class="topbar" style="position:relative;z-index:2;"></div>
-      <div class="scroll-body" style="align-items:center;position:relative;z-index:2;gap:14px;">
+      <div class="scroll-body" style="align-items:center;position:relative;z-index:2;gap:12px;">
+        <div class="step-badge">STEP 2 OF 2 • WE FLIPPED YOUR VOICE!</div>
         <h2 id="guess-banner" class="headline" style="font-size:28px;">Your Guess</h2>
         <div id="guess-slots" class="slots-wrap"></div>
 
@@ -1910,7 +2059,7 @@
             <canvas id="klead-record-spool" class="record-deck-canvas" width="280" height="164"></canvas>
             <div id="klead-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
-          <div id="klead-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">HOLD TO SING (MAX 20s)</div>
+          <div id="klead-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">TAP OR HOLD TO SING (MAX 20s)</div>
           <div id="klead-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
         </div>
       </div>
@@ -1960,7 +2109,7 @@
           </div>
           <div id="ksinger-rev-wave" class="wave-bars"></div>
         </div>
-        <div style="width:100%;font-size:12px;font-weight:800;color:var(--sub);text-align:center;">Listen backwards &nbsp;•&nbsp; Hold mic &amp; mimic the gibberish!</div>
+        <div style="width:100%;font-size:12px;font-weight:800;color:var(--sub);text-align:center;">Listen backwards &nbsp;•&nbsp; Tap or hold mic &amp; mimic the gibberish!</div>
         <div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;">
           <div style="width:100%;display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:var(--sub);">
             <span>MAX 20s</span>
@@ -1972,7 +2121,7 @@
             <canvas id="ksinger-record-spool" class="record-deck-canvas" width="280" height="158"></canvas>
             <div id="ksinger-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
-          <div id="ksinger-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">HOLD TO SING BACKWARDS</div>
+          <div id="ksinger-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">TAP OR HOLD TO SING BACKWARDS</div>
           <div id="ksinger-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
         </div>
       </div>
@@ -2045,7 +2194,7 @@
             <canvas id="trorig-record-spool" class="record-deck-canvas" width="280" height="164"></canvas>
             <div id="trorig-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
-          <div id="trorig-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">HOLD TO RECORD ORIGIN</div>
+          <div id="trorig-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">TAP OR HOLD TO RECORD ORIGIN</div>
           <div id="trorig-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
         </div>
       </div>
@@ -2101,7 +2250,7 @@
             <canvas id="trmimic-record-spool" class="record-deck-canvas" width="280" height="160"></canvas>
             <div id="trmimic-mic-btn" class="hold-mic-btn" style="position:relative;z-index:2;"><svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
           </div>
-          <div id="trmimic-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">HOLD TO MIMIC</div>
+          <div id="trmimic-rec-status" style="font-size:13px;font-weight:900;letter-spacing:1.4px;text-align:center;">TAP OR HOLD TO MIMIC</div>
           <div id="trmimic-err" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center;"></div>
         </div>
       </div>
@@ -2175,7 +2324,7 @@
           <canvas id="blitz-record-spool" class="record-deck-canvas" width="240" height="132"></canvas>
           <div id="blitz-mic-btn" class="hold-mic-btn" style="width:86px;height:86px;position:relative;z-index:2;"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
         </div>
-        <div id="blitz-rec-status" style="font-size:11.5px;font-weight:900;letter-spacing:1px;color:var(--sub);">HOLD TO MIMIC (AUTO-PLAYS FLIPPED)</div>
+        <div id="blitz-rec-status" style="font-size:11.5px;font-weight:900;letter-spacing:1px;color:var(--sub);">TAP OR HOLD TO MIMIC (AUTO-PLAYS FLIPPED)</div>
         <div id="blitz-guess-wrap" style="width:100%;display:flex;flex-direction:column;gap:8px;">
           <div class="input-row" style="background:rgba(11,9,26,0.72);border-color:rgba(255,255,255,0.22);">
             <input id="blitz-guess-input" type="text" placeholder="Type answer..." autocomplete="off" autocorrect="off" />
@@ -2242,6 +2391,7 @@
     // Crisp Material-style SVG icons matching the native Android app (zero OS emojis)
     const SVG_MIC = '<svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>';
     const SVG_CLOSE = '<svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3 5.71a1 1 0 0 0-1.41 0L12 10.59 7.11 5.7A1 1 0 0 0 5.7 7.11L10.59 12 5.7 16.89a1 1 0 1 0 1.41 1.41L12 13.41l4.89 4.89a1 1 0 0 0 1.41-1.41L13.41 12l4.89-4.89a1 1 0 0 0 0-1.4z"/></svg>';
+    const SVG_STOP = '<svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
     const SVG_REWIND = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg>';
     const SVG_PLAY = '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
     const SVG_REFRESH = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>';
@@ -3065,6 +3215,8 @@
       initIdleRecordDecks();
     }
 
+    const micButtonResetters = [];
+
     function cancelMicCapture() {
       stopReverseRecordSpool();
       micRecording = false;
@@ -3073,6 +3225,7 @@
       try { micProcNode?.disconnect(); micSourceNode?.disconnect(); } catch (_) {}
       micProcNode = null;
       micSourceNode = null;
+      micButtonResetters.forEach((fn) => { try { fn(); } catch (_) {} });
     }
 
     async function startMicCapture(liveWaveId) {
@@ -3119,7 +3272,7 @@
       let totalLen = 0;
       for (const c of micChunks) totalLen += c.length;
       if (elapsedMs < 350 || totalLen < micSampleRate * 0.3) {
-        return { error: 'Hold the button while you speak!' };
+        return { error: 'Too short — tap to start, speak, then tap Stop!' };
       }
 
       const merged = new Float32Array(totalLen);
@@ -3132,7 +3285,7 @@
         if (a > peak) peak = a;
       }
       if (peak < 0.015) {
-        return { error: "Didn't catch your voice — speak closer & hold!" };
+        return { error: "Didn't catch your voice — speak a bit louder!" };
       }
 
       const cleaned = trimAndNormalize(merged, micSampleRate);
@@ -3349,6 +3502,7 @@
       const prev = state.screen;
       clearTimeout(autoTimer);
       stopPlayback();
+      if (micRecording) cancelMicCapture();
       if (typeof stopChoirPlayback === 'function') stopChoirPlayback();
       if (typeof stopBlitzTimer === 'function' && id !== 'blitz-play') stopBlitzTimer();
       stopReverseRecordSpool();
@@ -3887,106 +4041,20 @@
       }
       document.getElementById('bomb-err').textContent = '';
       document.getElementById('bomb-live-wave').style.opacity = '0';
-      document.getElementById('bomb-rec-status').textContent = 'HOLD TO RECORD';
+      document.getElementById('bomb-rec-status').textContent = 'TAP OR HOLD TO RECORD';
       document.getElementById('bomb-rec-status').style.color = '#fff';
       renderWave('bomb-live-wave', [], 0, '#FF3CAC', false);
       showScreen('bomb-compose');
     }
 
-    (function setupBombHoldMic() {
-      const btn = document.getElementById('bomb-mic-btn');
-      if (!btn) return;
-      let holding = false;
-      let draggedOff = false;
-      let activePointerId = null;
-      let timerInt = null;
-
-      const resetVisuals = () => {
-        btn.classList.remove('recording', 'cancel-hover');
-        btn.innerHTML = SVG_MIC;
-        document.getElementById('bomb-live-wave').style.opacity = '0';
-        const status = document.getElementById('bomb-rec-status');
-        status.style.color = '#fff';
-        status.textContent = 'HOLD TO RECORD';
-      };
-
-      const setCancelVisual = (outside) => {
-        draggedOff = outside;
-        btn.classList.toggle('cancel-hover', outside);
-        btn.innerHTML = outside ? SVG_CLOSE : SVG_MIC;
-        const spool = document.getElementById('bomb-record-spool');
-        if (spool) spool.classList.toggle('active', !outside && holding);
-      };
-
-      btn.addEventListener('pointerdown', async (e) => {
-        e.preventDefault();
-        ensureAudioCtx();
-        if (holding) return;
-        holding = true;
-        draggedOff = false;
-        activePointerId = e.pointerId;
-        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-        document.getElementById('bomb-err').textContent = '';
-        btn.classList.add('recording');
-        btn.innerHTML = SVG_MIC;
-        document.getElementById('bomb-live-wave').style.opacity = '1';
-        const status = document.getElementById('bomb-rec-status');
-        status.style.color = 'var(--coral)';
-        status.textContent = '● 0.0s — RELEASE';
-        vibe(10);
-        startReverseRecordSpool('bomb');
-
-        try {
-          if (!holding) return;
-          await startMicCapture('bomb-live-wave');
-          if (!holding) { cancelMicCapture(); return; }
-          timerInt = setInterval(() => {
-            if (!holding) return;
-            const secs = ((Date.now() - micStartedAt) / 1000).toFixed(1);
-            status.textContent = `● ${secs}s — RELEASE`;
-          }, 100);
-        } catch (err) {
-          holding = false;
-          draggedOff = false;
-          activePointerId = null;
-          cancelMicCapture();
-          resetVisuals();
-          document.getElementById('bomb-err').textContent = 'Allow microphone access to record';
-        }
-      });
-
-      btn.addEventListener('pointermove', (e) => {
-        if (!holding || (activePointerId !== null && e.pointerId !== activePointerId)) return;
-        const rect = btn.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-        const outside = dist > rect.width * 0.72;
-        if (outside !== draggedOff) setCancelVisual(outside);
-      });
-
-      const finish = (forceCancel) => {
-        if (!holding) return;
-        const shouldCancel = forceCancel || draggedOff;
-        holding = false;
-        draggedOff = false;
-        activePointerId = null;
-        clearInterval(timerInt);
-        resetVisuals();
-
-        if (shouldCancel) {
-          cancelMicCapture();
-          vibe(14);
-          return;
-        }
-
-        const res = stopMicCapture();
-        vibe(26);
-        if (!res || res.error) {
-          document.getElementById('bomb-err').textContent = res?.error || 'Hold while speaking';
-          return;
-        }
-        SFX.pop();
+    attachHoldMic({
+      btnId: 'bomb-mic-btn',
+      statusId: 'bomb-rec-status',
+      errId: 'bomb-err',
+      liveWaveId: 'bomb-live-wave',
+      spoolPrefix: 'bomb',
+      idleLabel: 'TAP OR HOLD TO RECORD',
+      onComplete: (res) => {
         state.phrase = '';
         state.hasKnownPhrase = false;
         state.voiceLabel = speakerName();
@@ -4004,12 +4072,8 @@
         } else {
           openPromptAndRecord();
         }
-      };
-
-      btn.addEventListener('pointerup', () => finish(false));
-      btn.addEventListener('pointercancel', () => finish(true));
-      btn.addEventListener('contextmenu', (e) => e.preventDefault());
-    })();
+      }
+    });
 
     // --- Dedicated Pass Device Screen ---
     function openPassDevice(reason) {
@@ -4111,14 +4175,14 @@
       openVictory();
     }
 
-    // Free Play Setup (Unified Hold-to-Record — NO secret answer box!)
+    // Free Play Setup (Hybrid Tap-OR-Hold — NO secret answer box!)
     function openFfaSetup() {
       ensureAudioCtx();
       state.mode = 'ffa';
       state.category = null;
       document.getElementById('ffa-err').textContent = '';
       document.getElementById('ffa-live-wave').style.opacity = '0';
-      document.getElementById('ffa-rec-status').textContent = 'HOLD TO RECORD';
+      document.getElementById('ffa-rec-status').textContent = 'TAP OR HOLD TO RECORD';
       document.getElementById('ffa-rec-status').style.color = '#fff';
       renderWave('ffa-live-wave', [], 0, '#FF3CAC', false);
       showScreen('ffa-setup');
@@ -4131,99 +4195,14 @@
       document.getElementById('ffa-voice-box').style.display = mode === 'voice' ? 'flex' : 'none';
       document.getElementById('ffa-type-box').style.display = mode === 'type' ? 'flex' : 'none';
     }
-    (function setupFfaHoldMic() {
-      const btn = document.getElementById('ffa-mic-btn');
-      let holding = false;
-      let draggedOff = false;
-      let activePointerId = null;
-      let timerInt = null;
-
-      const resetVisuals = () => {
-        btn.classList.remove('recording', 'cancel-hover');
-        btn.innerHTML = SVG_MIC;
-        document.getElementById('ffa-live-wave').style.opacity = '0';
-        const status = document.getElementById('ffa-rec-status');
-        status.style.color = '#fff';
-        status.textContent = 'HOLD TO RECORD';
-      };
-
-      const setCancelVisual = (outside) => {
-        draggedOff = outside;
-        btn.classList.toggle('cancel-hover', outside);
-        btn.innerHTML = outside ? SVG_CLOSE : SVG_MIC;
-        const spool = document.getElementById('ffa-record-spool');
-        if (spool) spool.classList.toggle('active', !outside && holding);
-      };
-
-      btn.addEventListener('pointerdown', async (e) => {
-        e.preventDefault();
-        ensureAudioCtx();
-        if (holding) return;
-        holding = true;
-        draggedOff = false;
-        activePointerId = e.pointerId;
-        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-        document.getElementById('ffa-err').textContent = '';
-        btn.classList.add('recording');
-        btn.innerHTML = SVG_MIC;
-        document.getElementById('ffa-live-wave').style.opacity = '1';
-        const status = document.getElementById('ffa-rec-status');
-        status.style.color = 'var(--coral)';
-        status.textContent = '● 0.0s — RELEASE';
-        vibe(10);
-        startReverseRecordSpool('ffa');
-
-        try {
-          if (!holding) return;
-          await startMicCapture('ffa-live-wave');
-          if (!holding) { cancelMicCapture(); return; }
-          timerInt = setInterval(() => {
-            if (!holding) return;
-            const secs = ((Date.now() - micStartedAt) / 1000).toFixed(1);
-            status.textContent = `● ${secs}s — RELEASE`;
-          }, 100);
-        } catch (err) {
-          holding = false;
-          draggedOff = false;
-          activePointerId = null;
-          cancelMicCapture();
-          resetVisuals();
-          document.getElementById('ffa-err').textContent = 'Allow microphone access to record';
-        }
-      });
-
-      btn.addEventListener('pointermove', (e) => {
-        if (!holding || (activePointerId !== null && e.pointerId !== activePointerId)) return;
-        const rect = btn.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-        const outside = dist > rect.width * 0.72;
-        if (outside !== draggedOff) setCancelVisual(outside);
-      });
-
-      const finish = (forceCancel) => {
-        if (!holding) return;
-        const shouldCancel = forceCancel || draggedOff;
-        holding = false;
-        draggedOff = false;
-        activePointerId = null;
-        clearInterval(timerInt);
-        resetVisuals();
-
-        if (shouldCancel) {
-          cancelMicCapture();
-          vibe(14);
-          return;
-        }
-
-        const res = stopMicCapture();
-        vibe(26);
-        if (!res || res.error) {
-          document.getElementById('ffa-err').textContent = res?.error || 'Hold while speaking';
-          return;
-        }
-        SFX.pop();
+    attachHoldMic({
+      btnId: 'ffa-mic-btn',
+      statusId: 'ffa-rec-status',
+      errId: 'ffa-err',
+      liveWaveId: 'ffa-live-wave',
+      spoolPrefix: 'ffa',
+      idleLabel: 'TAP OR HOLD TO RECORD',
+      onComplete: (res) => {
         state.phrase = '';
         state.hasKnownPhrase = false;
         state.voiceLabel = 'Your Voice';
@@ -4231,12 +4210,8 @@
         state.promptRevBuf = res.flippedBuf;
         state.promptRevBars = res.flippedBars;
         openPromptAndRecord();
-      };
-
-      btn.addEventListener('pointerup', () => finish(false));
-      btn.addEventListener('pointercancel', () => finish(true));
-      btn.addEventListener('contextmenu', (e) => e.preventDefault());
-    })();
+      }
+    });
 
     async function startFfaTyped() {
       ensureAudioCtx();
@@ -4601,8 +4576,14 @@
       renderWave('prompt-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
       document.getElementById('hold-mic-err').textContent = '';
       document.getElementById('hold-live-wave').style.opacity = '0';
-      document.getElementById('hold-mic-label').textContent = 'HOLD TO RECORD';
+      document.getElementById('hold-mic-label').textContent = 'TAP OR HOLD TO RECORD';
       document.getElementById('hold-mic-label').style.color = '#fff';
+      const hintEl = document.getElementById('prompt-guided-hint');
+      if (hintEl) {
+        hintEl.textContent = "Don't guess yet! Tap Play Reverse, then mimic the gibberish — we'll flip it next.";
+        hintEl.style.background = 'rgba(255,60,172,0.14)';
+        hintEl.style.borderColor = 'rgba(255,60,172,0.45)';
+      }
       showScreen('prompt');
     }
 
@@ -4627,115 +4608,31 @@
         }
       }
       if (!state.promptRevBuf) return;
+      const hintEl = document.getElementById('prompt-guided-hint');
+      if (hintEl) {
+        hintEl.textContent = 'Now tap (or hold) the mic below & copy those weird sounds!';
+        hintEl.style.background = 'rgba(0,245,212,0.14)';
+        hintEl.style.borderColor = 'rgba(0,245,212,0.48)';
+      }
       playBuffer(state.promptRevBuf, 'prompt_rev', state.speed, 'prompt-rev-wave', state.promptRevBars, '#FF3CAC');
     }
 
-    (function setupHoldMic() {
-      const btn = document.getElementById('hold-mic-btn');
-      let holding = false;
-      let draggedOff = false;
-      let activePointerId = null;
-      let timerInt = null;
-
-      const resetVisuals = () => {
-        btn.classList.remove('recording', 'cancel-hover');
-        btn.innerHTML = SVG_MIC;
-        document.getElementById('hold-live-wave').style.opacity = '0';
-        const label = document.getElementById('hold-mic-label');
-        label.style.color = '#fff';
-        label.textContent = 'HOLD TO RECORD';
-      };
-
-      const setCancelVisual = (outside) => {
-        draggedOff = outside;
-        btn.classList.toggle('cancel-hover', outside);
-        btn.innerHTML = outside ? SVG_CLOSE : SVG_MIC;
-        const spool = document.getElementById('prompt-record-spool');
-        if (spool) spool.classList.toggle('active', !outside && holding);
-      };
-
-      btn.addEventListener('pointerdown', async (e) => {
-        e.preventDefault();
-        ensureAudioCtx();
-        if (holding) return;
-        holding = true;
-        draggedOff = false;
-        activePointerId = e.pointerId;
-        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-        document.getElementById('hold-mic-err').textContent = '';
-        btn.classList.add('recording');
-        btn.innerHTML = SVG_MIC;
-        document.getElementById('hold-live-wave').style.opacity = '1';
-        const label = document.getElementById('hold-mic-label');
-        label.style.color = 'var(--coral)';
-        label.textContent = '● 0.0s — RELEASE';
-        // Single strong haptic BEFORE opening mic + reverse-spinning cassette visual!
-        vibe(10);
-        startReverseRecordSpool('prompt');
-
-        try {
-          if (!holding) return;
-          await startMicCapture('hold-live-wave');
-          if (!holding) { cancelMicCapture(); return; }
-          timerInt = setInterval(() => {
-            if (!holding) return;
-            const secs = ((Date.now() - micStartedAt) / 1000).toFixed(1);
-            label.textContent = `● ${secs}s — RELEASE`;
-          }, 100);
-        } catch (err) {
-          holding = false;
-          draggedOff = false;
-          activePointerId = null;
-          cancelMicCapture();
-          resetVisuals();
-          document.getElementById('hold-mic-err').textContent = 'Allow microphone access to record';
-        }
-      });
-
-      btn.addEventListener('pointermove', (e) => {
-        if (!holding || (activePointerId !== null && e.pointerId !== activePointerId)) return;
-        const rect = btn.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-        const outside = dist > rect.width * 0.72;
-        if (outside !== draggedOff) setCancelVisual(outside);
-      });
-
-      const finish = (forceCancel) => {
-        if (!holding) return;
-        const shouldCancel = forceCancel || draggedOff;
-        holding = false;
-        draggedOff = false;
-        activePointerId = null;
-        clearInterval(timerInt);
-        resetVisuals();
-
-        if (shouldCancel) {
-          cancelMicCapture();
-          vibe(14);
-          return;
-        }
-
-        const res = stopMicCapture();
-        vibe(26);
-        if (!res || res.error) {
-          document.getElementById('hold-mic-err').textContent = res?.error || 'Hold while speaking';
-          return;
-        }
-        SFX.pop();
+    attachHoldMic({
+      btnId: 'hold-mic-btn',
+      statusId: 'hold-mic-label',
+      errId: 'hold-mic-err',
+      liveWaveId: 'hold-live-wave',
+      spoolPrefix: 'prompt',
+      idleLabel: 'TAP OR HOLD TO RECORD',
+      onComplete: (res) => {
         state.rawBuf = res.rawBuf;
         state.rawWavBlob = res.rawWavBlob;
         state.rawBars = res.rawBars;
         state.flippedBuf = res.flippedBuf;
         state.flippedBars = res.flippedBars;
         openGuessScreen();
-      };
-
-      btn.addEventListener('pointerup', () => finish(false));
-      btn.addEventListener('pointercancel', () => finish(true));
-      btn.addEventListener('contextmenu', (e) => e.preventDefault());
-    })();
+      }
+    });
 
     (function hookBlindPrompt() {
       if (typeof openPromptAndRecord === 'function') {
@@ -5420,13 +5317,15 @@
       }
     }
 
-    // Reusable hold-to-record wiring (drag-off to cancel + optional maxSec auto-stop + progress bar!)
+    // Reusable Hybrid Tap-OR-Hold mic wiring (quick tap <460ms latches with Stop icon; hold >=460ms finishes on release; drag-off cancels while holding)
     function attachHoldMic(cfg) {
       const btn = document.getElementById(cfg.btnId);
       if (!btn) return;
       let holding = false;
+      let latched = false;
       let draggedOff = false;
       let activePointerId = null;
+      let downAt = 0;
       let timerInt = null;
       let autoCapTimeout = null;
 
@@ -5436,6 +5335,14 @@
       const progEl = () => cfg.progressId ? document.getElementById(cfg.progressId) : null;
       const timeTxtEl = () => cfg.timeTxtId ? document.getElementById(cfg.timeTxtId) : null;
 
+      const formatRecStatus = (sec, isLatched) => {
+        const clamped = cfg.maxSec ? Math.min(cfg.maxSec, Math.max(0, sec)) : Math.max(0, sec);
+        const suffix = isLatched ? 'TAP STOP' : 'RELEASE';
+        return cfg.maxSec
+          ? `● ${clamped.toFixed(1)}s / ${cfg.maxSec}.0s — ${suffix}`
+          : `● ${clamped.toFixed(1)}s — ${suffix}`;
+      };
+
       const resetVisuals = () => {
         btn.classList.remove('recording', 'cancel-hover');
         btn.innerHTML = cfg.micSvg || SVG_MIC;
@@ -5444,22 +5351,34 @@
         if (timeTxtEl() && cfg.maxSec) timeTxtEl().textContent = `0.0s / ${cfg.maxSec}s`;
         if (statusEl()) {
           statusEl().style.color = cfg.idleColor || '#fff';
-          statusEl().textContent = cfg.idleLabel || 'HOLD TO RECORD';
+          statusEl().textContent = cfg.idleLabel || 'TAP OR HOLD TO RECORD';
         }
       };
+
+      const forceReset = () => {
+        holding = false;
+        latched = false;
+        draggedOff = false;
+        activePointerId = null;
+        clearInterval(timerInt);
+        clearTimeout(autoCapTimeout);
+        resetVisuals();
+      };
+      micButtonResetters.push(forceReset);
 
       const setCancelVisual = (outside) => {
         draggedOff = outside;
         btn.classList.toggle('cancel-hover', outside);
         btn.innerHTML = outside ? SVG_CLOSE : (cfg.micSvg || SVG_MIC);
         const spool = document.getElementById(cfg.spoolPrefix + '-record-spool');
-        if (spool) spool.classList.toggle('active', !outside && holding);
+        if (spool) spool.classList.toggle('active', !outside && (holding || latched));
       };
 
       const finish = (forceCancel) => {
-        if (!holding) return;
+        if (!holding && !latched) return;
         const shouldCancel = forceCancel || draggedOff;
         holding = false;
+        latched = false;
         draggedOff = false;
         activePointerId = null;
         clearInterval(timerInt);
@@ -5474,7 +5393,7 @@
         const res = stopMicCapture();
         vibe(26);
         if (!res || res.error) {
-          if (errEl()) errEl().textContent = res?.error || 'Hold while speaking!';
+          if (errEl()) errEl().textContent = res?.error || 'Tap to start, speak, then tap Stop!';
           return;
         }
         SFX.pop();
@@ -5484,10 +5403,19 @@
       btn.addEventListener('pointerdown', async (e) => {
         e.preventDefault();
         ensureAudioCtx();
-        stopChoirPlayback();
+        if (typeof stopChoirPlayback === 'function') stopChoirPlayback();
+
+        // Second tap while latched -> stop & finish!
+        if (latched) {
+          finish(false);
+          return;
+        }
         if (holding) return;
+
         holding = true;
+        latched = false;
         draggedOff = false;
+        downAt = Date.now();
         activePointerId = e.pointerId;
         try { btn.setPointerCapture(e.pointerId); } catch (_) {}
         if (errEl()) errEl().textContent = '';
@@ -5496,24 +5424,20 @@
         if (liveWaveEl()) liveWaveEl().style.opacity = '1';
         if (statusEl()) {
           statusEl().style.color = 'var(--coral)';
-          statusEl().textContent = cfg.maxSec ? `● 0.0s / ${cfg.maxSec}.0s — RELEASE` : '● 0.0s — RELEASE';
+          statusEl().textContent = formatRecStatus(0, false);
         }
         vibe(10);
         startReverseRecordSpool(cfg.spoolPrefix);
 
         try {
-          if (!holding) return;
+          if (!holding && !latched) return;
           await startMicCapture(cfg.liveWaveId || '');
-          if (!holding) { cancelMicCapture(); return; }
+          if (!holding && !latched) { cancelMicCapture(); return; }
           timerInt = setInterval(() => {
-            if (!holding) return;
+            if (!holding && !latched) return;
             const sec = (Date.now() - micStartedAt) / 1000;
             const clamped = cfg.maxSec ? Math.min(cfg.maxSec, sec) : sec;
-            if (statusEl()) {
-              statusEl().textContent = cfg.maxSec
-                ? `● ${clamped.toFixed(1)}s / ${cfg.maxSec}.0s — RELEASE`
-                : `● ${clamped.toFixed(1)}s — RELEASE`;
-            }
+            if (statusEl()) statusEl().textContent = formatRecStatus(sec, latched);
             if (progEl() && cfg.maxSec) {
               progEl().style.width = `${Math.min(100, (clamped / cfg.maxSec) * 100)}%`;
             }
@@ -5523,29 +5447,49 @@
           }, 80);
           if (cfg.maxSec) {
             autoCapTimeout = setTimeout(() => {
-              if (holding) finish(false);
+              if (holding || latched) finish(false);
             }, cfg.maxSec * 1000);
           }
         } catch (err) {
-          holding = false;
-          draggedOff = false;
-          activePointerId = null;
+          forceReset();
           cancelMicCapture();
-          resetVisuals();
           if (errEl()) errEl().textContent = 'Allow microphone access to record';
         }
       });
 
       btn.addEventListener('pointermove', (e) => {
-        if (!holding || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+        if (!holding || latched || (activePointerId !== null && e.pointerId !== activePointerId)) return;
         const rect = btn.getBoundingClientRect();
         const dist = Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
         const outside = dist > rect.width * 0.72;
         if (outside !== draggedOff) setCancelVisual(outside);
       });
 
-      btn.addEventListener('pointerup', () => finish(false));
-      btn.addEventListener('pointercancel', () => finish(true));
+      btn.addEventListener('pointerup', () => {
+        if (!holding) return;
+        if (draggedOff) {
+          finish(true);
+          return;
+        }
+        // Quick tap (< 460ms): latch into hands-free Tap-to-Stop recording!
+        if (Date.now() - downAt < 460) {
+          holding = false;
+          latched = true;
+          activePointerId = null;
+          btn.innerHTML = SVG_STOP;
+          if (statusEl()) {
+            const sec = micStartedAt ? (Date.now() - micStartedAt) / 1000 : 0;
+            statusEl().textContent = formatRecStatus(sec, true);
+          }
+          vibe(8);
+          return;
+        }
+        // Held (>= 460ms): release finishes immediately
+        finish(false);
+      });
+      btn.addEventListener('pointercancel', () => {
+        if (holding) finish(true);
+      });
       btn.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
@@ -5807,7 +5751,7 @@
       progressId: 'klead-progress',
       timeTxtId: 'klead-time-txt',
       spoolPrefix: 'klead',
-      idleLabel: 'HOLD TO SING (MAX 20s)',
+      idleLabel: 'TAP OR HOLD TO SING (MAX 20s)',
       maxSec: 20,
       onComplete: (res) => {
         state.promptFwdBuf = res.rawBuf;
@@ -5835,7 +5779,7 @@
       progressId: 'ksinger-progress',
       timeTxtId: 'ksinger-time-txt',
       spoolPrefix: 'ksinger',
-      idleLabel: 'HOLD TO SING BACKWARDS',
+      idleLabel: 'TAP OR HOLD TO SING BACKWARDS',
       maxSec: 20,
       onComplete: (res) => {
         const num = state.karaokeTracks.length;
@@ -6011,7 +5955,7 @@
       errId: 'trorig-err',
       liveWaveId: 'trorig-live-wave',
       spoolPrefix: 'trorig',
-      idleLabel: 'HOLD TO RECORD ORIGIN',
+      idleLabel: 'TAP OR HOLD TO RECORD ORIGIN',
       onComplete: (res) => {
         state.tapeRotSteps = [{
           stepNumber: 1,
@@ -6033,7 +5977,7 @@
       errId: 'trmimic-err',
       liveWaveId: 'trmimic-live-wave',
       spoolPrefix: 'trmimic',
-      idleLabel: 'HOLD TO MIMIC',
+      idleLabel: 'TAP OR HOLD TO MIMIC',
       onComplete: (res) => {
         const num = state.tapeRotSteps.length + 1;
         state.tapeRotSteps.push({
@@ -6243,7 +6187,7 @@
       btnId: 'blitz-mic-btn',
       statusId: 'blitz-rec-status',
       spoolPrefix: 'blitz',
-      idleLabel: 'HOLD TO MIMIC (AUTO-PLAYS FLIPPED)',
+      idleLabel: 'TAP OR HOLD TO MIMIC (AUTO-PLAYS FLIPPED)',
       idleColor: 'var(--sub)',
       micSvg: '<svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>',
       onComplete: (res) => {
@@ -6255,11 +6199,150 @@
       }
     });
 
+    // ==================== 3-CARD INTERACTIVE WALKTHROUGH + LIVE MIC TRY-IT ====================
+    const WALKTHROUGH_SEEN_KEY = 'slur_seen_walkthrough';
+
+    function renderWalkthroughStep() {
+      const step = state.wtStep || 0;
+      for (let i = 0; i < 3; i++) {
+        const card = document.getElementById('wt-card-' + i);
+        if (card) card.style.display = i === step ? 'flex' : 'none';
+        const dot = document.getElementById('wt-dot-' + i);
+        if (dot) dot.classList.toggle('active', i === step);
+      }
+      const backBtn = document.getElementById('wt-back-btn');
+      if (backBtn) backBtn.style.visibility = step > 0 ? 'visible' : 'hidden';
+      const nextBtn = document.getElementById('wt-next-btn');
+      if (nextBtn) {
+        nextBtn.textContent = step >= 2 ? "LET'S PLAY!" : 'NEXT';
+        nextBtn.className = step >= 2 ? 'btn btn-party' : 'btn btn-cyan';
+      }
+      if (step === 2) initIdleRecordDecks();
+    }
+
+    async function ensureWalkthroughSample() {
+      if (state.wtFwdBuf && state.wtRevBuf) return true;
+      const ok = await synthesizePhrase('Aston Villa');
+      if (ok && state.promptFwdBuf && state.promptRevBuf) {
+        state.wtFwdBuf = state.promptFwdBuf;
+        state.wtRevBuf = state.promptRevBuf;
+        state.wtFwdBars = computeBars(state.promptFwdBuf.getChannelData(0), 28);
+        state.wtRevBars = state.promptRevBars || computeBars(state.promptRevBuf.getChannelData(0), 28);
+        renderWave('wt-wave-fwd', state.wtFwdBars, 0, '#00F5D4', false);
+        renderWave('wt-wave-rev', state.wtRevBars, 0, '#FF3CAC', false);
+        renderWave('wt-wave-rev-3', state.wtRevBars, 0, '#FF3CAC', false);
+        return true;
+      }
+      return false;
+    }
+
+    function openWalkthrough() {
+      state.wtStep = 0;
+      state.wtTryRes = null;
+      const recWrap = document.getElementById('wt-try-recorder');
+      const resWrap = document.getElementById('wt-try-result');
+      const errEl = document.getElementById('wt-rec-err');
+      if (recWrap) recWrap.style.display = 'flex';
+      if (resWrap) resWrap.style.display = 'none';
+      if (errEl) errEl.textContent = '';
+      renderWave('wt-wave-fwd', state.wtFwdBars || [], 0, '#00F5D4', false);
+      renderWave('wt-wave-rev', state.wtRevBars || [], 0, '#FF3CAC', false);
+      renderWave('wt-wave-rev-3', state.wtRevBars || [], 0, '#FF3CAC', false);
+      renderWalkthroughStep();
+      showScreen('walkthrough');
+      if (audioCtx && audioCtx.state === 'running') ensureWalkthroughSample();
+    }
+
+    function setWalkthroughStep(step) {
+      stopPlayback();
+      if (micRecording) cancelMicCapture();
+      vibe(14);
+      state.wtStep = Math.max(0, Math.min(2, step));
+      renderWalkthroughStep();
+    }
+
+    function advanceWalkthrough() {
+      if ((state.wtStep || 0) < 2) {
+        setWalkthroughStep((state.wtStep || 0) + 1);
+      } else {
+        completeWalkthrough();
+      }
+    }
+
+    function completeWalkthrough() {
+      stopPlayback();
+      if (micRecording) cancelMicCapture();
+      vibe(18);
+      try { localStorage.setItem(WALKTHROUGH_SEEN_KEY, '1'); } catch (_) {}
+      showScreen('home');
+    }
+
+    async function playWalkthroughSample(backwards) {
+      ensureAudioCtx();
+      vibe(16);
+      const ok = await ensureWalkthroughSample();
+      if (!ok) return;
+      if (backwards) {
+        const waveId = (state.wtStep === 2) ? 'wt-wave-rev-3' : 'wt-wave-rev';
+        playBuffer(state.wtRevBuf, 'wt_rev', 1.0, waveId, state.wtRevBars, '#FF3CAC');
+      } else {
+        playBuffer(state.wtFwdBuf, 'wt_fwd', 1.0, 'wt-wave-fwd', state.wtFwdBars, '#00F5D4');
+      }
+    }
+
+    function playWalkthroughTry(flipped) {
+      ensureAudioCtx();
+      vibe(16);
+      const res = state.wtTryRes;
+      if (!res) return;
+      const buf = flipped ? res.flippedBuf : res.rawBuf;
+      const bars = flipped ? res.flippedBars : res.rawBars;
+      const color = flipped ? '#00F5D4' : '#FFD166';
+      playBuffer(buf, flipped ? 'wt_try_fwd' : 'wt_try_raw', 1.0, 'wt-try-wave', bars, color);
+    }
+
+    function resetWalkthroughTry() {
+      stopPlayback();
+      vibe(14);
+      state.wtTryRes = null;
+      const recWrap = document.getElementById('wt-try-recorder');
+      const resWrap = document.getElementById('wt-try-result');
+      const errEl = document.getElementById('wt-rec-err');
+      if (recWrap) recWrap.style.display = 'flex';
+      if (resWrap) resWrap.style.display = 'none';
+      if (errEl) errEl.textContent = '';
+      initIdleRecordDecks();
+    }
+
+    attachHoldMic({
+      btnId: 'wt-mic-btn',
+      statusId: 'wt-rec-status',
+      errId: 'wt-rec-err',
+      liveWaveId: 'wt-live-wave',
+      spoolPrefix: 'wt',
+      idleLabel: '2. TAP OR HOLD TO TRY IT (OPTIONAL)',
+      micSvg: '<svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>',
+      onComplete: (res) => {
+        state.wtTryRes = res;
+        const recWrap = document.getElementById('wt-try-recorder');
+        const resWrap = document.getElementById('wt-try-result');
+        if (recWrap) recWrap.style.display = 'none';
+        if (resWrap) resWrap.style.display = 'block';
+        renderWave('wt-try-wave', res.flippedBars, 0, '#00F5D4', false);
+        playWalkthroughTry(true);
+      }
+    });
+
     syncPlayButtons();
 
-    // Boot splash -> Home
+    // Boot splash -> Walkthrough (first visit) or Home
     setTimeout(() => {
-      if (state.screen === 'splash') showScreen('home');
+      if (state.screen === 'splash') {
+        let seen = false;
+        try { seen = localStorage.getItem(WALKTHROUGH_SEEN_KEY) === '1'; } catch (_) {}
+        if (!seen) openWalkthrough();
+        else showScreen('home');
+      }
     }, 1350);
   </script>
 </body>

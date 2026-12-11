@@ -63,6 +63,7 @@ import com.nurrels.game.ui.screens.TapeRotSourceScreen
 import com.nurrels.game.ui.screens.TeamGuessScreen
 import com.nurrels.game.ui.screens.TopicWheelScreen
 import com.nurrels.game.ui.screens.VictoryScreen
+import com.nurrels.game.ui.screens.WalkthroughScreen
 import com.nurrels.game.ui.theme.NurrelsTheme
 import com.nurrels.game.viewmodel.GameScreen
 import com.nurrels.game.viewmodel.GameViewModel
@@ -84,6 +85,7 @@ class MainActivity : ComponentActivity() {
 
 private fun screenRank(screen: GameScreen): Int = when (screen) {
     GameScreen.SPLASH -> 0
+    GameScreen.WALKTHROUGH -> 0
     GameScreen.HOME -> 1
     GameScreen.COOP_SETUP,
     GameScreen.BATTLE_HUB,
@@ -154,7 +156,11 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
     }
 
     BackHandler(enabled = state.screen != GameScreen.HOME && state.screen != GameScreen.SPLASH) {
-        viewModel.handleSystemBack()
+        if (state.screen == GameScreen.WALKTHROUGH) {
+            viewModel.completeWalkthrough()
+        } else {
+            viewModel.handleSystemBack()
+        }
     }
 
     SharedTransitionLayout {
@@ -163,15 +169,15 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
             transitionSpec = {
                 val isResultToReplay =
                     initialState == GameScreen.RESULT_SPLASH && targetState == GameScreen.COMEDY_REPLAY
-                val isSplashToHome =
-                    initialState == GameScreen.SPLASH && targetState == GameScreen.HOME
+                val isSplashTransition =
+                    initialState == GameScreen.SPLASH && (targetState == GameScreen.HOME || targetState == GameScreen.WALKTHROUGH)
 
                 when {
                     isResultToReplay -> {
                         // Clean handoff so the shared mascot glides smoothly into the replay header without ghosting
                         fadeIn(tween(240, delayMillis = 50)) togetherWith fadeOut(tween(130))
                     }
-                    isSplashToHome -> {
+                    isSplashTransition -> {
                         fadeIn(tween(260)) togetherWith fadeOut(tween(140))
                     }
                     else -> {
@@ -196,10 +202,17 @@ fun SlurApp(viewModel: GameViewModel = viewModel()) {
             when (screen) {
                 GameScreen.SPLASH -> SplashScreen()
 
+                GameScreen.WALKTHROUGH -> WalkthroughScreen(
+                    state = state,
+                    viewModel = viewModel,
+                    onEnsureMicPermission = ::ensureMicPermission
+                )
+
                 GameScreen.HOME -> HomeScreen(
                     demoStep = state.demoStep,
                     onPlayDemo = { viewModel.playDemoExample() },
                     onStopDemo = { viewModel.stopDemoExample() },
+                    onOpenWalkthrough = { viewModel.openWalkthrough() },
                     onPlayCoop = {
                         viewModel.soundEffects.playTapeClick()
                         viewModel.openCoopSetup()

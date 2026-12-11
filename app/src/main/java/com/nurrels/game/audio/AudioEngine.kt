@@ -488,10 +488,10 @@ class VoiceRecorder {
         return withContext(Dispatchers.IO) {
             try {
                 val rawBytes = synchronized(pcmStream) { pcmStream.toByteArray() }
-                // Require at least ~0.35s of audio to guard against accidental tap slips
+                // Require at least ~0.35s of audio to guard against accidental slips
                 if (rawBytes.size < (sampleRate * 2 * 35) / 100) {
                     return@withContext Result.failure(
-                        IllegalStateException("Hold the button while you speak!")
+                        IllegalStateException("Too short — tap to start, speak, then tap Stop!")
                     )
                 }
 
@@ -506,7 +506,7 @@ class VoiceRecorder {
                 }
                 if (rawPeak < 280) {
                     return@withContext Result.failure(
-                        IllegalStateException("Didn't catch your voice — speak closer & hold!")
+                        IllegalStateException("Didn't catch your voice — speak a bit louder!")
                     )
                 }
 

@@ -393,6 +393,7 @@ fun KaraokeLeadScreen(
 
                     Spacer(Modifier.height(6.dp))
 
+                    var kLeadLatched by remember { mutableStateOf(false) }
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
@@ -403,7 +404,8 @@ fun KaraokeLeadScreen(
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startKaraokeRecord(isLead = true) },
                         onCompleteRecording = { viewModel.stopKaraokeLeadRecord() },
-                        onCancelRecording = { viewModel.cancelActiveRecording() }
+                        onCancelRecording = { viewModel.cancelActiveRecording() },
+                        onLatchedChange = { kLeadLatched = it }
                     )
 
                     Spacer(Modifier.height(6.dp))
@@ -411,13 +413,14 @@ fun KaraokeLeadScreen(
                     Text(
                         text = when {
                             state.isProcessingRecording -> "REVERSING VOCALS..."
-                            state.isRecording -> "REC ${String.format("%.1fs", recSec)} / 20.0s — RELEASE"
-                            else -> "HOLD TO SING (MAX 20s)"
+                            state.isRecording && kLeadLatched -> "REC ${String.format("%.1fs", recSec)} / 20.0s — TAP STOP"
+                            state.isRecording -> "REC ${String.format("%.1fs", recSec)} / 20.0s — RELEASE OR TAP STOP"
+                            else -> "TAP OR HOLD TO SING (MAX 20s)"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.4.sp
+                        letterSpacing = 1.1.sp
                     )
 
                     state.recordError?.let { err ->
@@ -688,6 +691,7 @@ fun KaraokeSingerScreen(
 
                     Spacer(Modifier.height(6.dp))
 
+                    var kSingerLatched by remember { mutableStateOf(false) }
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
@@ -698,7 +702,8 @@ fun KaraokeSingerScreen(
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startKaraokeRecord(isLead = false) },
                         onCompleteRecording = { viewModel.stopKaraokeSingerRecord(singerName) },
-                        onCancelRecording = { viewModel.cancelActiveRecording() }
+                        onCancelRecording = { viewModel.cancelActiveRecording() },
+                        onLatchedChange = { kSingerLatched = it }
                     )
 
                     Spacer(Modifier.height(6.dp))
@@ -706,13 +711,14 @@ fun KaraokeSingerScreen(
                     Text(
                         text = when {
                             state.isProcessingRecording -> "FLIPPING VOCAL..."
-                            state.isRecording -> "REC ${String.format("%.1fs", recSec)} / 20.0s — RELEASE"
-                            else -> "HOLD TO SING BACKWARDS"
+                            state.isRecording && kSingerLatched -> "REC ${String.format("%.1fs", recSec)} / 20.0s — TAP STOP"
+                            state.isRecording -> "REC ${String.format("%.1fs", recSec)} / 20.0s — RELEASE OR TAP STOP"
+                            else -> "TAP OR HOLD TO SING BACKWARDS"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.4.sp
+                        letterSpacing = 1.1.sp
                     )
 
                     state.recordError?.let { err ->
@@ -1252,6 +1258,7 @@ fun TapeRotOriginScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                     }
+                    var trOrigLatched by remember { mutableStateOf(false) }
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
@@ -1262,19 +1269,21 @@ fun TapeRotOriginScreen(
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startTapeRotOriginRecord() },
                         onCompleteRecording = { viewModel.stopTapeRotOriginRecord() },
-                        onCancelRecording = { viewModel.cancelActiveRecording() }
+                        onCancelRecording = { viewModel.cancelActiveRecording() },
+                        onLatchedChange = { trOrigLatched = it }
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = when {
                             state.isProcessingRecording -> "REVERSING..."
-                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
-                            else -> "HOLD TO RECORD ORIGIN"
+                            state.isRecording && trOrigLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
+                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                            else -> "TAP OR HOLD TO RECORD ORIGIN"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.4.sp
+                        letterSpacing = 1.1.sp
                     )
                     state.recordError?.let { err ->
                         Spacer(Modifier.height(6.dp))
@@ -1498,6 +1507,7 @@ fun TapeRotMimicScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                     }
+                    var trMimicLatched by remember { mutableStateOf(false) }
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
@@ -1508,19 +1518,21 @@ fun TapeRotMimicScreen(
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startHoldRecordBackwards() },
                         onCompleteRecording = { viewModel.stopTapeRotMimicRecord() },
-                        onCancelRecording = { viewModel.cancelActiveRecording() }
+                        onCancelRecording = { viewModel.cancelActiveRecording() },
+                        onLatchedChange = { trMimicLatched = it }
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = when {
                             state.isProcessingRecording -> "ROTTING TAPE..."
-                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
-                            else -> "HOLD TO MIMIC"
+                            state.isRecording && trMimicLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
+                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                            else -> "TAP OR HOLD TO MIMIC"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.4.sp
+                        letterSpacing = 1.1.sp
                     )
                     state.recordError?.let { err ->
                         Spacer(Modifier.height(6.dp))
@@ -2047,7 +2059,8 @@ fun BlitzPlayScreen(
                     }
                 }
 
-                // Walkman Hold-to-Record Mic centered in dual-hub cassette deck
+                // Walkman Hybrid Tap-or-Hold Mic centered in dual-hub cassette deck
+                var blitzLatched by remember { mutableStateOf(false) }
                 HoldToRecordButton(
                     isRecording = state.isRecording,
                     isProcessing = state.isProcessingRecording,
@@ -2059,19 +2072,21 @@ fun BlitzPlayScreen(
                     onEnsureMicPermission = onEnsureMicPermission,
                     onStartRecording = { viewModel.startHoldRecordBackwards() },
                     onCompleteRecording = { viewModel.releaseBlitzRecordBackwards() },
-                    onCancelRecording = { viewModel.cancelActiveRecording() }
+                    onCancelRecording = { viewModel.cancelActiveRecording() },
+                    onLatchedChange = { blitzLatched = it }
                 )
 
                 Text(
                     text = when {
                         state.isProcessingRecording -> "FLIPPING..."
-                        state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
-                        else -> "HOLD TO MIMIC (AUTO-PLAYS FLIPPED)"
+                        state.isRecording && blitzLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
+                        state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                        else -> "TAP OR HOLD TO MIMIC (AUTO-PLAYS FLIPPED)"
                     },
                     color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.TextSecondary,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Black,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.9.sp
                 )
 
                 // Fast Guess Input + Submit + Skip

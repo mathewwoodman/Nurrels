@@ -29,10 +29,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Replay
+import com.nurrels.game.ui.components.StepBadgePill
 import com.nurrels.game.ui.components.springPressScale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -114,10 +124,400 @@ fun SplashScreen() {
 }
 
 @Composable
+fun WalkthroughScreen(
+    state: GameUiState,
+    viewModel: GameViewModel,
+    onEnsureMicPermission: (() -> Unit) -> Unit
+) {
+    val step = state.walkthroughStep.coerceIn(0, 2)
+    var isMicLatched by remember { mutableStateOf(false) }
+
+    val stepAccent = when (step) {
+        0 -> NurrelsColors.Cyan
+        1 -> NurrelsColors.Magenta
+        else -> NurrelsColors.Gold
+    }
+
+    NeonBackground(
+        accentColor = if (state.isRecording) Color(0xFFFF1E4D) else stepAccent,
+        secondaryAccent = NurrelsColors.Purple
+    ) {
+        RecordingPulseAura(isActive = state.isRecording)
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 22.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Top bar: Progress dots + Skip
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                if (step > 0) {
+                    IconButton(
+                        onClick = { viewModel.setWalkthroughStep(step - 1) },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(NurrelsColors.SurfaceElevated.copy(alpha = 0.78f))
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                } else {
+                    Spacer(Modifier.size(40.dp))
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (i in 0..2) {
+                        Box(
+                            modifier = Modifier
+                                .height(7.dp)
+                                .width(if (i == step) 28.dp else 8.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(
+                                    if (i == step) stepAccent else Color.White.copy(alpha = 0.22f)
+                                )
+                        )
+                    }
+                }
+
+                TextButton(onClick = { viewModel.completeWalkthrough() }) {
+                    Text(
+                        text = "SKIP",
+                        color = NurrelsColors.TextSecondary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.sp
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            AnimatedContent(
+                targetState = step,
+                transitionSpec = {
+                    if (targetState > initialState) {
+                        (slideInHorizontally { it / 2 } + fadeIn()) togetherWith
+                            (slideOutHorizontally { -it / 2 } + fadeOut())
+                    } else {
+                        (slideInHorizontally { -it / 2 } + fadeIn()) togetherWith
+                            (slideOutHorizontally { it / 2 } + fadeOut())
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                label = "walkthroughStep"
+            ) { currentStep ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    when (currentStep) {
+                        0 -> {
+                            StepBadgePill(stepText = "STEP 1 OF 3", accentColor = NurrelsColors.Cyan)
+                            Spacer(Modifier.height(14.dp))
+                            Image(
+                                painter = painterResource(id = R.drawable.mascot_plain),
+                                contentDescription = "SLUR Mascot",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxWidth(0.46f)
+                                    .aspectRatio(418f / 282f)
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                text = "HEAR IT BACKWARDS",
+                                color = Color.White,
+                                fontSize = 30.sp,
+                                fontFamily = SlurDisplayFontFamily,
+                                fontStyle = FontStyle.Italic,
+                                fontWeight = FontWeight.Black,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 12.dp)
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = "We flip a normal phrase backwards into gibberish. Tap below to hear an example!",
+                                color = NurrelsColors.TextSecondary,
+                                fontSize = 14.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                lineHeight = 20.sp,
+                                modifier = Modifier.padding(horizontal = 8.dp)
+                            )
+                            Spacer(Modifier.height(18.dp))
+
+                            AudioPlayCard(
+                                title = "NORMAL: \"ASTON VILLA\"",
+                                isPlaying = state.playingTag == "wt_fwd",
+                                progress = if (state.playingTag == "wt_fwd") state.playbackProgress else 0f,
+                                waveform = state.walkthroughSampleWaveFwd,
+                                accentColor = NurrelsColors.Cyan,
+                                icon = Icons.Rounded.PlayArrow,
+                                onClick = { viewModel.playWalkthroughSample(backwards = false) }
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            AudioPlayCard(
+                                title = "FLIPPED BACKWARDS",
+                                isPlaying = state.playingTag == "wt_rev",
+                                progress = if (state.playingTag == "wt_rev") state.playbackProgress else 0f,
+                                waveform = state.walkthroughSampleWaveRev,
+                                accentColor = NurrelsColors.Magenta,
+                                icon = Icons.Rounded.FastRewind,
+                                onClick = { viewModel.playWalkthroughSample(backwards = true) }
+                            )
+                        }
+
+                        1 -> {
+                            StepBadgePill(stepText = "STEP 2 OF 3", accentColor = NurrelsColors.Magenta)
+                            Spacer(Modifier.height(16.dp))
+                            Surface(
+                                shape = RoundedCornerShape(24.dp),
+                                color = NurrelsColors.Magenta.copy(alpha = 0.14f),
+                                border = BorderStroke(1.5.dp, NurrelsColors.Magenta.copy(alpha = 0.65f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(64.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                Brush.radialGradient(
+                                                    listOf(NurrelsColors.Coral, NurrelsColors.Magenta)
+                                                )
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Mic,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(34.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = "DON'T GUESS YET!",
+                                        color = NurrelsColors.Gold,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = 1.6.sp
+                                    )
+                                    Text(
+                                        text = "MIMIC THE GIBBERISH",
+                                        color = Color.White,
+                                        fontSize = 28.sp,
+                                        fontFamily = SlurDisplayFontFamily,
+                                        fontStyle = FontStyle.Italic,
+                                        fontWeight = FontWeight.Black,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 10.dp)
+                                    )
+                                    Text(
+                                        text = "Just copy the weird backwards sounds as closely as you can. You don't need to know the real word!",
+                                        color = NurrelsColors.TextSecondary,
+                                        fontSize = 14.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center,
+                                        lineHeight = 20.sp
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.height(16.dp))
+
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color.White.copy(alpha = 0.06f),
+                                border = BorderStroke(1.dp, NurrelsColors.Cyan.copy(alpha = 0.40f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.RecordVoiceOver,
+                                        contentDescription = null,
+                                        tint = NurrelsColors.Cyan,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                    Text(
+                                        text = "Tip: Tap the mic to start & tap again to stop — or press and hold!",
+                                        color = Color.White.copy(alpha = 0.92f),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        lineHeight = 18.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        else -> {
+                            StepBadgePill(stepText = "STEP 3 OF 3 • TRY IT LIVE!", accentColor = NurrelsColors.Gold)
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = "WE FLIP YOU FORWARDS!",
+                                color = Color.White,
+                                fontSize = 27.sp,
+                                fontFamily = SlurDisplayFontFamily,
+                                fontStyle = FontStyle.Italic,
+                                fontWeight = FontWeight.Black,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 10.dp)
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = "Your gibberish turns back into English — now everyone guesses! Try copying \"Aston Villa\" backwards right now:",
+                                color = NurrelsColors.TextSecondary,
+                                fontSize = 13.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                lineHeight = 19.sp
+                            )
+                            Spacer(Modifier.height(12.dp))
+
+                            AudioPlayCard(
+                                title = "1. HEAR BACKWARDS CLIP",
+                                isPlaying = state.playingTag == "wt_rev",
+                                progress = if (state.playingTag == "wt_rev") state.playbackProgress else 0f,
+                                waveform = state.walkthroughSampleWaveRev,
+                                accentColor = NurrelsColors.Magenta,
+                                icon = Icons.Rounded.FastRewind,
+                                onClick = { viewModel.playWalkthroughSample(backwards = true) }
+                            )
+
+                            Spacer(Modifier.height(12.dp))
+
+                            val tryAudio = state.walkthroughTryAudio
+                            if (tryAudio != null) {
+                                Surface(
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = NurrelsColors.Lime.copy(alpha = 0.12f),
+                                    border = BorderStroke(1.5.dp, NurrelsColors.Lime.copy(alpha = 0.7f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = "YOUR VOICE FLIPPED FORWARDS!",
+                                            color = NurrelsColors.Lime,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Black,
+                                            letterSpacing = 1.2.sp
+                                        )
+                                        AudioPlayCard(
+                                            title = "PLAY YOUR FLIPPED VOICE",
+                                            isPlaying = state.playingTag == "wt_try_flipped",
+                                            progress = if (state.playingTag == "wt_try_flipped") state.playbackProgress else 0f,
+                                            waveform = tryAudio.flippedWaveform,
+                                            accentColor = NurrelsColors.Cyan,
+                                            icon = Icons.Rounded.Replay,
+                                            onClick = { viewModel.playWalkthroughTryAudio(flipped = true) }
+                                        )
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            TextButton(onClick = { viewModel.playWalkthroughTryAudio(flipped = false) }) {
+                                                Text("Hear raw slur", color = NurrelsColors.Gold, fontWeight = FontWeight.Bold)
+                                            }
+                                            TextButton(onClick = { viewModel.resetWalkthroughTryAudio() }) {
+                                                Text("Try again", color = Color.White.copy(alpha = 0.75f), fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                HoldToRecordButton(
+                                    isRecording = state.isRecording,
+                                    isProcessing = state.isProcessingRecording,
+                                    buttonSize = 96.dp,
+                                    reelSize = 220.dp,
+                                    glowColor = NurrelsColors.Coral,
+                                    liveWaveBars = state.liveWaveBars,
+                                    onEnsureMicPermission = onEnsureMicPermission,
+                                    onStartRecording = { viewModel.startWalkthroughTryRecord() },
+                                    onCompleteRecording = { viewModel.completeWalkthroughTryRecord() },
+                                    onCancelRecording = { viewModel.cancelActiveRecording() },
+                                    onLatchedChange = { isMicLatched = it }
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = when {
+                                        state.isProcessingRecording -> "FLIPPING YOUR VOICE..."
+                                        state.isRecording && isMicLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
+                                        state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                                        else -> "2. TAP OR HOLD TO TRY IT (OPTIONAL)"
+                                    },
+                                    color = if (state.isRecording) NurrelsColors.Coral else Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.1.sp,
+                                    textAlign = TextAlign.Center
+                                )
+                                state.recordError?.let { err ->
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(err, color = NurrelsColors.Gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            if (step < 2) {
+                NeonActionButton(
+                    text = "NEXT",
+                    onClick = { viewModel.setWalkthroughStep(step + 1) },
+                    gradient = listOf(stepAccent, NurrelsColors.Purple),
+                    textColor = if (stepAccent == NurrelsColors.Cyan) Color(0xFF061A19) else Color.White,
+                    height = 58.dp
+                )
+            } else {
+                NeonActionButton(
+                    text = "LET'S PLAY!",
+                    onClick = { viewModel.completeWalkthrough() },
+                    gradient = listOf(NurrelsColors.Cyan, NurrelsColors.Magenta),
+                    textColor = Color.White,
+                    height = 60.dp
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun HomeScreen(
     demoStep: Int = 0,
     onPlayDemo: () -> Unit = {},
     onStopDemo: () -> Unit = {},
+    onOpenWalkthrough: () -> Unit = {},
     onPlayCoop: () -> Unit,
     onPlayBattle: () -> Unit,
     onPlayKaraoke: () -> Unit,
@@ -125,7 +525,6 @@ fun HomeScreen(
     onPlayFreePlay: () -> Unit,
     onHapticTap: () -> Unit = {}
 ) {
-    var showRules by remember { mutableStateOf(false) }
     val bob = rememberInfiniteTransition(label = "mascotBob")
     val bobScale by bob.animateFloat(
         initialValue = 0.97f,
@@ -193,7 +592,8 @@ fun HomeScreen(
                         subtitle = "Team up. Beat the tape.",
                         artworkRes = R.drawable.mode_1v1,
                         accentColor = NurrelsColors.Gold,
-                        bannerHeight = 92.dp,
+                        bannerHeight = 94.dp,
+                        badgeText = "START HERE",
                         onClick = onPlayCoop
                     )
 
@@ -242,7 +642,7 @@ fun HomeScreen(
             IconButton(
                 onClick = {
                     onHapticTap()
-                    showRules = true
+                    onOpenWalkthrough()
                 },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -253,106 +653,12 @@ fun HomeScreen(
             ) {
                 Icon(
                     Icons.AutoMirrored.Rounded.HelpOutline,
-                    contentDescription = "How to Play",
+                    contentDescription = "How to Play Walkthrough",
                     tint = NurrelsColors.Cyan,
                     modifier = Modifier.size(20.dp)
                 )
             }
         }
-    }
-
-    if (showRules) {
-        AlertDialog(
-            onDismissRequest = {
-                onStopDemo()
-                showRules = false
-            },
-            containerColor = NurrelsColors.Surface,
-            titleContentColor = Color.White,
-            textContentColor = NurrelsColors.TextSecondary,
-            title = {
-                Text(
-                    "HOW TO PLAY",
-                    fontFamily = SlurDisplayFontFamily,
-                    fontStyle = FontStyle.Italic,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 24.sp,
-                    modifier = Modifier.padding(end = 10.dp)
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                Brush.horizontalGradient(
-                                    if (demoStep > 0) listOf(NurrelsColors.Magenta.copy(alpha = 0.35f), NurrelsColors.Cyan.copy(alpha = 0.35f))
-                                    else listOf(NurrelsColors.Cyan.copy(alpha = 0.22f), NurrelsColors.Magenta.copy(alpha = 0.22f))
-                                )
-                            )
-                            .border(1.5.dp, if (demoStep > 0) NurrelsColors.Gold else NurrelsColors.Cyan, RoundedCornerShape(14.dp))
-                            .clickable { onPlayDemo() }
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Headphones,
-                                    contentDescription = null,
-                                    tint = if (demoStep > 0) NurrelsColors.Gold else NurrelsColors.Cyan,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = when (demoStep) {
-                                        1 -> "1/2 • REAL PHRASE: \"ASTON VILLA\""
-                                        2 -> "2/2 • MIMIC THIS BACKWARDS!"
-                                        else -> "HEAR A 5-SEC EXAMPLE (\"ASTON VILLA\")"
-                                    },
-                                    color = if (demoStep > 0) NurrelsColors.Gold else Color.White,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Black,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            Spacer(Modifier.height(3.dp))
-                            Text(
-                                text = if (demoStep == 0) {
-                                    "Tap to hear forwards -> backwards -> guess"
-                                } else {
-                                    "Tap to stop • Copy what you hear & we flip it forwards!"
-                                },
-                                color = NurrelsColors.TextSecondary,
-                                fontSize = 11.5.sp,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-
-                    RuleStep("1", "Co-op", "Play up to 20 rounds as a group. Copy the reverse audio and crack it together.")
-                    RuleStep("2", "Battle (Solo, 1v1, Teams & 60s Blitz)", "Mixtape (our word deck) or Freestyle (your own voice) in Traditional, Pass the Bomb, or 60s Blitz.")
-                    RuleStep("3", "Backwards Karaoke", "Sing a lyric forwards (max 20s), pass the reversed vocal around, then mix the choir!")
-                    RuleStep("4", "Tape Rot & Free Play", "Mutate a phrase down a backwards telephone chain in Tape Rot, or test any phrase in Free Play.")
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    onStopDemo()
-                    onHapticTap()
-                    showRules = false
-                }) {
-                    Text("GOT IT", color = NurrelsColors.Cyan, fontWeight = FontWeight.Black)
-                }
-            }
-        )
     }
 }
 
@@ -363,6 +669,7 @@ fun VisualModeBanner(
     artworkRes: Int,
     accentColor: Color,
     bannerHeight: androidx.compose.ui.unit.Dp = 108.dp,
+    badgeText: String? = null,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -401,20 +708,41 @@ fun VisualModeBanner(
         Column(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .fillMaxWidth(0.74f)
+                .fillMaxWidth(0.76f)
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = title.uppercase(),
-                color = Color.White,
-                fontSize = 27.sp,
-                fontFamily = SlurDisplayFontFamily,
-                fontStyle = FontStyle.Italic,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 0.6.sp,
-                modifier = Modifier.padding(end = 8.dp)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = title.uppercase(),
+                    color = Color.White,
+                    fontSize = 27.sp,
+                    fontFamily = SlurDisplayFontFamily,
+                    fontStyle = FontStyle.Italic,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.6.sp,
+                    modifier = Modifier.padding(end = 6.dp)
+                )
+                if (!badgeText.isNullOrBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = accentColor,
+                        shadowElevation = 4.dp
+                    ) {
+                        Text(
+                            text = badgeText,
+                            color = Color(0xFF160D00),
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 0.8.sp,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(2.dp))
             Text(
                 text = subtitle,
@@ -1414,6 +1742,7 @@ private fun CustomPhraseComposeBody(
                                 .height(46.dp)
                         )
 
+                        var ffaLatched by remember { mutableStateOf(false) }
                         HoldToRecordButton(
                             isRecording = state.isRecording,
                             isProcessing = state.isProcessingRecording,
@@ -1424,19 +1753,21 @@ private fun CustomPhraseComposeBody(
                             onEnsureMicPermission = onEnsureMicPermission,
                             onStartRecording = { viewModel.startFfaVoiceRecording() },
                             onCompleteRecording = { viewModel.stopFfaVoiceRecording() },
-                            onCancelRecording = { viewModel.cancelActiveRecording() }
+                            onCancelRecording = { viewModel.cancelActiveRecording() },
+                            onLatchedChange = { ffaLatched = it }
                         )
 
                         Text(
                             text = when {
                                 state.isProcessingRecording -> "REVERSING..."
-                                state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
-                                else -> "HOLD TO RECORD"
+                                state.isRecording && ffaLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
+                                state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                                else -> "TAP OR HOLD TO RECORD"
                             },
                             color = if (state.isRecording) NurrelsColors.Coral else Color.White,
-                            fontSize = 14.sp,
+                            fontSize = 13.5.sp,
                             fontWeight = FontWeight.Black,
-                            letterSpacing = 1.4.sp
+                            letterSpacing = 1.2.sp
                         )
 
                         state.recordError?.let { err ->

@@ -120,6 +120,7 @@ import com.nurrels.game.ui.components.NeonBackground
 import com.nurrels.game.ui.components.RecordingPulseAura
 import com.nurrels.game.ui.components.SlurDisplayFontFamily
 import com.nurrels.game.ui.components.SpriteSheetAnimation
+import com.nurrels.game.ui.components.StepBadgePill
 import com.nurrels.game.ui.components.TopicTickerWheel
 import com.nurrels.game.ui.components.TumblingNeonDice
 import com.nurrels.game.ui.components.categoryVectorIcon
@@ -513,6 +514,18 @@ fun PromptAndRecordScreen(
                 onHomeClick = { viewModel.goHome() }
             )
 
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                StepBadgePill(
+                    stepText = "STEP 1 OF 2 • LISTEN & MIMIC",
+                    accentColor = NurrelsColors.Magenta
+                )
+            }
+
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -721,12 +734,26 @@ fun PromptAndRecordScreen(
                     )
                 }
 
+                val guidedHintText = when {
+                    !state.hasListenedReverseThisRound ->
+                        "Don't guess yet! Tap Play Reverse, then mimic the gibberish — we'll flip it next."
+                    else ->
+                        "Now tap (or hold) the mic below & copy those weird sounds!"
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
-                        .border(1.dp, NurrelsColors.Magenta.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                        .background(
+                            if (!state.hasListenedReverseThisRound) NurrelsColors.Magenta.copy(alpha = 0.14f)
+                            else NurrelsColors.Cyan.copy(alpha = 0.12f)
+                        )
+                        .border(
+                            1.dp,
+                            if (!state.hasListenedReverseThisRound) NurrelsColors.Magenta.copy(alpha = 0.45f)
+                            else NurrelsColors.Cyan.copy(alpha = 0.45f),
+                            RoundedCornerShape(12.dp)
+                        )
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
@@ -734,20 +761,22 @@ fun PromptAndRecordScreen(
                     Icon(
                         imageVector = Icons.Rounded.Headphones,
                         contentDescription = null,
-                        tint = NurrelsColors.Cyan,
+                        tint = if (!state.hasListenedReverseThisRound) NurrelsColors.Gold else NurrelsColors.Cyan,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "1. Listen backwards   •   2. Mimic the gibberish",
-                        color = Color.White.copy(alpha = 0.90f),
-                        fontSize = 12.5.sp,
+                        text = guidedHintText,
+                        color = Color.White.copy(alpha = 0.94f),
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        lineHeight = 16.sp
                     )
                 }
 
-                // DUAL-HUB WALKMAN CASSETTE DECK + HOLD-TO-RECORD MIC + LIVE AUDIO EQ
+                // DUAL-HUB WALKMAN CASSETTE DECK + HYBRID TAP-OR-HOLD MIC + LIVE AUDIO EQ
+                var isMicLatched by remember { mutableStateOf(false) }
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -765,7 +794,8 @@ fun PromptAndRecordScreen(
                         onEnsureMicPermission = onEnsureMicPermission,
                         onStartRecording = { viewModel.startHoldRecordBackwards() },
                         onCompleteRecording = { viewModel.releaseHoldRecordBackwards() },
-                        onCancelRecording = { viewModel.cancelActiveRecording() }
+                        onCancelRecording = { viewModel.cancelActiveRecording() },
+                        onLatchedChange = { isMicLatched = it }
                     )
 
                     Spacer(Modifier.height(6.dp))
@@ -773,13 +803,14 @@ fun PromptAndRecordScreen(
                     Text(
                         text = when {
                             state.isProcessingRecording -> "FLIPPING TAPE..."
-                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE"
-                            else -> "HOLD TO RECORD"
+                            state.isRecording && isMicLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
+                            state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                            else -> "TAP OR HOLD TO RECORD"
                         },
                         color = if (state.isRecording) NurrelsColors.Coral else Color.White,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Black,
-                        letterSpacing = 1.4.sp,
+                        letterSpacing = 1.2.sp,
                         textAlign = TextAlign.Center
                     )
 
@@ -1016,6 +1047,20 @@ fun TeamGuessScreen(
                 state = state,
                 onHomeClick = { viewModel.goHome() }
             )
+
+            if (!isKeyboardOpen) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    StepBadgePill(
+                        stepText = "STEP 2 OF 2 • WE FLIPPED YOUR VOICE!",
+                        accentColor = NurrelsColors.Cyan
+                    )
+                }
+            }
 
             Column(
                 modifier = Modifier
