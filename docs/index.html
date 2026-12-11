@@ -933,6 +933,14 @@
       border-color: rgba(255,255,255,0.8);
       box-shadow: 0 0 44px rgba(255, 30, 77, 0.78);
     }
+    .hold-mic-btn.disabled {
+      background: radial-gradient(circle, #48465E, #2D2B3D);
+      border-color: rgba(255,255,255,0.14);
+      box-shadow: none;
+      color: rgba(255,255,255,0.42);
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
 
     /* Mystery Word Slots */
     .slots-wrap {
@@ -1061,9 +1069,9 @@
     }
     .equal-tile:active { transform: scale(0.955); }
     .equal-tile.playing {
-      border: 2px solid var(--gold);
-      background: linear-gradient(180deg, rgba(255, 209, 102, 0.26), rgba(255, 209, 102, 0.08));
-      box-shadow: 0 0 24px rgba(255, 209, 102, 0.3);
+      border: 2px solid var(--magenta);
+      background: linear-gradient(180deg, rgba(255, 60, 172, 0.26), rgba(255, 60, 172, 0.08));
+      box-shadow: 0 0 24px rgba(255, 60, 172, 0.3);
     }
     .equal-tile.cyan.playing {
       border: 2px solid var(--cyan);
@@ -1091,19 +1099,19 @@
     }
     .original-bar:active { transform: scale(0.96); }
     .original-bar.playing {
-      background: rgba(155, 93, 229, 0.28);
-      border: 1.5px solid var(--purple);
-    }
-    .original-bar.fwd.playing {
       background: rgba(255, 60, 172, 0.24);
       border: 1.5px solid var(--magenta);
+    }
+    .original-bar.fwd.playing {
+      background: rgba(0, 245, 212, 0.22);
+      border: 1.5px solid var(--cyan);
     }
     .reveal-answer-cta {
       width: 100%;
       height: 66px;
       border-radius: 20px;
-      background: linear-gradient(90deg, var(--gold), var(--magenta));
-      box-shadow: 0 10px 26px rgba(255, 60, 172, 0.35);
+      background: linear-gradient(90deg, var(--cyan), #00B4D8);
+      box-shadow: 0 10px 26px rgba(0, 245, 212, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1117,7 +1125,7 @@
     }
     .reveal-answer-cta:active { transform: scale(0.96); }
     .reveal-answer-cta.playing {
-      background: linear-gradient(90deg, var(--magenta), var(--coral));
+      background: linear-gradient(90deg, var(--cyan), #38BDF8);
     }
 
     #confetti-canvas {
@@ -1284,7 +1292,7 @@
       gap: 4px;
     }
     .mini-play-btn:active { transform: scale(0.95); }
-    .mini-play-btn.slur { border-color: rgba(255, 209, 102, 0.65); color: var(--gold); }
+    .mini-play-btn.slur { border-color: rgba(255, 60, 172, 0.7); color: var(--magenta); }
     .mini-play-btn.rewind { border-color: rgba(0, 245, 212, 0.65); color: var(--cyan); }
     .mini-play-btn.playing { background: rgba(255, 255, 255, 0.16); color: #fff; }
   </style>
@@ -1819,7 +1827,7 @@
           <div id="prompt-blind-dots" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;"></div>
         </div>
 
-        <div id="prompt-rev-card" class="audio-card" onclick="togglePlayPromptReverse()">
+        <div id="prompt-rev-card" class="audio-card" style="border-color:rgba(255,60,172,0.5);" onclick="togglePlayPromptReverse()">
           <div class="audio-card-head">
             <div id="prompt-rev-icon" class="play-circle" style="background:var(--magenta);"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
             <div id="prompt-rev-title" style="font-size:18px;font-weight:900;flex:1;">PLAY REVERSE</div>
@@ -1857,7 +1865,7 @@
 
         <div id="guess-cue" style="font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.85);text-align:center;">Tap Play Audio to start 0:30!</div>
 
-        <div id="guess-audio-card" class="audio-card" onclick="togglePlayFlipped()">
+        <div id="guess-audio-card" class="audio-card" style="border-color:rgba(0,245,212,0.5);" onclick="togglePlayFlipped()">
           <div class="audio-card-head">
             <div id="guess-play-icon" class="play-circle" style="background:var(--cyan);"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
             <div id="guess-play-title" style="font-size:18px;font-weight:900;flex:1;">PLAY AUDIO</div>
@@ -1920,7 +1928,7 @@
         <!-- Two Identically-Sized Side-by-Side Audio Tiles -->
         <div class="equal-grid">
           <div id="tile-slur" class="equal-tile" onclick="togglePlayRawSlur()">
-            <div id="tile-slur-icon" class="play-circle" style="background:var(--gold);width:50px;height:50px;"></div>
+            <div id="tile-slur-icon" class="play-circle" style="background:var(--magenta);color:#fff;width:50px;height:50px;"></div>
             <div>
               <div id="tile-slur-title" style="font-size:15px;font-weight:900;">THE SLUR</div>
               <div id="tile-slur-sub" style="font-size:11px;color:var(--sub);">Your recording</div>
@@ -1947,14 +1955,14 @@
         <!-- 1-on-1 / Team Match: AI Backwards vs AI Forwards Reference Pair -->
         <div id="original-pair" class="ai-compare-pair">
           <div id="orig-rev-bar" class="original-bar" onclick="togglePlayOriginalRev()">
-            <div id="orig-rev-icon" class="play-circle" style="background:var(--purple);color:#fff;width:38px;height:38px;flex-shrink:0;"></div>
+            <div id="orig-rev-icon" class="play-circle" style="background:var(--magenta);color:#fff;width:38px;height:38px;flex-shrink:0;"></div>
             <div style="min-width:0;">
               <div style="font-size:12.5px;font-weight:900;white-space:nowrap;">AI BACKWARDS</div>
               <div style="font-size:11px;color:var(--sub);white-space:nowrap;">Target sound</div>
             </div>
           </div>
           <div id="orig-fwd-bar" class="original-bar fwd" onclick="togglePlayOriginalFwd()">
-            <div id="orig-fwd-icon" class="play-circle" style="background:var(--magenta);color:#fff;width:38px;height:38px;flex-shrink:0;"></div>
+            <div id="orig-fwd-icon" class="play-circle" style="background:var(--cyan);color:#090817;width:38px;height:38px;flex-shrink:0;"></div>
             <div style="min-width:0;">
               <div style="font-size:12.5px;font-weight:900;white-space:nowrap;">AI FORWARDS</div>
               <div id="orig-fwd-sub" style="font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Real phrase</div>
@@ -2098,7 +2106,7 @@
         <div class="input-row" style="width:100%;background:rgba(22,19,50,0.72);">
           <input id="ksinger-name" type="text" placeholder="Singer name (optional)" />
         </div>
-        <div id="ksinger-rev-card" class="audio-card" onclick="playKaraokeLeadReverse()">
+        <div id="ksinger-rev-card" class="audio-card" style="border-color:rgba(255,60,172,0.5);" onclick="playKaraokeLeadReverse()">
           <div class="audio-card-head">
             <div class="play-circle" style="background:var(--magenta);"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
             <div style="font-size:17px;font-weight:900;flex:1;">PLAY REVERSE VOCAL</div>
@@ -2231,9 +2239,9 @@
       <div class="space-body" style="gap:10px;position:relative;z-index:2;">
         <div style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;">
           <h2 id="trmimic-headline" class="headline" style="font-size:28px;">COPY PLAYER 1</h2>
-          <div class="audio-card" onclick="playTapeRotPrompt()">
+          <div class="audio-card" style="border-color:rgba(255,60,172,0.5);" onclick="playTapeRotPrompt()">
             <div class="audio-card-head">
-              <div class="play-circle" style="background:var(--gold);"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
+              <div class="play-circle" style="background:var(--magenta);"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
               <div style="font-size:17px;font-weight:900;flex:1;">PLAY BACKWARDS CLIP</div>
               <div class="speed-pills" onclick="event.stopPropagation()">
                 <button class="speed-pill" data-speed="0.75" onclick="setSpeed(0.75)">0.75x</button>
@@ -2312,26 +2320,46 @@
         <div id="blitz-clock" class="slur-title" style="font-size:34px;color:var(--gold);">60S</div>
         <div id="blitz-score-pill" class="tag" style="background:rgba(0,245,212,0.18);color:#fff;border:1.5px solid var(--cyan);font-size:14px;">0 PTS</div>
       </div>
-      <div class="scroll-body" style="align-items:center;gap:10px;position:relative;z-index:2;">
-        <div id="blitz-cat-pill" style="font-size:13px;font-weight:900;letter-spacing:1.6px;color:var(--cyan);display:inline-flex;align-items:center;gap:6px;"></div>
+      <div class="scroll-body" style="align-items:center;gap:9px;position:relative;z-index:2;padding-bottom:14px;">
+        <div id="blitz-cat-pill" style="font-size:12.5px;font-weight:900;letter-spacing:1.5px;color:var(--cyan);display:inline-flex;align-items:center;gap:6px;"></div>
         <div id="blitz-slots" class="slots-wrap"></div>
-        <div style="font-size:11.5px;font-weight:800;color:var(--sub);text-align:center;">1. Tap REVERSE &nbsp;•&nbsp; 2. Mimic gibberish &nbsp;•&nbsp; 3. Guess flipped</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;">
-          <button class="btn" style="height:54px;background:rgba(255,60,172,0.22);border:1.5px solid var(--magenta);color:#fff;" onclick="togglePlayPromptReverse()">REVERSE</button>
-          <button id="blitz-flipped-btn" class="btn" style="height:54px;background:rgba(0,245,212,0.14);border:1.5px solid rgba(0,245,212,0.4);color:#fff;" onclick="playBlitzFlipped()" disabled>FLIPPED</button>
+        <div style="font-size:11px;font-weight:800;color:var(--sub);text-align:center;">1. Hear it reversed &nbsp;•&nbsp; 2. Mimic it &nbsp;•&nbsp; 3. Guess it flipped</div>
+
+        <div id="blitz-rev-card" class="audio-card" style="border-color:rgba(255,60,172,0.55);padding:11px 13px;" onclick="playBlitzReverse()">
+          <div class="audio-card-head" style="margin-bottom:7px;">
+            <div class="play-circle" style="width:40px;height:40px;background:var(--magenta);color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6 8.5 6V6l-8.5 6z"/></svg></div>
+            <div style="flex:1;min-width:0;text-align:left;">
+              <div id="blitz-rev-title" style="font-size:14px;font-weight:900;color:#fff;">REVERSE SLUR</div>
+              <div style="font-size:10.5px;font-weight:700;color:var(--magenta);">Tap to hear backwards</div>
+            </div>
+          </div>
+          <div id="blitz-rev-wave" class="wave-bars" style="height:26px;"></div>
         </div>
-        <div class="cassette-center-wrap" style="width:240px;height:132px;">
-          <canvas id="blitz-record-spool" class="record-deck-canvas" width="240" height="132"></canvas>
-          <div id="blitz-mic-btn" class="hold-mic-btn" style="width:86px;height:86px;position:relative;z-index:2;"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
+
+        <div class="cassette-center-wrap" style="width:228px;height:122px;">
+          <canvas id="blitz-record-spool" class="record-deck-canvas" width="228" height="122"></canvas>
+          <div id="blitz-mic-btn" class="hold-mic-btn disabled" style="width:82px;height:82px;position:relative;z-index:2;"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg></div>
         </div>
-        <div id="blitz-rec-status" style="font-size:11.5px;font-weight:900;letter-spacing:1px;color:var(--sub);">TAP OR HOLD TO MIMIC (AUTO-PLAYS FLIPPED)</div>
+        <div id="blitz-rec-status" style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--muted);text-align:center;">PLAY THE REVERSE CLIP FIRST</div>
+
+        <div id="blitz-flipped-card" class="audio-card" style="border-color:rgba(255,255,255,0.14);padding:11px 13px;opacity:0.55;" onclick="playBlitzFlipped()">
+          <div class="audio-card-head" style="margin-bottom:7px;">
+            <div id="blitz-flipped-icon" class="play-circle" style="width:40px;height:40px;background:rgba(255,255,255,0.16);color:#fff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></div>
+            <div style="flex:1;min-width:0;text-align:left;">
+              <div style="font-size:14px;font-weight:900;color:#fff;">YOUR RECORDING — FLIPPED</div>
+              <div id="blitz-flipped-sub" style="font-size:10.5px;font-weight:700;color:var(--muted);">Record to hear yourself flipped</div>
+            </div>
+          </div>
+          <div id="blitz-flipped-wave" class="wave-bars" style="height:26px;"></div>
+        </div>
+
         <div id="blitz-guess-wrap" style="width:100%;display:flex;flex-direction:column;gap:8px;">
           <div class="input-row" style="background:rgba(11,9,26,0.72);border-color:rgba(255,255,255,0.22);">
             <input id="blitz-guess-input" type="text" placeholder="Type answer..." autocomplete="off" autocorrect="off" />
           </div>
           <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
-            <button class="btn btn-cyan" style="height:50px;" onclick="submitBlitzGuess()">SUBMIT</button>
-            <button class="btn" style="height:50px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;" onclick="skipBlitzPhrase()">SKIP</button>
+            <button class="btn btn-cyan" style="height:48px;" onclick="submitBlitzGuess()">SUBMIT</button>
+            <button class="btn" style="height:48px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fff;" onclick="skipBlitzPhrase()">SKIP</button>
           </div>
           <div id="blitz-feedback" style="font-size:13px;font-weight:900;color:var(--coral);text-align:center;min-height:18px;"></div>
         </div>
@@ -2960,6 +2988,8 @@
       toggleCls('orig-rev-bar', 'orig_rev');
       toggleCls('orig-fwd-bar', 'orig_fwd');
       toggleCls('reveal-answer-btn', 'original');
+      toggleCls('blitz-rev-card', 'blitz_rev');
+      toggleCls('blitz-flipped-card', 'blitz_flipped');
     }
 
     // ==================== BUNDLED UK CHIRP 3 HD VOICES (+ MESPEAK MANUAL FALLBACK) ====================
@@ -3006,6 +3036,7 @@
               state.promptRevBuf = floatToAudioBuffer(rev, decoded.sampleRate);
               state.promptRevBars = computeBars(rev, 28);
               renderWave('prompt-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
+              if (state.screen === 'blitz-play') renderWave('blitz-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
               if (titleEl) titleEl.textContent = 'PLAY REVERSE';
               return true;
             }
@@ -3058,6 +3089,7 @@
                 state.promptRevBuf = floatToAudioBuffer(rev, parsed.sampleRate);
                 state.promptRevBars = computeBars(rev, 28);
                 renderWave('prompt-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
+                if (state.screen === 'blitz-play') renderWave('blitz-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
                 if (titleEl) titleEl.textContent = 'PLAY REVERSE';
                 return true;
               }
@@ -3420,7 +3452,7 @@
       if (!buf) return;
       document.querySelectorAll('.mini-play-btn.playing').forEach((b) => b.classList.remove('playing'));
       if (btnEl) btnEl.classList.add('playing');
-      playBuffer(buf, `hist-${idx}-${which}`, 1.0, '', [], which === 'raw' ? '#FFD166' : '#00F5D4');
+      playBuffer(buf, `hist-${idx}-${which}`, 1.0, '', [], which === 'raw' ? '#FF3CAC' : '#00F5D4');
     }
 
     // ==================== FUZZY PHRASE MATCHER ====================
@@ -4576,8 +4608,7 @@
       renderWave('prompt-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
       document.getElementById('hold-mic-err').textContent = '';
       document.getElementById('hold-live-wave').style.opacity = '0';
-      document.getElementById('hold-mic-label').textContent = 'TAP OR HOLD TO RECORD';
-      document.getElementById('hold-mic-label').style.color = '#fff';
+      setMicGate('hold-mic-btn', 'hold-mic-label', false, 'TAP OR HOLD TO RECORD');
       const hintEl = document.getElementById('prompt-guided-hint');
       if (hintEl) {
         hintEl.textContent = "Don't guess yet! Tap Play Reverse, then mimic the gibberish — we'll flip it next.";
@@ -4600,6 +4631,13 @@
     async function togglePlayPromptReverse() {
       ensureAudioCtx();
       vibe(16);
+      setMicGate('hold-mic-btn', 'hold-mic-label', true, 'TAP OR HOLD TO RECORD');
+      const hintEl = document.getElementById('prompt-guided-hint');
+      if (hintEl) {
+        hintEl.textContent = 'Now tap (or hold) the mic below & copy those weird sounds!';
+        hintEl.style.background = 'rgba(0,245,212,0.14)';
+        hintEl.style.borderColor = 'rgba(0,245,212,0.48)';
+      }
       if (!state.promptRevBuf) {
         if (activeSynthPromise) {
           await activeSynthPromise;
@@ -4608,12 +4646,6 @@
         }
       }
       if (!state.promptRevBuf) return;
-      const hintEl = document.getElementById('prompt-guided-hint');
-      if (hintEl) {
-        hintEl.textContent = 'Now tap (or hold) the mic below & copy those weird sounds!';
-        hintEl.style.background = 'rgba(0,245,212,0.14)';
-        hintEl.style.borderColor = 'rgba(0,245,212,0.48)';
-      }
       playBuffer(state.promptRevBuf, 'prompt_rev', state.speed, 'prompt-rev-wave', state.promptRevBars, '#FF3CAC');
     }
 
@@ -5021,7 +5053,7 @@
       const fwdSub = document.getElementById('orig-fwd-sub');
       if (fwdSub) fwdSub.textContent = state.voiceLabel || 'Real phrase';
 
-      renderWave('tile-slur-wave', state.rawBars, 0, '#FFD166', false);
+      renderWave('tile-slur-wave', state.rawBars, 0, '#FF3CAC', false);
       renderWave('tile-flipped-wave', state.flippedBars, 0, '#00F5D4', false);
 
       const nextBtn = document.getElementById('next-turn-btn');
@@ -5093,7 +5125,7 @@
     function togglePlayRawSlur() {
       ensureAudioCtx();
       vibe(16);
-      playBuffer(state.rawBuf, 'slur', 1.0, 'tile-slur-wave', state.rawBars, '#FFD166');
+      playBuffer(state.rawBuf, 'slur', 1.0, 'tile-slur-wave', state.rawBars, '#FF3CAC');
     }
     function togglePlayOriginal() {
       ensureAudioCtx();
@@ -5101,19 +5133,19 @@
       const usesFwd = state.mode === 'ffa' || isFreestyleBattle();
       const targetBuf = usesFwd ? state.promptFwdBuf : state.promptRevBuf;
       if (!targetBuf) return;
-      playBuffer(targetBuf, 'original', 1.0, '', [], usesFwd ? '#FFD166' : '#9B5DE5');
+      playBuffer(targetBuf, 'original', 1.0, '', [], usesFwd ? '#00F5D4' : '#FF3CAC');
     }
     function togglePlayOriginalRev() {
       ensureAudioCtx();
       vibe(16);
       if (!state.promptRevBuf) return;
-      playBuffer(state.promptRevBuf, 'orig_rev', 1.0, '', [], '#9B5DE5');
+      playBuffer(state.promptRevBuf, 'orig_rev', 1.0, '', [], '#FF3CAC');
     }
     function togglePlayOriginalFwd() {
       ensureAudioCtx();
       vibe(16);
       if (!state.promptFwdBuf) return;
-      playBuffer(state.promptFwdBuf, 'orig_fwd', 1.0, '', [], '#FF3CAC');
+      playBuffer(state.promptFwdBuf, 'orig_fwd', 1.0, '', [], '#00F5D4');
     }
 
     async function shareRawSlur() {
@@ -5317,6 +5349,16 @@
       }
     }
 
+    function setMicGate(btnId, statusId, unlocked, unlockedLabel, unlockedColor = '#fff') {
+      const b = document.getElementById(btnId);
+      const st = document.getElementById(statusId);
+      if (b) b.classList.toggle('disabled', !unlocked);
+      if (st) {
+        st.textContent = unlocked ? unlockedLabel : 'PLAY THE REVERSE CLIP FIRST';
+        st.style.color = unlocked ? unlockedColor : 'var(--muted)';
+      }
+    }
+
     // Reusable Hybrid Tap-OR-Hold mic wiring (quick tap <460ms latches with Stop icon; hold >=460ms finishes on release; drag-off cancels while holding)
     function attachHoldMic(cfg) {
       const btn = document.getElementById(cfg.btnId);
@@ -5349,7 +5391,7 @@
         if (liveWaveEl()) liveWaveEl().style.opacity = '0';
         if (progEl()) progEl().style.width = '0%';
         if (timeTxtEl() && cfg.maxSec) timeTxtEl().textContent = `0.0s / ${cfg.maxSec}s`;
-        if (statusEl()) {
+        if (statusEl() && !btn.classList.contains('disabled')) {
           statusEl().style.color = cfg.idleColor || '#fff';
           statusEl().textContent = cfg.idleLabel || 'TAP OR HOLD TO RECORD';
         }
@@ -5402,6 +5444,10 @@
 
       btn.addEventListener('pointerdown', async (e) => {
         e.preventDefault();
+        if (btn.classList.contains('disabled')) {
+          vibe(10);
+          return;
+        }
         ensureAudioCtx();
         if (typeof stopChoirPlayback === 'function') stopChoirPlayback();
 
@@ -5591,12 +5637,14 @@
       nameInp.placeholder = `Singer ${num} (optional name)`;
       document.getElementById('ksinger-err').textContent = '';
       renderWave('ksinger-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
+      setMicGate('ksinger-mic-btn', 'ksinger-rec-status', false, 'TAP OR HOLD TO SING BACKWARDS');
       showScreen('karaoke-singer');
     }
 
     function playKaraokeLeadReverse() {
       ensureAudioCtx();
       vibe(16);
+      setMicGate('ksinger-mic-btn', 'ksinger-rec-status', true, 'TAP OR HOLD TO SING BACKWARDS');
       if (!state.promptRevBuf) return;
       playBuffer(state.promptRevBuf, 'ksinger_rev', state.speed, 'ksinger-rev-wave', state.promptRevBars, '#FF3CAC');
     }
@@ -5651,12 +5699,12 @@
             </div>
             <div id="kmixer-wave-${t.id}" class="wave-bars" style="height:20px;margin-top:4px;"></div>
           </div>
-          <button class="play-circle" style="width:42px;height:42px;border:none;background:${t.color};cursor:pointer;" onclick="playKaraokeSolo(${t.id})">▶</button>
+          <button class="play-circle" style="width:42px;height:42px;border:none;background:${state.karaokeBackwards ? 'var(--magenta)' : 'var(--cyan)'};cursor:pointer;" onclick="playKaraokeSolo(${t.id})">▶</button>
         </div>
       `).join('');
 
       for (const t of state.karaokeTracks) {
-        renderWave(`kmixer-wave-${t.id}`, t.bars, 0, t.color, false);
+        renderWave(`kmixer-wave-${t.id}`, t.bars, 0, state.karaokeBackwards ? '#FF3CAC' : '#00F5D4', false);
       }
     }
 
@@ -5668,7 +5716,7 @@
       if (!t) return;
       const buf = state.karaokeBackwards ? t.reverseBuf : t.forwardBuf;
       if (!buf) return;
-      playBuffer(buf, `ksolo-${id}`, 1.0, `kmixer-wave-${id}`, t.bars, t.color);
+      playBuffer(buf, `ksolo-${id}`, 1.0, `kmixer-wave-${id}`, t.bars, state.karaokeBackwards ? '#FF3CAC' : '#00F5D4');
     }
 
     function playKaraokeChoir() {
@@ -5874,15 +5922,17 @@
       document.getElementById('trmimic-tag').textContent = `PLAYER ${num}`;
       document.getElementById('trmimic-headline').textContent = `COPY PLAYER ${num - 1}`;
       document.getElementById('trmimic-err').textContent = '';
-      renderWave('trmimic-prompt-wave', state.tapeRotPromptBars, 0, '#FFD166', false);
+      renderWave('trmimic-prompt-wave', state.tapeRotPromptBars, 0, '#FF3CAC', false);
+      setMicGate('trmimic-mic-btn', 'trmimic-rec-status', false, 'TAP OR HOLD TO MIMIC');
       showScreen('taperot-mimic');
     }
 
     function playTapeRotPrompt() {
       ensureAudioCtx();
       vibe(16);
+      setMicGate('trmimic-mic-btn', 'trmimic-rec-status', true, 'TAP OR HOLD TO MIMIC');
       if (!state.tapeRotPromptBuf) return;
-      playBuffer(state.tapeRotPromptBuf, 'tr_prompt', state.speed, 'trmimic-prompt-wave', state.tapeRotPromptBars, '#FFD166');
+      playBuffer(state.tapeRotPromptBuf, 'tr_prompt', state.speed, 'trmimic-prompt-wave', state.tapeRotPromptBars, '#FF3CAC');
     }
 
     function openTapeRotReveal() {
@@ -5908,7 +5958,7 @@
           <button class="mini-play-btn slur" onclick="playTapeRotStep(${idx}, true)">Slur</button>
         </div>
       `).join('');
-      state.tapeRotSteps.forEach((s, idx) => renderWave(`tr-step-wave-${idx}`, s.bars, 0, s.color, false));
+      state.tapeRotSteps.forEach((s, idx) => renderWave(`tr-step-wave-${idx}`, s.bars, 0, '#00F5D4', false));
       showScreen('taperot-reveal');
       launchConfetti();
     }
@@ -5919,7 +5969,7 @@
       const s = state.tapeRotSteps[idx];
       if (!s) return;
       const buf = backwards ? s.reverseBuf : s.forwardBuf;
-      playBuffer(buf, `tr-${idx}-${backwards ? 'rev' : 'fwd'}`, 1.0, `tr-step-wave-${idx}`, s.bars, s.color);
+      playBuffer(buf, `tr-${idx}-${backwards ? 'rev' : 'fwd'}`, 1.0, `tr-step-wave-${idx}`, s.bars, backwards ? '#FF3CAC' : '#00F5D4');
     }
 
     function playTapeRotFullEvolution() {
@@ -5946,7 +5996,7 @@
         if (i < resampled.length - 1) pos += gapSamples;
       });
       const evoBuf = floatToAudioBuffer(merged, sr);
-      playBuffer(evoBuf, 'tr_evolution', 1.0, '', [], '#FFD166');
+      playBuffer(evoBuf, 'tr_evolution', 1.0, '', [], '#00F5D4');
     }
 
     attachHoldMic({
@@ -6072,6 +6122,7 @@
       state.usedPhrases.add(phrase.toLowerCase());
       state.rawBuf = null;
       state.flippedBuf = null;
+      state.flippedBars = [];
       state.blitzHasRecorded = false;
 
       const catEl = document.getElementById('blitz-cat-pill');
@@ -6081,17 +6132,41 @@
       document.getElementById('blitz-slots').innerHTML = words
         .map((w) => `<div class="slot-pill">${'●'.repeat(Math.max(3, Math.min(9, w.length)))}</div>`)
         .join('');
-      document.getElementById('blitz-flipped-btn').disabled = true;
+      setMicGate('blitz-mic-btn', 'blitz-rec-status', false, 'TAP OR HOLD TO MIMIC (AUTO-PLAYS FLIPPED)', 'var(--sub)');
+      renderWave('blitz-rev-wave', [], 0, '#FF3CAC', false);
+      renderWave('blitz-flipped-wave', [], 0, '#00F5D4', false);
+      const flCard = document.getElementById('blitz-flipped-card');
+      const flIcon = document.getElementById('blitz-flipped-icon');
+      const flSub = document.getElementById('blitz-flipped-sub');
+      if (flCard) { flCard.style.opacity = '0.55'; flCard.style.borderColor = 'rgba(255,255,255,0.14)'; }
+      if (flIcon) { flIcon.style.background = 'rgba(255,255,255,0.16)'; flIcon.style.color = '#fff'; }
+      if (flSub) { flSub.textContent = 'Record to hear yourself flipped'; flSub.style.color = 'var(--muted)'; }
       document.getElementById('blitz-guess-input').value = '';
       document.getElementById('blitz-feedback').textContent = '';
       synthesizePhrase(phrase);
+    }
+
+    async function playBlitzReverse() {
+      ensureAudioCtx();
+      vibe(16);
+      setMicGate('blitz-mic-btn', 'blitz-rec-status', true, 'TAP OR HOLD TO MIMIC (AUTO-PLAYS FLIPPED)', 'var(--sub)');
+      if (!state.promptRevBuf) {
+        if (activeSynthPromise) {
+          await activeSynthPromise;
+        } else if (state.phrase) {
+          await synthesizePhrase(state.phrase, { keepVoice: true });
+        }
+      }
+      if (!state.promptRevBuf) return;
+      renderWave('blitz-rev-wave', state.promptRevBars, 0, '#FF3CAC', false);
+      playBuffer(state.promptRevBuf, 'blitz_rev', 1.0, 'blitz-rev-wave', state.promptRevBars, '#FF3CAC');
     }
 
     function playBlitzFlipped() {
       ensureAudioCtx();
       vibe(16);
       if (!state.flippedBuf) return;
-      playBuffer(state.flippedBuf, 'blitz_flipped', 1.0, '', [], '#00F5D4');
+      playBuffer(state.flippedBuf, 'blitz_flipped', 1.0, 'blitz-flipped-wave', state.flippedBars, '#00F5D4');
     }
 
     function submitBlitzGuess() {
@@ -6189,12 +6264,19 @@
       spoolPrefix: 'blitz',
       idleLabel: 'TAP OR HOLD TO MIMIC (AUTO-PLAYS FLIPPED)',
       idleColor: 'var(--sub)',
-      micSvg: '<svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>',
+      micSvg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>',
       onComplete: (res) => {
         state.rawBuf = res.rawBuf;
         state.flippedBuf = res.flippedBuf;
+        state.flippedBars = res.flippedBars;
         state.blitzHasRecorded = true;
-        document.getElementById('blitz-flipped-btn').disabled = false;
+        const flCard = document.getElementById('blitz-flipped-card');
+        const flIcon = document.getElementById('blitz-flipped-icon');
+        const flSub = document.getElementById('blitz-flipped-sub');
+        if (flCard) { flCard.style.opacity = '1'; flCard.style.borderColor = 'rgba(0,245,212,0.55)'; }
+        if (flIcon) { flIcon.style.background = 'var(--cyan)'; flIcon.style.color = '#090817'; }
+        if (flSub) { flSub.textContent = 'Tap to replay your flipped voice'; flSub.style.color = 'var(--cyan)'; }
+        renderWave('blitz-flipped-wave', res.flippedBars, 0, '#00F5D4', false);
         playBlitzFlipped();
       }
     });
@@ -6245,6 +6327,7 @@
       if (recWrap) recWrap.style.display = 'flex';
       if (resWrap) resWrap.style.display = 'none';
       if (errEl) errEl.textContent = '';
+      setMicGate('wt-mic-btn', 'wt-rec-status', false, '2. TAP OR HOLD TO TRY IT (OPTIONAL)');
       renderWave('wt-wave-fwd', state.wtFwdBars || [], 0, '#00F5D4', false);
       renderWave('wt-wave-rev', state.wtRevBars || [], 0, '#FF3CAC', false);
       renderWave('wt-wave-rev-3', state.wtRevBars || [], 0, '#FF3CAC', false);
@@ -6280,6 +6363,7 @@
     async function playWalkthroughSample(backwards) {
       ensureAudioCtx();
       vibe(16);
+      if (backwards) setMicGate('wt-mic-btn', 'wt-rec-status', true, '2. TAP OR HOLD TO TRY IT (OPTIONAL)');
       const ok = await ensureWalkthroughSample();
       if (!ok) return;
       if (backwards) {
@@ -6297,7 +6381,7 @@
       if (!res) return;
       const buf = flipped ? res.flippedBuf : res.rawBuf;
       const bars = flipped ? res.flippedBars : res.rawBars;
-      const color = flipped ? '#00F5D4' : '#FFD166';
+      const color = flipped ? '#00F5D4' : '#FF3CAC';
       playBuffer(buf, flipped ? 'wt_try_fwd' : 'wt_try_raw', 1.0, 'wt-try-wave', bars, color);
     }
 

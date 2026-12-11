@@ -443,7 +443,7 @@ fun WalkthroughScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             TextButton(onClick = { viewModel.playWalkthroughTryAudio(flipped = false) }) {
-                                                Text("Hear raw slur", color = NurrelsColors.Gold, fontWeight = FontWeight.Bold)
+                                                Text("Hear raw slur", color = NurrelsColors.Magenta, fontWeight = FontWeight.Bold)
                                             }
                                             TextButton(onClick = { viewModel.resetWalkthroughTryAudio() }) {
                                                 Text("Try again", color = Color.White.copy(alpha = 0.75f), fontWeight = FontWeight.Bold)
@@ -452,9 +452,11 @@ fun WalkthroughScreen(
                                     }
                                 }
                             } else {
+                                val wtMicUnlocked = state.hasListenedWalkthroughReverse
                                 HoldToRecordButton(
                                     isRecording = state.isRecording,
                                     isProcessing = state.isProcessingRecording,
+                                    enabled = wtMicUnlocked,
                                     buttonSize = 96.dp,
                                     reelSize = 220.dp,
                                     glowColor = NurrelsColors.Coral,
@@ -471,9 +473,14 @@ fun WalkthroughScreen(
                                         state.isProcessingRecording -> "FLIPPING YOUR VOICE..."
                                         state.isRecording && isMicLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
                                         state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                                        !wtMicUnlocked -> "PLAY THE REVERSE CLIP FIRST"
                                         else -> "2. TAP OR HOLD TO TRY IT (OPTIONAL)"
                                     },
-                                    color = if (state.isRecording) NurrelsColors.Coral else Color.White,
+                                    color = when {
+                                        state.isRecording -> NurrelsColors.Coral
+                                        !wtMicUnlocked -> NurrelsColors.TextMuted
+                                        else -> Color.White
+                                    },
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Black,
                                     letterSpacing = 1.1.sp,

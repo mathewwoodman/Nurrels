@@ -256,7 +256,9 @@ data class GameUiState(
     val walkthroughTryAudio: RecordedAudio? = null,
 
     // In-round guided step tracking (helps first-timers know to listen before mimicking)
-    val hasListenedReverseThisRound: Boolean = false
+    val hasListenedReverseThisRound: Boolean = false,
+    val hasListenedTapeRotPrompt: Boolean = false,
+    val hasListenedWalkthroughReverse: Boolean = false
 ) {
     val currentTeam: Team
         get() = teams.getOrElse(currentTeamIndex) { teams.first() }
@@ -1875,6 +1877,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 recordError = null,
                 playbackSpeed = 1.0f,
+                hasListenedReverseThisRound = false,
                 screen = GameScreen.KARAOKE_SINGER
             )
         }
@@ -2108,12 +2111,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         stopAllAudioAndTimers()
         haptics.pageTransition()
         _uiState.update {
-            it.copy(recordError = null, playbackSpeed = 1.0f, screen = GameScreen.TAPE_ROT_MIMIC)
+            it.copy(
+                recordError = null,
+                playbackSpeed = 1.0f,
+                hasListenedTapeRotPrompt = false,
+                screen = GameScreen.TAPE_ROT_MIMIC
+            )
         }
     }
 
     fun playTapeRotPrompt() {
         haptics.tap()
+        _uiState.update { it.copy(hasListenedTapeRotPrompt = true) }
         val state = _uiState.value
         state.tapeRotPromptFile?.let { file ->
             audioPlayer.play(file, "taperot_prompt", speed = state.playbackSpeed)
@@ -2262,7 +2271,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 hasKnownPhraseText = true,
                 usedPhrases = it.usedPhrases + phrase.lowercase(),
                 recordedAudio = null,
+                promptReverseWave = emptyList(),
                 blitzHasRecordedCurrent = false,
+                hasListenedReverseThisRound = false,
                 lastGuessFeedback = null,
                 recordError = null,
                 isSynthesizing = true
@@ -2450,6 +2461,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 screen = GameScreen.WALKTHROUGH,
                 walkthroughStep = 0,
                 walkthroughTryAudio = null,
+                hasListenedWalkthroughReverse = false,
                 recordError = null,
                 isProcessingRecording = false
             )
@@ -2515,6 +2527,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun playWalkthroughSample(backwards: Boolean) {
         soundEffects.playTapeClick()
         haptics.tap()
+        if (backwards) {
+            _uiState.update { it.copy(hasListenedWalkthroughReverse = true) }
+        }
         viewModelScope.launch {
             if (walkthroughSampleSynth == null) {
                 val demoDir = File(audioDir, "demo")

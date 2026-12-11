@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
@@ -1150,15 +1151,17 @@ fun HoldToRecordButton(
         }
 
         // Centered Circular Hybrid Tap-OR-Hold Mic Button with damped spring press
+        val isLocked = !enabled && !isRecording
         Box(
             modifier = Modifier
                 .size(buttonSize)
                 .graphicsLayer {
                     scaleX = pressScale
                     scaleY = pressScale
+                    alpha = if (isLocked) 0.42f else 1f
                 }
                 .shadow(
-                    elevation = if (activeSpin) 28.dp else 14.dp,
+                    elevation = if (isLocked) 0.dp else if (activeSpin) 28.dp else 14.dp,
                     shape = CircleShape,
                     ambientColor = activeGlow,
                     spotColor = activeGlow
@@ -1167,6 +1170,7 @@ fun HoldToRecordButton(
                 .background(
                     Brush.radialGradient(
                         when {
+                            isLocked -> listOf(Color(0xFF6B7280), Color(0xFF374151))
                             isDraggedOff -> listOf(Color(0xFF475569), Color(0xFF1E293B))
                             isRecording -> listOf(Color(0xFFFF1E4D), Color(0xFFB50026))
                             else -> listOf(NurrelsColors.Coral, NurrelsColors.Magenta)
@@ -1289,6 +1293,14 @@ fun HoldToRecordButton(
                         contentDescription = "Tap to Stop",
                         tint = Color.White,
                         modifier = Modifier.size(48.dp)
+                    )
+                }
+                isLocked -> {
+                    Icon(
+                        imageVector = Icons.Rounded.Lock,
+                        contentDescription = "Play the reverse clip first",
+                        tint = Color.White.copy(alpha = 0.85f),
+                        modifier = Modifier.size(42.dp)
                     )
                 }
                 else -> {

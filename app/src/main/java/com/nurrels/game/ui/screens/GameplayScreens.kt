@@ -736,9 +736,9 @@ fun PromptAndRecordScreen(
 
                 val guidedHintText = when {
                     !state.hasListenedReverseThisRound ->
-                        "Don't guess yet! Tap Play Reverse, then mimic the gibberish — we'll flip it next."
+                        "Tap Play Reverse first — the mic unlocks once you've heard the gibberish."
                     else ->
-                        "Now tap (or hold) the mic below & copy those weird sounds!"
+                        "Now tap or hold the mic below & copy those weird sounds!"
                 }
                 Row(
                     modifier = Modifier
@@ -761,7 +761,7 @@ fun PromptAndRecordScreen(
                     Icon(
                         imageVector = Icons.Rounded.Headphones,
                         contentDescription = null,
-                        tint = if (!state.hasListenedReverseThisRound) NurrelsColors.Gold else NurrelsColors.Cyan,
+                        tint = if (!state.hasListenedReverseThisRound) NurrelsColors.Magenta else NurrelsColors.Cyan,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(8.dp))
@@ -777,6 +777,7 @@ fun PromptAndRecordScreen(
 
                 // DUAL-HUB WALKMAN CASSETTE DECK + HYBRID TAP-OR-HOLD MIC + LIVE AUDIO EQ
                 var isMicLatched by remember { mutableStateOf(false) }
+                val micUnlocked = state.hasListenedReverseThisRound
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -786,7 +787,7 @@ fun PromptAndRecordScreen(
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
-                        enabled = !state.isSynthesizing,
+                        enabled = !state.isSynthesizing && micUnlocked,
                         buttonSize = 114.dp,
                         reelSize = 244.dp,
                         glowColor = NurrelsColors.Coral,
@@ -805,9 +806,14 @@ fun PromptAndRecordScreen(
                             state.isProcessingRecording -> "FLIPPING TAPE..."
                             state.isRecording && isMicLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
                             state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                            !micUnlocked -> "PLAY THE REVERSE CLIP FIRST"
                             else -> "TAP OR HOLD TO RECORD"
                         },
-                        color = if (state.isRecording) NurrelsColors.Coral else Color.White,
+                        color = when {
+                            state.isRecording -> NurrelsColors.Coral
+                            !micUnlocked -> NurrelsColors.TextMuted
+                            else -> Color.White
+                        },
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 1.2.sp,
@@ -1752,7 +1758,7 @@ fun ComedyReplayScreen(
                         isPlaying = isPlayingRaw,
                         progress = if (isPlayingRaw) state.playbackProgress else 0f,
                         waveform = state.recordedAudio?.rawWaveform.orEmpty(),
-                        accentColor = NurrelsColors.Gold,
+                        accentColor = NurrelsColors.Magenta,
                         icon = Icons.Rounded.PlayArrow,
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.togglePlayRawSlur() }
@@ -1783,14 +1789,14 @@ fun ComedyReplayScreen(
                             .shadow(
                                 elevation = if (isPlayingShouldSound) 22.dp else 12.dp,
                                 shape = RoundedCornerShape(20.dp),
-                                ambientColor = NurrelsColors.Magenta,
-                                spotColor = NurrelsColors.Gold
+                                ambientColor = NurrelsColors.Cyan,
+                                spotColor = NurrelsColors.Cyan
                             )
                             .clip(RoundedCornerShape(20.dp))
                             .background(
                                 Brush.horizontalGradient(
-                                    if (isPlayingShouldSound) listOf(NurrelsColors.Magenta, NurrelsColors.Coral)
-                                    else listOf(NurrelsColors.Gold, NurrelsColors.Magenta)
+                                    if (isPlayingShouldSound) listOf(NurrelsColors.Cyan, Color(0xFF38BDF8))
+                                    else listOf(NurrelsColors.Cyan, Color(0xFF00B4D8))
                                 )
                             )
                             .clickable(interactionSource = revealInteraction, indication = null) {
@@ -1829,12 +1835,12 @@ fun ComedyReplayScreen(
                                 .weight(1f)
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(
-                                    if (isPlayingShouldSound) NurrelsColors.Purple.copy(alpha = 0.28f)
+                                    if (isPlayingShouldSound) NurrelsColors.Magenta.copy(alpha = 0.26f)
                                     else Color.White.copy(alpha = 0.06f)
                                 )
                                 .border(
                                     width = if (isPlayingShouldSound) 1.5.dp else 1.dp,
-                                    color = if (isPlayingShouldSound) NurrelsColors.Purple else Color.White.copy(alpha = 0.08f),
+                                    color = if (isPlayingShouldSound) NurrelsColors.Magenta else Color.White.copy(alpha = 0.08f),
                                     shape = RoundedCornerShape(20.dp)
                                 )
                                 .clickable(enabled = state.promptReverseFile != null) {
@@ -1847,7 +1853,7 @@ fun ComedyReplayScreen(
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(CircleShape)
-                                    .background(NurrelsColors.Purple),
+                                    .background(NurrelsColors.Magenta),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -1880,12 +1886,12 @@ fun ComedyReplayScreen(
                                 .weight(1f)
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(
-                                    if (isPlayingShouldSoundFwd) NurrelsColors.Magenta.copy(alpha = 0.26f)
+                                    if (isPlayingShouldSoundFwd) NurrelsColors.Cyan.copy(alpha = 0.24f)
                                     else Color.White.copy(alpha = 0.06f)
                                 )
                                 .border(
                                     width = if (isPlayingShouldSoundFwd) 1.5.dp else 1.dp,
-                                    color = if (isPlayingShouldSoundFwd) NurrelsColors.Magenta else Color.White.copy(alpha = 0.08f),
+                                    color = if (isPlayingShouldSoundFwd) NurrelsColors.Cyan else Color.White.copy(alpha = 0.08f),
                                     shape = RoundedCornerShape(20.dp)
                                 )
                                 .clickable(enabled = state.promptForwardFile != null) {
@@ -1898,13 +1904,13 @@ fun ComedyReplayScreen(
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(CircleShape)
-                                    .background(NurrelsColors.Magenta),
+                                    .background(NurrelsColors.Cyan),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                                     contentDescription = "AI Forwards",
-                                    tint = Color.White,
+                                    tint = Color(0xFF0A0918),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -2390,7 +2396,7 @@ fun RoundHistoryRow(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(if (isRawPlaying) NurrelsColors.Gold else NurrelsColors.Gold.copy(alpha = 0.2f))
+                    .background(if (isRawPlaying) NurrelsColors.Magenta else NurrelsColors.Magenta.copy(alpha = 0.2f))
                     .clickable(onClick = onPlayRaw)
                     .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -2398,13 +2404,13 @@ fun RoundHistoryRow(
                 Icon(
                     imageVector = Icons.Rounded.PlayArrow,
                     contentDescription = null,
-                    tint = if (isRawPlaying) Color(0xFF1A0E00) else NurrelsColors.Gold,
+                    tint = if (isRawPlaying) Color.White else NurrelsColors.Magenta,
                     modifier = Modifier.size(13.dp)
                 )
                 Spacer(Modifier.width(2.dp))
                 Text(
                     text = "Slur",
-                    color = if (isRawPlaying) Color(0xFF1A0E00) else NurrelsColors.Gold,
+                    color = if (isRawPlaying) Color.White else NurrelsColors.Magenta,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Black
                 )

@@ -692,9 +692,11 @@ fun KaraokeSingerScreen(
                     Spacer(Modifier.height(6.dp))
 
                     var kSingerLatched by remember { mutableStateOf(false) }
+                    val kMicUnlocked = state.hasListenedReverseThisRound
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
+                        enabled = kMicUnlocked,
                         buttonSize = 112.dp,
                         reelSize = 236.dp,
                         glowColor = NurrelsColors.Coral,
@@ -713,9 +715,14 @@ fun KaraokeSingerScreen(
                             state.isProcessingRecording -> "FLIPPING VOCAL..."
                             state.isRecording && kSingerLatched -> "REC ${String.format("%.1fs", recSec)} / 20.0s — TAP STOP"
                             state.isRecording -> "REC ${String.format("%.1fs", recSec)} / 20.0s — RELEASE OR TAP STOP"
+                            !kMicUnlocked -> "PLAY THE REVERSE CLIP FIRST"
                             else -> "TAP OR HOLD TO SING BACKWARDS"
                         },
-                        color = if (state.isRecording) NurrelsColors.Coral else Color.White,
+                        color = when {
+                            state.isRecording -> NurrelsColors.Coral
+                            !kMicUnlocked -> NurrelsColors.TextMuted
+                            else -> Color.White
+                        },
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 1.1.sp
@@ -826,12 +833,12 @@ fun KaraokeMixerScreen(
                     gradient = if (state.karaokePlayBackwards) {
                         listOf(NurrelsColors.Magenta, Color(0xFFFF2A54))
                     } else {
-                        listOf(NurrelsColors.Gold, NurrelsColors.Magenta)
+                        listOf(NurrelsColors.Cyan, Color(0xFF00B4D8))
                     },
-                    textColor = Color(0xFF14081A),
+                    textColor = Color(0xFF0A0918),
                     height = 66.dp,
                     leadingContent = {
-                        Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF14081A), modifier = Modifier.size(24.dp))
+                        Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF0A0918), modifier = Modifier.size(24.dp))
                     }
                 )
 
@@ -852,6 +859,7 @@ fun KaraokeMixerScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    val dirColor = if (state.karaokePlayBackwards) NurrelsColors.Magenta else NurrelsColors.Cyan
                     state.karaokeTracks.forEach { track ->
                         val isSoloPlaying = state.playingTag == "karaoke_solo_${track.id}"
                         Row(
@@ -864,7 +872,7 @@ fun KaraokeMixerScreen(
                                 )
                                 .border(
                                     width = if (isSoloPlaying || track.selectedForChoir) 1.5.dp else 1.dp,
-                                    color = if (isSoloPlaying) Color.White else if (track.selectedForChoir) track.color else Color.White.copy(alpha = 0.12f),
+                                    color = if (isSoloPlaying) dirColor else if (track.selectedForChoir) track.color else Color.White.copy(alpha = 0.12f),
                                     shape = RoundedCornerShape(18.dp)
                                 )
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -925,7 +933,7 @@ fun KaraokeMixerScreen(
                                     bars = track.waveform,
                                     progress = if (isSoloPlaying) state.playbackProgress else 0f,
                                     isPlaying = isSoloPlaying,
-                                    activeColor = track.color,
+                                    activeColor = dirColor,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(22.dp)
@@ -939,14 +947,14 @@ fun KaraokeMixerScreen(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(CircleShape)
-                                    .background(track.color)
+                                    .background(dirColor)
                                     .clickable { viewModel.playKaraokeTrackSolo(track) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     Icons.Rounded.PlayArrow,
                                     contentDescription = "Solo ${track.label}",
-                                    tint = Color(0xFF0A0918),
+                                    tint = if (state.karaokePlayBackwards) Color.White else Color(0xFF0A0918),
                                     modifier = Modifier.size(26.dp)
                                 )
                             }
@@ -1468,7 +1476,7 @@ fun TapeRotMimicScreen(
                         isPlaying = state.playingTag == "taperot_prompt",
                         progress = if (state.playingTag == "taperot_prompt") state.playbackProgress else 0f,
                         waveform = state.tapeRotPromptWave,
-                        accentColor = NurrelsColors.Gold,
+                        accentColor = NurrelsColors.Magenta,
                         icon = Icons.Rounded.FastRewind,
                         playbackSpeed = state.playbackSpeed,
                         onSpeedChange = { viewModel.setPlaybackSpeed(it) },
@@ -1479,7 +1487,7 @@ fun TapeRotMimicScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        Icon(Icons.Rounded.Headphones, null, tint = NurrelsColors.Gold, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Rounded.Headphones, null, tint = NurrelsColors.Magenta, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = "Listen to the backwards slur & mimic the gibberish!",
@@ -1508,9 +1516,11 @@ fun TapeRotMimicScreen(
                         Spacer(Modifier.height(6.dp))
                     }
                     var trMimicLatched by remember { mutableStateOf(false) }
+                    val trMicUnlocked = state.hasListenedTapeRotPrompt
                     HoldToRecordButton(
                         isRecording = state.isRecording,
                         isProcessing = state.isProcessingRecording,
+                        enabled = trMicUnlocked,
                         buttonSize = 114.dp,
                         reelSize = 244.dp,
                         glowColor = NurrelsColors.Coral,
@@ -1527,9 +1537,14 @@ fun TapeRotMimicScreen(
                             state.isProcessingRecording -> "ROTTING TAPE..."
                             state.isRecording && trMimicLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
                             state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                            !trMicUnlocked -> "PLAY THE REVERSE CLIP FIRST"
                             else -> "TAP OR HOLD TO MIMIC"
                         },
-                        color = if (state.isRecording) NurrelsColors.Coral else Color.White,
+                        color = when {
+                            state.isRecording -> NurrelsColors.Coral
+                            !trMicUnlocked -> NurrelsColors.TextMuted
+                            else -> Color.White
+                        },
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 1.1.sp
@@ -1605,11 +1620,11 @@ fun TapeRotRevealScreen(
                 NeonActionButton(
                     text = "PLAY FULL EVOLUTION (${state.tapeRotSteps.size} STEPS)",
                     onClick = { viewModel.playTapeRotFullEvolution() },
-                    gradient = listOf(NurrelsColors.Gold, NurrelsColors.Magenta),
-                    textColor = Color(0xFF14081A),
+                    gradient = listOf(NurrelsColors.Cyan, Color(0xFF00B4D8)),
+                    textColor = Color(0xFF0A0918),
                     height = 64.dp,
                     leadingContent = {
-                        Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF14081A), modifier = Modifier.size(24.dp))
+                        Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF0A0918), modifier = Modifier.size(24.dp))
                     }
                 )
 
@@ -1629,7 +1644,7 @@ fun TapeRotRevealScreen(
                                 .background(NurrelsColors.Surface.copy(alpha = 0.85f))
                                 .border(
                                     width = if (isFwd || isRev) 1.8.dp else 1.dp,
-                                    color = if (isFwd || isRev) step.color else step.color.copy(alpha = 0.35f),
+                                    color = if (isRev) NurrelsColors.Magenta else if (isFwd) NurrelsColors.Cyan else step.color.copy(alpha = 0.35f),
                                     shape = RoundedCornerShape(18.dp)
                                 )
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -1665,7 +1680,7 @@ fun TapeRotRevealScreen(
                                     bars = step.waveform,
                                     progress = if (isFwd || isRev) state.playbackProgress else 0f,
                                     isPlaying = isFwd || isRev,
-                                    activeColor = step.color,
+                                    activeColor = if (isRev) NurrelsColors.Magenta else NurrelsColors.Cyan,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(20.dp)
@@ -1702,7 +1717,7 @@ fun TapeRotRevealScreen(
                             Row(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isRev) NurrelsColors.Gold else NurrelsColors.Gold.copy(alpha = 0.2f))
+                                    .background(if (isRev) NurrelsColors.Magenta else NurrelsColors.Magenta.copy(alpha = 0.2f))
                                     .clickable { viewModel.playTapeRotStep(step, backwards = true) }
                                     .padding(horizontal = 9.dp, vertical = 7.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -1710,13 +1725,13 @@ fun TapeRotRevealScreen(
                                 Icon(
                                     Icons.Rounded.FastRewind,
                                     null,
-                                    tint = if (isRev) Color(0xFF1A0E00) else NurrelsColors.Gold,
+                                    tint = if (isRev) Color.White else NurrelsColors.Magenta,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(Modifier.width(2.dp))
                                 Text(
                                     text = "Slur",
-                                    color = if (isRev) Color(0xFF1A0E00) else NurrelsColors.Gold,
+                                    color = if (isRev) Color.White else NurrelsColors.Magenta,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Black
                                 )
@@ -1989,84 +2004,36 @@ fun BlitzPlayScreen(
                     }
                 }
 
-                // Play Reverse + Play Flipped row
                 Text(
-                    text = "1. Tap REVERSE  •  2. Mimic the gibberish  •  3. Guess the flip",
+                    text = "1. Hear it reversed  •  2. Mimic it  •  3. Guess it flipped",
                     color = NurrelsColors.TextSecondary,
-                    fontSize = 12.sp,
+                    fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
                 if (state.isSynthesizing) {
-                    CircularProgressIndicator(color = NurrelsColors.Magenta, modifier = Modifier.size(36.dp))
+                    CircularProgressIndicator(color = NurrelsColors.Magenta, modifier = Modifier.size(34.dp))
                 } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(58.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(NurrelsColors.Magenta.copy(alpha = 0.22f))
-                                .border(1.5.dp, NurrelsColors.Magenta, RoundedCornerShape(18.dp))
-                                .clickable { viewModel.togglePlayPromptReverse() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.FastRewind, null, tint = NurrelsColors.Magenta, modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("REVERSE", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
-                            }
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(58.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(
-                                    if (state.blitzHasRecordedCurrent) NurrelsColors.Cyan.copy(alpha = 0.22f)
-                                    else Color.White.copy(alpha = 0.05f)
-                                )
-                                .border(
-                                    width = 1.5.dp,
-                                    color = if (state.blitzHasRecordedCurrent) NurrelsColors.Cyan else Color.White.copy(alpha = 0.12f),
-                                    shape = RoundedCornerShape(18.dp)
-                                )
-                                .clickable(enabled = state.blitzHasRecordedCurrent) {
-                                    viewModel.togglePlayFlippedForTeam()
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    Icons.Rounded.Refresh,
-                                    null,
-                                    tint = if (state.blitzHasRecordedCurrent) NurrelsColors.Cyan else NurrelsColors.TextMuted,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    "FLIPPED",
-                                    color = if (state.blitzHasRecordedCurrent) Color.White else NurrelsColors.TextMuted,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Black
-                                )
-                            }
-                        }
-                    }
+                    AudioPlayCard(
+                        title = "REVERSE SLUR",
+                        isPlaying = state.playingTag == "prompt_rev",
+                        progress = if (state.playingTag == "prompt_rev") state.playbackProgress else 0f,
+                        waveform = state.promptReverseWave,
+                        accentColor = NurrelsColors.Magenta,
+                        icon = Icons.Rounded.FastRewind,
+                        onClick = { viewModel.togglePlayPromptReverse() }
+                    )
                 }
 
-                // Walkman Hybrid Tap-or-Hold Mic centered in dual-hub cassette deck
+                // Walkman Hybrid Tap-or-Hold Mic centered in dual-hub cassette deck (gated until reverse played)
                 var blitzLatched by remember { mutableStateOf(false) }
+                val blitzMicUnlocked = !state.isSynthesizing && state.hasListenedReverseThisRound
                 HoldToRecordButton(
                     isRecording = state.isRecording,
                     isProcessing = state.isProcessingRecording,
-                    enabled = !state.isSynthesizing,
-                    buttonSize = 96.dp,
-                    reelSize = 176.dp,
+                    enabled = blitzMicUnlocked,
+                    buttonSize = 90.dp,
+                    reelSize = 166.dp,
                     glowColor = NurrelsColors.Coral,
                     liveWaveBars = state.liveWaveBars,
                     onEnsureMicPermission = onEnsureMicPermission,
@@ -2081,13 +2048,56 @@ fun BlitzPlayScreen(
                         state.isProcessingRecording -> "FLIPPING..."
                         state.isRecording && blitzLatched -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — TAP STOP"
                         state.isRecording -> "REC ${String.format("%.1fs", state.recordingElapsedMs / 1000f)} — RELEASE OR TAP STOP"
+                        !state.hasListenedReverseThisRound -> "PLAY THE REVERSE CLIP FIRST"
                         else -> "TAP OR HOLD TO MIMIC (AUTO-PLAYS FLIPPED)"
                     },
-                    color = if (state.isRecording) NurrelsColors.Coral else NurrelsColors.TextSecondary,
-                    fontSize = 11.5.sp,
+                    color = when {
+                        state.isRecording -> NurrelsColors.Coral
+                        !state.hasListenedReverseThisRound -> NurrelsColors.TextMuted
+                        else -> NurrelsColors.TextSecondary
+                    },
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 0.9.sp
                 )
+
+                // Teal YOUR RECORDING — FLIPPED audio card (dimmed placeholder until recorded)
+                if (state.blitzHasRecordedCurrent && state.recordedAudio != null) {
+                    AudioPlayCard(
+                        title = "YOUR RECORDING — FLIPPED",
+                        isPlaying = state.playingTag == "team_flipped",
+                        progress = if (state.playingTag == "team_flipped") state.playbackProgress else 0f,
+                        waveform = state.recordedAudio?.flippedWaveform.orEmpty(),
+                        accentColor = NurrelsColors.Cyan,
+                        icon = Icons.Rounded.Refresh,
+                        onClick = { viewModel.togglePlayFlippedForTeam() }
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Color.White.copy(alpha = 0.04f))
+                            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Rounded.Refresh, null, tint = NurrelsColors.TextMuted, modifier = Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("YOUR RECORDING — FLIPPED", color = Color.White.copy(alpha = 0.65f), fontSize = 13.5.sp, fontWeight = FontWeight.Black)
+                            Text("Record to hear yourself flipped", color = NurrelsColors.TextMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
 
                 // Fast Guess Input + Submit + Skip
                 Column(
